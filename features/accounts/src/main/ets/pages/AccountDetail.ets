@@ -22,13 +22,11 @@ import { generateBarcode, scanCore } from "@kit.ScanKit";
 import {
   ISecretItem,
   Logger,
-  Preference,
+  SecretStore,
+  SettingsKeys,
+  SettingsStore,
   UserAuth,
-  WriteToJson,
-  SECRET_FILE_DIR,
   buildDisplayName,
-  buildIssuerLabel,
-  buildAccountName,
   getStringSafe,
   showToastOptionsSafe,
   showErrorToast,
@@ -36,15 +34,13 @@ import {
   ErrorCode
 } from "utils";
 import { GenerateTOTP, GetTOTPRemainFloat } from "totp";
-import { AppButton, BackButton, WarningDialog } from "ui";
+import { AppButton, BackButton, InfoRow, WarningDialog } from "ui";
 import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
 import { extractIssuer } from "../common/BrandLogo";
 
 const TAG: string = "AccountDetail";
-const PREF_FILE: string = "Preferences";
-const PREF_BLOCK_SCREENSHOT: string = "blockScreenshot";
 const AUTH_SUCCESS: number = 12500000;
 const QR_SIZE: number = 400;
 
@@ -56,10 +52,6 @@ export function AccountDetailBuilder(name: string, param: Object) {
 @Component
 export struct AccountDetail {
   @Consume("pathStack") pathStack: NavPathStack;
-  // 删除后置位，回到列表由 TOTPView 的 @Watch 重读密钥文件
-  @LocalStorageLink("refresh") refresh: boolean = false;
-  // 条目变更版本号：表单页保存后 +1，本页 @Watch 回读最新数据
-  @LocalStorageLink("dataVersion") @Watch("onDataVersionChanged") dataVersion: number = 0;
   @State item: ISecretItem = {
     type: "normal",
     issuer: "",
@@ -71,6 +63,7 @@ export struct AccountDetail {
     algorithm: "SHA1",
     raw: ""
   };
+  @LocalStorageLink("dataVersion") @Watch("onDataChanged") dataVersion: number = 0;
 
   @State code: string = "";
   @State remainInt: number = 0;
@@ -79,10 +72,15 @@ export struct AccountDetail {
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
-  private preference: Preference = new Preference(this.context, PREF_FILE);
-  private writeToJson = new WriteToJson(this.context.filesDir + SECRET_FILE_DIR);
+  private settings: SettingsStore = SettingsStore.get(this.context);
+  private store: SecretStore = SecretStore.get(this.context);
   private timerId: number = -1;
   private tempPrivacy: boolean = false;
+
+  // 仓库变更由首页统一递增 dataVersion 广播到此，本页不再自己订阅
+  onDataChanged(): void {
+    this.reloadItem();
+  }
 
   private deleteDialog: CustomDialogController = new CustomDialogController({
     builder: WarningDialog({
@@ -100,11 +98,10 @@ export struct AccountDetail {
     customStyle: true
   });
 
-  // 删除账号：确认后即时移除，返回列表并通知刷新
+  // 删除账号：确认后即时移除，返回列表；列表由 dataVersion 广播自动刷新
   private async onDelete(): Promise<void> {
     try {
-      await this.writeToJson.remove(this.item.secret);
-      this.refresh = true;
+      await this.store.remove(this.item.secret);
       showToastOptionsSafe(this.getUIContext(), {
         message: $r('app.string.AccountToast_deleted'),
         duration: 2000
@@ -126,15 +123,10 @@ export struct AccountDetail {
     this.pathStack.pushPath({ name: "AccountForm", param: param });
   }
 
-  private onDataVersionChanged(): void {
-    this.reloadItem();
-  }
-
   // 回读最新条目，避免详情页显示旧值
   private async reloadItem(): Promise<void> {
     try {
-      const list: ISecretItem[] = await this.writeToJson.readAll();
-      const found: ISecretItem | undefined = list.find((it: ISecretItem) => it.secret === this.item.secret);
+      const found: ISecretItem | undefined = await this.store.get(this.item.secret);
       if (found) {
         this.item = found;
       }
@@ -256,7 +248,7 @@ export struct AccountDetail {
   // 未开启全局禁截屏时，二维码展示期间临时开启，关闭后恢复
   private async enableTempPrivacy(): Promise<void> {
     try {
-      const blocked: boolean = Boolean(await this.preference.get(PREF_BLOCK_SCREENSHOT, true));
+      const blocked: boolean = await this.settings.getBool(SettingsKeys.BLOCK_SCREENSHOT, true);
       if (blocked) {
         return;
       }
@@ -356,28 +348,6 @@ export struct AccountDetail {
     .justifyContent(FlexAlign.Start)
   }
 
-  @Builder
-  InfoRow(label: Resource, value: string, maxLines: number = 2) {
-    Row() {
-      Text(label)
-        .fontSize(15)
-        .fontColor('#666666')
-
-      Blank()
-
-      Text(value)
-        .fontSize(15)
-        .fontColor('#182431')
-        .maxLines(maxLines)
-        .textAlign(TextAlign.End)
-        .layoutWeight(1)
-        .margin({ left: 16 })
-    }
-    .width("100%")
-    .padding({ left: 16, right: 16, top: 14, bottom: 14 })
-    .alignItems(VerticalAlign.Center)
-  }
-
   build() {
     NavDestination() {
       Stack() {
@@ -396,7 +366,7 @@ export struct AccountDetail {
                   .textAlign(TextAlign.Center)
 
                 if (this.item.issuer && this.item.issuer !== this.item.note) {
-                  Text(buildIssuerLabel(this.item))
+                  Text(this.item.issuer)
                     .fontSize(13)
                     .fontColor(Color.Gray)
                     .maxLines(1)
@@ -404,7 +374,7 @@ export struct AccountDetail {
                 }
 
                 if (this.item.account) {
-                  Text(buildAccountName(this.item))
+                  Text(this.item.account)
                     .fontSize(13)
                     .fontColor(Color.Gray)
                     .maxLines(1)
@@ -443,17 +413,17 @@ export struct AccountDetail {
 
               // 字段卡
               Column() {
-                this.InfoRow($r('app.string.AccountDetail_note'), this.valueOrEmpty(this.item.note))
+                InfoRow({ label: $r('app.string.AccountDetail_note'), value: this.valueOrEmpty(this.item.note) })
                 Divider().strokeWidth(1).color('#F0F0F0')
-                this.InfoRow($r('app.string.AccountDetail_issuer'), this.valueOrEmpty(this.item.issuer))
+                InfoRow({ label: $r('app.string.AccountDetail_issuer'), value: this.valueOrEmpty(this.item.issuer) })
                 Divider().strokeWidth(1).color('#F0F0F0')
-                this.InfoRow($r('app.string.AccountDetail_account'), this.valueOrEmpty(this.item.account))
+                InfoRow({ label: $r('app.string.AccountDetail_account'), value: this.valueOrEmpty(this.item.account) })
                 Divider().strokeWidth(1).color('#F0F0F0')
-                this.InfoRow($r('app.string.AccountDetail_remark'), this.valueOrEmpty(this.item.remark), 5)
+                InfoRow({ label: $r('app.string.AccountDetail_remark'), value: this.valueOrEmpty(this.item.remark), maxLines: 5 })
                 Divider().strokeWidth(1).color('#F0F0F0')
-                this.InfoRow($r('app.string.AccountDetail_algorithm'), `${this.item.algorithm} · ${this.formatPeriod()}`)
+                InfoRow({ label: $r('app.string.AccountDetail_algorithm'), value: `${this.item.algorithm} · ${this.formatPeriod()}` })
                 Divider().strokeWidth(1).color('#F0F0F0')
-                this.InfoRow($r('app.string.AccountDetail_createdAt'), this.formatTime(this.item.createdAt))
+                InfoRow({ label: $r('app.string.AccountDetail_createdAt'), value: this.formatTime(this.item.createdAt) })
               }
               .width("100%")
               .borderRadius($r('app.float.BorderRadius'))
@@ -555,5 +525,6 @@ export struct AccountDetail {
       this.pathStack.pop();
       return true;
     })
+
   }
 }

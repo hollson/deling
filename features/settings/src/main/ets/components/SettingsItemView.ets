@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { bufferToString, Logger, Preference, UserAuth, WriteToJson, SECRET_FILE_DIR, getStringSafe, showToastSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
+import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, UserAuth, getStringSafe, showToastSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
 import { WarningDialog } from "ui";
 import { BusinessError } from "@kit.BasicServicesKit";
 import { common } from "@kit.AbilityKit";
@@ -28,7 +28,7 @@ import { window } from "@kit.ArkUI";
 const TAG: string = "SettingsItemView";
 
 // 开发者模式下才显示的设置项 key（当前为语言切换、禁止截屏、重置应用），后续新增隐藏开发者项在此追加即可
-const DEVELOPER_SETTING_KEYS: Array<string> = ["language", "blockScreenshot", "reset"];
+const DEVELOPER_SETTING_KEYS: Array<string> = ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"];
 
 interface SettingsTitleMap {
   auth: Resource;
@@ -68,15 +68,15 @@ export struct SettingsItemView {
 
   // 卡片分组顺序：安全与显示 / 通用 / 数据 / 关于与法律（组名不展示）
   private GROUP_KEYS: string[][] = [
-    ["auth", "showCode"],
-    ["language", "blockScreenshot", "reset"],
+    [SettingsKeys.AUTH, SettingsKeys.SHOW_CODE],
+    ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"],
     ["importExport"],
     ["privacy", "agreement", "about"]
   ];
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
-  private preferences = new Preference(this.context, "Preferences");
+  private settings = SettingsStore.get(this.context);
 
   // 语言选择单选弹窗：radio 列表行高比 ActionSheet 宽松，并带当前选中态
   private languageDialog: CustomDialogController = new CustomDialogController({
@@ -192,8 +192,8 @@ export struct SettingsItemView {
 
   aboutToAppear(): void {
     try {
-      this.preferences.get("developerMode", false).then((value) => {
-        this.developerModeOn = Boolean(value);
+      this.settings.getBool(SettingsKeys.DEVELOPER_MODE, false).then((value: boolean) => {
+        this.developerModeOn = value;
       }).catch((e: BusinessError) => {
         this.logger.error(Constants.DOMAIN, TAG, "read developerMode fatal: %{public}s", String(e));
       });
@@ -336,12 +336,12 @@ export struct SettingsItemView {
 
   // 清空偏好设置与本地密钥，随后退出应用；下次打开即为首次安装状态
   private resetApp(): void {
-    const writeToJson = new WriteToJson(this.context.filesDir + SECRET_FILE_DIR);
-    this.preferences.clear()
-      .then(() => writeToJson.clear())
+    this.settings.clear()
+      .then(() => SecretStore.get(this.context).clear())
       .then(() => this.context.terminateSelf())
       .catch((e: BusinessError) => {
         this.logger.error(Constants.DOMAIN, TAG, "resetApp failed: %{public}s", String(e));
+        showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
       });
   }
 
@@ -392,7 +392,7 @@ struct SettingsItem {
   @State isClick: boolean = false;
   @LocalStorageLink("showCode") showCodeLink: boolean = true;
 
-  private preferences = new Preference(this.getUIContext().getHostContext() as Context, "Preferences")
+  private settings = SettingsStore.get(this.getUIContext().getHostContext() as Context)
 
   // 关闭身份认证的安全确认弹窗（确认后仍需二次身份验证）
   private warningAuthOff: CustomDialogController = new CustomDialogController({
@@ -414,12 +414,12 @@ struct SettingsItem {
 
   aboutToAppear(): void {
     // 身份认证、显示验证码、禁止截屏默认开启
-    const defaultValue: boolean = this.settingsItem.key === "showCode" ||
-      this.settingsItem.key === "auth" || this.settingsItem.key === "blockScreenshot";
-    this.preferences.get(this.settingsItem.key, defaultValue).then((value) => {
-      this.isOn = Boolean(value)
-      if (this.settingsItem.key === "showCode") {
-        this.showCodeLink = Boolean(value)
+    const defaultValue: boolean = this.settingsItem.key === SettingsKeys.SHOW_CODE ||
+      this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT;
+    this.settings.getBool(this.settingsItem.key, defaultValue).then((value: boolean) => {
+      this.isOn = value
+      if (this.settingsItem.key === SettingsKeys.SHOW_CODE) {
+        this.showCodeLink = value
       }
     })
   }
@@ -430,7 +430,10 @@ struct SettingsItem {
     const authTitle: string = getStringSafe(hostContext, $r('app.string.Settings_auth_title'));
     UserAuth(authTitle, hostContext).then((result: number) => {
       if (result === 12500000) {
-        this.preferences.put("auth", false);
+        this.settings.putBool(SettingsKeys.AUTH, false).catch((e: BusinessError) => {
+          showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
+          hilog.error(Constants.DOMAIN, TAG, "write auth fatal: %{public}s", String(e));
+        });
         this.isOn = false;
       } else {
         this.isOn = true;
@@ -445,6 +448,14 @@ struct SettingsItem {
 
   private showAuthToast(message: Resource): void {
     showToastSafe(this.getUIContext(), message);
+  }
+
+  // 写配置：落盘失败给出编号提示，界面默认值仍以内存开关为准
+  private putSetting(key: string, value: boolean): void {
+    this.settings.putBool(key, value).catch((e: BusinessError) => {
+      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
+      hilog.error(Constants.DOMAIN, TAG, "putSetting(%{public}s) fatal: %{public}s", key, String(e));
+    });
   }
 
   // 按开关状态设置窗口隐私模式：开启即禁止截屏 / 录屏
@@ -485,7 +496,7 @@ struct SettingsItem {
       .alignItems(HorizontalAlign.Start)
       .margin({ left: $r('app.float.SettingsItemView_ListItem_Text_left_margin') })
 
-      if (this.settingsItem.key === "auth" || this.settingsItem.key === "showCode" || this.settingsItem.key === "blockScreenshot") {
+      if (this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.SHOW_CODE || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT) {
         this.Toggle()
       } else {
         this.SwitchPage()
@@ -511,22 +522,22 @@ struct SettingsItem {
       })
       .onChange((isOn: boolean) => {
         // 身份认证：开启直接生效；关闭属降级操作，先弹安全确认，确认后二次验证
-        if (this.settingsItem.key === "auth") {
+        if (this.settingsItem.key === SettingsKeys.AUTH) {
           if (isOn) {
-            this.preferences.put("auth", true);
+            this.putSetting(SettingsKeys.AUTH, true);
           } else {
             this.warningAuthOff.open();
           }
           return;
         }
-        this.preferences.put(this.settingsItem.key, isOn);
+        this.putSetting(this.settingsItem.key, isOn);
         // 显示验证码即时生效，联动列表页，不提示重启
-        if (this.settingsItem.key === "showCode") {
+        if (this.settingsItem.key === SettingsKeys.SHOW_CODE) {
           this.showCodeLink = isOn;
           return;
         }
         // 禁止截屏即时切换窗口隐私模式
-        if (this.settingsItem.key === "blockScreenshot") {
+        if (this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT) {
           this.applyPrivacyMode(isOn);
           return;
         }

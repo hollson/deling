@@ -15,7 +15,7 @@
  */
 
 import { JumpToApp, Logger, UpdateChecker, UpdateInfo, getStringSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
-import { AppButton, WarningDialog, BackButton } from "ui";
+import { AppButton, BackButton, InfoRow, WarningDialog } from "ui";
 import { Constants } from "../common/Constants";
 import { bundleManager, common } from "@kit.AbilityKit";
 
@@ -165,37 +165,23 @@ struct About {
         // 信息卡，与品牌区保持固定间距
         Column() {
           Column() {
-          Row() {
-            Text($r('app.string.About_name'))
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-
-            Blank()
-
-            Text($r('app.string.About_appName'))
-              .fontColor(Color.Gray)
-          }
-          .width("100%")
-          .height(52)
-          .padding({ left: 16, right: 16 })
-          .alignItems(VerticalAlign.Center)
+          InfoRow({
+            label: $r('app.string.About_name'),
+            value: $r('app.string.About_appName'),
+            labelColor: '#182431',
+            labelWeight: FontWeight.Medium,
+            valueColor: Color.Gray
+          })
 
           Divider().strokeWidth(1).color('#F0F0F0')
 
-          Row() {
-            Text($r('app.string.About_version'))
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-
-            Blank()
-
-            Text(`v${this.versionName}`)
-              .fontColor(Color.Gray)
-          }
-          .width("100%")
-          .height(52)
-          .padding({ left: 16, right: 16 })
-          .alignItems(VerticalAlign.Center)
+          InfoRow({
+            label: $r('app.string.About_version'),
+            value: `v${this.versionName}`,
+            labelColor: '#182431',
+            labelWeight: FontWeight.Medium,
+            valueColor: Color.Gray
+          })
 
           Divider().strokeWidth(1).color('#F0F0F0')
 

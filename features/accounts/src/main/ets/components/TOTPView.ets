@@ -14,11 +14,19 @@
  * limitations under the License.
  */
 
-import { fileIo as fs } from "@kit.CoreFileKit"
-import { SecretClass } from "../model/TOTPModel"
-import { BusinessError } from "@kit.BasicServicesKit";
-import { Logger, Preference, ISecretItem, buildDisplayName, buildAccountName, normalizeItem, SECRET_FILE_DIR, showToastSafe, showErrorToast, ErrorCode } from "utils"
+import {
+  buildDisplayName,
+  ErrorCode,
+  ISecretItem,
+  Logger,
+  SecretStore,
+  SettingsKeys,
+  SettingsStore,
+  showErrorToast,
+  showToastSafe
+} from "utils"
 import { GenerateTOTP, GetTOTPTimeInfo, GetTOTPRemainFloat } from "totp"
+import { BusinessError } from "@kit.BasicServicesKit";
 import { Constants } from "../common/Constants";
 import { hilog } from "@kit.PerformanceAnalysisKit";
 import { BrandAvatar } from "./BrandAvatar";
@@ -29,104 +37,76 @@ const TAG: string = "TOTPView";
 @Component
 export struct TOTPView {
   @LocalStorageLink("hasKey") hasKey: boolean = false;
+  @LocalStorageLink("dataVersion") @Watch("onDataChanged") dataVersion: number = 0;
   @Link pathStack: NavPathStack;
-  @Link @Watch('onRefresh') refresh: boolean;
   @Prop keyword: string = "";
-  @State TOTPList: Array<SecretClass> = [];
+  @State TOTPList: Array<ISecretItem> = [];
   @LocalStorageLink("showCode") showCode: boolean = true;
 
   private context: Context = this.getUIContext().getHostContext() as Context;
   private logger: Logger = new Logger();
-  private preferences = new Preference(this.context, "Preferences");
+  private store: SecretStore = SecretStore.get(this.context);
+  private settings: SettingsStore = SettingsStore.get(this.context);
 
-  // 生命周期
   async aboutToAppear(): Promise<void> {
-    try {
-      this.GetSecretFromJson();
-    } catch (e) {
-      try {
-        showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.DATA_READ_FAILED);
-      } catch (err) {
-        hilog.error(Constants.DOMAIN, TAG, "showToast failed: %{public}s", String(err));
-      }
-      this.logger.error(Constants.DOMAIN, TAG, "GetSecretFromJson fatal: %{public}s", String(e))
-    }
-
-    // 重置刷新控制器
-    this.preferences.get("showCode", true).then((value) => {
-      this.showCode = Boolean(value);
-    });
-    this.refresh = false;
+    this.showCode = await this.settings.getBool(SettingsKeys.SHOW_CODE, true);
+    await this.reload();
   }
 
-  // 详情页删除账号后置位 refresh，回到列表即重读密钥文件
-  onRefresh(): void {
-    if (!this.refresh) {
-      return;
-    }
-    this.refresh = false;
-    this.GetSecretFromJson();
+  // 仓库变更由首页统一递增 dataVersion 广播到此，不再各页自己订阅
+  onDataChanged(): void {
+    this.reload();
   }
 
-  async GetSecretFromJson() {
-    hilog.info(Constants.DOMAIN, TAG, "GetSecretFromJson Start")
-
-    const filePath = this.context.filesDir + SECRET_FILE_DIR
-    let opened: fs.File | null = null;
+  // 列表只认 normal 条目，并按用户手动拖拽顺序恢复；顺序表中缺失的新增/导入账号追加末尾
+  private async reload(): Promise<void> {
     try {
-      opened = (await fs.open(filePath, fs.OpenMode.READ_ONLY));
-    } catch (e) {
-      this.logger.error(Constants.DOMAIN, TAG, "Open secret file fatal: %{public}s", String(e));
-      return;
-    }
-    if (opened === null) {
-      return;
-    }
-    const file: fs.File = opened;
-
-    await fs.readText(file.path).then(async (value: string) => {
-      const rawContent: Record<string, Object>[] =  JSON.parse(value.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim())
-      const content: ISecretItem[] = rawContent.map((item) => normalizeItem(item))
-      this.TOTPList = content.filter(item => item.type === "normal") as SecretClass[];
-      fs.close(file.fd);
-
-      // 按用户手动拖拽顺序恢复；顺序表中缺失的新增/导入账号追加末尾
-      const customOrder = await this.preferences.get("CustomOrder", []) as Array<string>;
-      if (Array.isArray(customOrder) && customOrder.length > 0) {
-        const remaining = this.TOTPList.slice();
-        const ordered: SecretClass[] = [];
-        customOrder.forEach((secret: string) => {
-          const index = remaining.findIndex((it) => it.secret === secret);
-          if (index !== -1) {
-            ordered.push(remaining.splice(index, 1)[0]);
-          }
-        });
-        this.TOTPList = ordered.concat(remaining);
-      }
-
-      hilog.info(Constants.DOMAIN, TAG, "GetSecretFromJson Succeed")
+      const all: ISecretItem[] = await this.store.list();
+      const normals: ISecretItem[] = all.filter((item: ISecretItem) => item.type === "normal");
+      const customOrder: string[] = await this.settings.getStringArray(SettingsKeys.CUSTOM_ORDER);
+      this.TOTPList = this.applyOrder(normals, customOrder);
       this.hasKey = this.TOTPList.length > 0;
-    }).catch((e: BusinessError) => {
-      fs.close(file.fd)
-      this.logger.error(Constants.DOMAIN, TAG, "Read JSON file fatal: %{public}s", String(e))
-    })
+    } catch (e) {
+      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.DATA_READ_FAILED);
+      this.logger.error(Constants.DOMAIN, TAG, "reload failed: %{public}s", String(e));
+    }
   }
 
-  private getFilteredList(): SecretClass[] {
+  private applyOrder(items: ISecretItem[], customOrder: string[]): ISecretItem[] {
+    if (customOrder.length === 0) {
+      return items;
+    }
+    const remaining: ISecretItem[] = items.slice();
+    const ordered: ISecretItem[] = [];
+    customOrder.forEach((secret: string) => {
+      const index: number = remaining.findIndex((it: ISecretItem) => it.secret === secret);
+      if (index !== -1) {
+        ordered.push(remaining.splice(index, 1)[0]);
+      }
+    });
+    return ordered.concat(remaining);
+  }
+
+  private getFilteredList(): ISecretItem[] {
     const keyword: string = this.keyword.trim().toLowerCase();
     return keyword === ""
       ? this.TOTPList
-      : this.TOTPList.filter((item: SecretClass) => buildDisplayName(item).toLowerCase().includes(keyword));
+      : this.TOTPList.filter((item: ISecretItem) => buildDisplayName(item).toLowerCase().includes(keyword));
+  }
+
+  // ForEach 仅在 key 变化时重建条目：列表上会变的字段必须并入 key，否则编辑后仍显示旧值
+  private itemKey(item: ISecretItem): string {
+    return `${item.secret}|${item.note}|${item.issuer}|${item.account}`;
   }
 
   build() {
     Column() {
       List({ space: Constants.TOTPVIEW_LIST_SPACE }) {
-        ForEach(this.getFilteredList(), (item: SecretClass) => {
+        ForEach(this.getFilteredList(), (item: ISecretItem) => {
           ListItem() {
             TOTPItem({ totpItem: item, showCode: this.showCode, pathStack: this.pathStack })
           }
-        }, (item: SecretClass) => item.secret)
+        }, (item: ISecretItem) => this.itemKey(item))
         .onMove((from: number, to: number) => {
           // 搜索结果为过滤视图，索引与全量不一致，不响应排序
           if (this.keyword.trim() !== "" || from === to) {
@@ -158,8 +138,8 @@ export struct TOTPView {
 
   // 持久化手动拖拽顺序（secret 列表）
   private saveCustomOrder(): void {
-    const order: string[] = this.TOTPList.map((it) => it.secret);
-    this.preferences.put("CustomOrder", order).catch((e: BusinessError) => {
+    const order: string[] = this.TOTPList.map((it: ISecretItem) => it.secret);
+    this.settings.putStringArray(SettingsKeys.CUSTOM_ORDER, order).catch((e: BusinessError) => {
       showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "saveCustomOrder: %{public}s, %{public}d", e.message, e.code)
     });
@@ -175,7 +155,7 @@ export struct TOTPView {
 @Component
 struct TOTPItem {
   @Link pathStack: NavPathStack;
-  @Prop totpItem: SecretClass;
+  @Prop totpItem: ISecretItem;
   @Prop showCode: boolean = true;
   @State code: string = '';
   @State totalTime: number = this.totpItem.timeStep;
@@ -258,7 +238,7 @@ struct TOTPItem {
 
         // 次行：仅显示账号 account（灰字）
         if (this.totpItem.account) {
-          Text(buildAccountName(this.totpItem))
+          Text(this.totpItem.account)
             .width('100%')
             .fontSize(13)
             .fontColor(Color.Gray)

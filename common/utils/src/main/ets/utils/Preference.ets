@@ -48,7 +48,8 @@ export class Preference {
 
     try {
       preferences.putSync(name, value);
-      preferences.flush();
+      // 等待落盘完成，失败向上抛：配置不允许静默丢失
+      await preferences.flush();
     } catch (e) {
       throw new Error(`Preference.put failed: ${e}`);
     }
@@ -60,7 +61,7 @@ export class Preference {
 
     try {
       preferences.clearSync();
-      preferences.flush();
+      await preferences.flush();
     } catch (e) {
       throw new Error(`Preference.clear failed: ${e}`);
     }

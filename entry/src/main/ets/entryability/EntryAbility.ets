@@ -3,7 +3,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { window } from '@kit.ArkUI';
 import { Constants } from '../common/Constants';
-import { Preference } from 'utils';
+import { SettingsKeys, SettingsStore } from 'utils';
 
 const TAG: string = "EntryAbility"
 
@@ -28,9 +28,7 @@ export default class EntryAbility extends UIAbility {
       hilog.info(Constants.DOMAIN, TAG, 'Succeeded in loading the content.');
 
       // 按偏好设置窗口隐私模式，默认禁止截屏 / 录屏泄露验证码
-      const preferences = new Preference(this.context, "Preferences");
-      preferences.get("blockScreenshot", true).then((value) => {
-        const block: boolean = Boolean(value);
+      SettingsStore.get(this.context).getBool(SettingsKeys.BLOCK_SCREENSHOT, true).then((block: boolean) => {
         windowStage.getMainWindow().then((mainWindow: window.Window) => {
           mainWindow.setWindowPrivacyMode(block).catch((privacyErr: BusinessError) => {
             hilog.error(Constants.DOMAIN, TAG, 'Failed to set window privacy mode. Cause: %{public}s', privacyErr.message);

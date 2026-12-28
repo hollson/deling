@@ -11,5 +11,8 @@
     "accounts": "file:../features/accounts",
     "settings": "file:../features/settings",
     "ui": "file:../common/ui"
+  },
+  "devDependencies": {
+    "@ohos/hypium": "1.0.30"
   }
 }

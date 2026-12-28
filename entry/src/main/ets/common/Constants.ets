@@ -16,6 +16,4 @@
 
 export class Constants {
   static readonly DOMAIN: number = 0x00101;
-
-  static readonly SETTINGS_USERAUTH: string = "auth";
 }

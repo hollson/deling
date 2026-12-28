@@ -20,12 +20,11 @@ import { TOTPView } from "../components/TOTPView"
 @Component
 export struct AccountsPage {
   @Link pathStack: NavPathStack;
-  @Link refresh: boolean;
   @Prop keyword: string = "";
 
   build() {
     Column() {
-      TOTPView({ pathStack: this.pathStack, refresh: this.refresh, keyword: this.keyword })
+      TOTPView({ pathStack: this.pathStack, keyword: this.keyword })
     }
     .height(Constants.ACCOUNTS_SIZE)
     .width(Constants.ACCOUNTS_SIZE)

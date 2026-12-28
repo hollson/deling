@@ -16,6 +16,8 @@
 
 export { AppButton } from './src/main/ets/components/AppButton'
 
+export { InfoRow } from './src/main/ets/components/InfoRow'
+
 export { WarningDialog } from './src/main/ets/components/WarningDialog'
 
 

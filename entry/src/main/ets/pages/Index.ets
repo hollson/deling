@@ -15,12 +15,22 @@
  */
 
 import { common } from '@kit.AbilityKit';
-import { preferences } from '@kit.ArkData';
-import { BusinessError } from '@kit.BasicServicesKit';
 import { OnboardingView } from '../components/OnboardingView'
 import { AccountsPage, NoKeyInJSONView, AccountFormParam } from "accounts"
 import { SettingsPage } from "settings"
-import { ISecretItem, WriteToJson, Logger, Preference, CatchSecretByScan, UserAuth, SECRET_FILE_DIR, getStringSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils"
+import {
+  ISecretItem,
+  Logger,
+  SecretStore,
+  SettingsKeys,
+  SettingsStore,
+  CatchSecretByScan,
+  UserAuth,
+  getStringSafe,
+  showToastOptionsSafe,
+  showErrorToast,
+  ErrorCode
+} from "utils"
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Constants } from '../common/Constants';
 import { UserAuthView } from '../components/UserAuthView';
@@ -42,9 +52,10 @@ struct Index {
   @Provide("pathStack") pathStack: NavPathStack = new NavPathStack();;
   @LocalStorageLink("login") login: boolean = false;
   @LocalStorageLink("hasKey") hasKey: boolean = false;
-  @LocalStorageLink("refresh") refresh: boolean = false;
   @LocalStorageLink("lastUnlock") lastUnlock: number = 0;
   @LocalStorageLink("developerMode") developerModeOn: boolean = false;
+  // 仓库变更广播：订阅只留在本页一份，各页面用 @Watch 响应
+  @LocalStorageLink("dataVersion") dataVersion: number = 0;
 
   // 开发者模式彩蛋连点计数
   private devTapCount: number = 0;
@@ -69,8 +80,30 @@ struct Index {
   // 初始化必要数据
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
-  private writeToJson = new WriteToJson(this.context.filesDir + SECRET_FILE_DIR)
-  private preferences = new Preference(this.context, "Preferences")
+  private store: SecretStore = SecretStore.get(this.context);
+  private settings: SettingsStore = SettingsStore.get(this.context);
+  // 仓库任意变更都同步空态判定并广播版本号，新建/导入/编辑后无需页面间互相通知
+  private onStoreChange: () => void = () => {
+    this.refreshHasKey();
+    this.dataVersion++;
+  };
+
+  aboutToAppear(): void {
+    this.store.subscribe(this.onStoreChange);
+  }
+
+  aboutToDisappear(): void {
+    this.store.unsubscribe(this.onStoreChange);
+  }
+
+  private async refreshHasKey(): Promise<void> {
+    try {
+      const all: ISecretItem[] = await this.store.list();
+      this.hasKey = all.some((item: ISecretItem) => item.type === "normal");
+    } catch (e) {
+      this.logger.error(Constants.DOMAIN, TAG, "refreshHasKey fatal: %{public}s", String(e));
+    }
+  }
 
   // 退出搜索态，清空关键字，回到主页导航栏
   private exitSearch(): void {
@@ -90,13 +123,14 @@ struct Index {
     if (this.devTapCount >= DEV_TAP_TARGET) {
       this.devTapCount = 0;
       const next: boolean = !this.developerModeOn;
-      this.preferences.put("developerMode", next).then(() => {
+      this.settings.putBool(SettingsKeys.DEVELOPER_MODE, next).then(() => {
         this.developerModeOn = next;
         showToastOptionsSafe(this.getUIContext(), {
           message: next ? $r('app.string.Entry_developer_on') : $r('app.string.Entry_developer_off'),
           duration: 2000
         });
       }).catch((e: BusinessError) => {
+        showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
         hilog.error(Constants.DOMAIN, TAG, "toggle developerMode fatal: %{public}s", String(e));
       });
     }
@@ -251,10 +285,8 @@ struct Index {
 
   // 身份认证流程：认证开关关闭 / 宽限内直接进入，否则拉起系统认证
   private startAuth(): void {
-    this.preferences.get(Constants.SETTINGS_USERAUTH, true).then((value: preferences.ValueType) => {
-      hilog.debug(Constants.DOMAIN, TAG, "The UserAuth is: %{public}s", value.toString())
-
-      if (!value) {
+    this.settings.getBool(SettingsKeys.AUTH, true).then((enabled: boolean) => {
+      if (!enabled) {
         this.login = true;
         return;
       }
@@ -281,34 +313,25 @@ struct Index {
 
   // 首启引导确认：写入同意标记，关闭引导并进入认证流程
   private confirmOnboarding(): void {
-    this.preferences.put("disclaimerIsConfirm", true);
+    this.settings.putBool(SettingsKeys.DISCLAIMER_CONFIRMED, true).catch((e: BusinessError) => {
+      this.logger.error(Constants.DOMAIN, TAG, "confirm disclaimer fatal: %{public}s", String(e));
+    });
     this.showOnboarding = false;
     this.startAuth();
   }
 
   // 生命周期函数
   async onPageShow(): Promise<void> {
-    this.preferences.get("disclaimerIsConfirm", false).then((value) => {
-      hilog.debug(Constants.DOMAIN, TAG, "The disclaimerIsConfirm is: %{public}s", value.toString())
-
-      if (!value) {
-        this.showOnboarding = true;
-        return;
-      }
-      this.showOnboarding = false;
+    const confirmed: boolean = await this.settings.getBool(SettingsKeys.DISCLAIMER_CONFIRMED, false);
+    this.showOnboarding = !confirmed;
+    if (confirmed) {
       this.startAuth();
-    });
-
-    this.preferences.get("developerMode", false).then((value: preferences.ValueType) => {
-      this.developerModeOn = Boolean(value);
-    });
-
-    // 校验 JSON 文件是否存在数据
-    try {
-      this.hasKey = await this.writeToJson.isExist(undefined, "normal");
-    } catch (e) {
-      this.logger.error(Constants.DOMAIN, TAG, "Detect whether to add a key fatal: %{public}s", String(e));
     }
+
+    this.developerModeOn = await this.settings.getBool(SettingsKeys.DEVELOPER_MODE, false);
+
+    // 校验是否已有账号数据
+    await this.refreshHasKey();
   }
 
   // 系统返回手势/返回键：搜索态先退回默认导航栏；设置一级页切回首页；其余放行
@@ -345,7 +368,7 @@ struct Index {
       Tabs({ barPosition: BarPosition.End, index: this.currentIndex, controller: this.tabsController }) {
         TabContent() {
           if (this.hasKey) {
-            AccountsPage({ pathStack: this.pathStack, refresh: this.refresh, keyword: this.searchKeyword });
+            AccountsPage({ pathStack: this.pathStack, keyword: this.searchKeyword });
           } else {
             NoKeyInJSONView({
               onAdd: () => { this.dialogControllerList.open(); },

@@ -19,8 +19,7 @@ import {
   ErrorCode,
   ISecretItem,
   Logger,
-  SECRET_FILE_DIR,
-  WriteToJson,
+  SecretStore,
   getStringSafe,
   hideKeyboard,
   parseOtpAuth,
@@ -51,6 +50,89 @@ export interface AccountFormParam {
   item?: ISecretItem;
 }
 
+/**
+ * 表单输入行：只有值需要随状态变化，其余为构造时固定的常量。
+ * 用 @Component + @Prop 而不是 <按值传参的 @Builder>：后者参数是值拷贝，状态变化不会重绘。
+ */
+/** 表单字段标签：同一套字号字色只写一份 */
+@Component
+struct FormLabel {
+  label: ResourceStr = '';
+
+  build() {
+    Text(this.label)
+      .fontSize(12)
+      .fontColor('#8A8A8E')
+      .width("100%")
+  }
+}
+
+@Component
+struct FormField {
+  label: ResourceStr = '';
+  placeholder: ResourceStr = '';
+  @Prop value: string = '';
+  onChange: (input: string) => void = () => {
+  };
+
+  build() {
+    Column({ space: 6 }) {
+      FormLabel({ label: this.label })
+
+      TextInput({ text: this.value, placeholder: this.placeholder })
+        .width("100%")
+        .height(40)
+        .padding({ left: 10, right: 10 })
+        .fontSize(15)
+        .backgroundColor('#F5F6F8')
+        .borderRadius(8)
+        .caretColor($r('app.color.brandPrimary'))
+        .placeholderColor('#B0B0B5')
+        .enterKeyType(EnterKeyType.Next)
+        .onChange((input: string) => {
+          this.onChange(input);
+        })
+    }
+    .width("100%")
+    .alignItems(HorizontalAlign.Start)
+  }
+}
+
+/** 分段单选：选中项跟随 current 刷新 */
+@Component
+struct FormOptionGroup {
+  label: ResourceStr = '';
+  options: string[] = [];
+  @Prop current: string = '';
+  onPick: (value: string) => void = () => {
+  };
+
+  build() {
+    Column({ space: 8 }) {
+      FormLabel({ label: this.label })
+
+      Flex({ wrap: FlexWrap.Wrap }) {
+        ForEach(this.options, (option: string) => {
+          Text(option)
+            .fontSize(14)
+            .height(32)
+            .padding({ left: 16, right: 16 })
+            .margin({ right: 8, bottom: 8 })
+            .borderRadius(16)
+            .backgroundColor(option === this.current ? $r('app.color.brandPrimary') : '#F2F3F5')
+            .fontColor(option === this.current ? Color.White : '#182431')
+            .onClick(() => {
+              this.onPick(option);
+            })
+        }, (option: string) => option)
+      }
+      .width("100%")
+    }
+    .width("100%")
+    .alignItems(HorizontalAlign.Start)
+  }
+}
+
 @Builder
 export function AccountFormBuilder(name: string, param: Object) {
   AccountFormPage({ param: param as AccountFormParam })
@@ -59,11 +141,6 @@ export function AccountFormBuilder(name: string, param: Object) {
 @Component
 export struct AccountFormPage {
   @Consume("pathStack") pathStack: NavPathStack;
-  // 保存后置位，回到列表由 TOTPView 的 @Watch 重读密钥文件
-  @LocalStorageLink("refresh") refresh: boolean = false;
-  @LocalStorageLink("hasKey") hasKey: boolean = false;
-  // 条目变更版本号：+1 让详情页 @Watch 回读最新数据
-  @LocalStorageLink("dataVersion") dataVersion: number = 0;
   param: AccountFormParam = { mode: "add", source: "manual" };
 
   @State note: string = "";
@@ -82,7 +159,7 @@ export struct AccountFormPage {
 
   private context: Context = this.getUIContext().getHostContext() as Context;
   private logger: Logger = new Logger();
-  private writeToJson = new WriteToJson(this.context.filesDir + SECRET_FILE_DIR);
+  private store: SecretStore = SecretStore.get(this.context);
   private digitUnit: string = "";
   private secondUnit: string = "";
 
@@ -178,13 +255,13 @@ export struct AccountFormPage {
       });
       return false;
     }
-    if (await this.writeToJson.isSecretExist(this.secret, "normal")) {
+    if (await this.store.exists(this.secret)) {
       this.secretError = getStringSafe(this.context, $r('app.string.ManualAdd_secretExists'));
       return false;
     }
     const manual: boolean = this.isManual();
     const origin: ISecretItem | undefined = this.param.item;
-    await this.writeToJson.write({
+    await this.store.add({
       type: "normal",
       issuer: manual ? sanitizeName(this.issuer, NAME_MAX).trim() : (origin?.issuer ?? ""),
       account: manual ? sanitizeAccount(this.account, ACCOUNT_MAX) : (origin?.account ?? ""),
@@ -197,7 +274,6 @@ export struct AccountFormPage {
       remark: this.remark,
       source: manual ? "manual" : "scan"
     });
-    this.hasKey = true;
     return true;
   }
 
@@ -222,7 +298,7 @@ export struct AccountFormPage {
       remark: this.remark,
       source: origin.source
     };
-    await this.writeToJson.edit(origin, next);
+    await this.store.update(next);
     return true;
   }
 
@@ -244,8 +320,7 @@ export struct AccountFormPage {
       if (!done) {
         return;
       }
-      this.refresh = true;
-      this.dataVersion = this.dataVersion + 1;
+      // 落库成功即由仓库通知列表与详情刷新，本页直接退栈
       this.popPage();
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "save failed: %{public}s", String(e));
@@ -262,64 +337,6 @@ export struct AccountFormPage {
     .padding(16)
     .borderRadius($r('app.float.BorderRadius'))
     .backgroundColor(Color.White)
-  }
-
-  @Builder
-  FieldLabel(label: Resource) {
-    Text(label)
-      .fontSize(12)
-      .fontColor('#8A8A8E')
-      .width("100%")
-  }
-
-  @Builder
-  Field(label: Resource, placeholder: Resource, value: string, onChange: (input: string) => void) {
-    Column({ space: 6 }) {
-      this.FieldLabel(label)
-
-      TextInput({ text: value, placeholder: placeholder })
-        .width("100%")
-        .height(40)
-        .padding({ left: 10, right: 10 })
-        .fontSize(15)
-        .backgroundColor('#F5F6F8')
-        .borderRadius(8)
-        .caretColor($r('app.color.brandPrimary'))
-        .placeholderColor('#B0B0B5')
-        .enterKeyType(EnterKeyType.Next)
-        .onChange(onChange)
-    }
-    .width("100%")
-    .alignItems(HorizontalAlign.Start)
-  }
-
-  @Builder
-  OptionGroup(label: Resource, options: string[], current: string, onPick: (value: string) => void) {
-    Column({ space: 8 }) {
-      Text(label)
-        .fontSize(12)
-        .fontColor('#8A8A8E')
-        .width("100%")
-
-      Flex({ wrap: FlexWrap.Wrap }) {
-        ForEach(options, (option: string) => {
-          Text(option)
-            .fontSize(14)
-            .height(32)
-            .padding({ left: 16, right: 16 })
-            .margin({ right: 8, bottom: 8 })
-            .borderRadius(16)
-            .backgroundColor(option === current ? $r('app.color.brandPrimary') : '#F2F3F5')
-            .fontColor(option === current ? Color.White : '#182431')
-            .onClick(() => {
-              onPick(option);
-            })
-        }, (option: string) => option)
-      }
-      .width("100%")
-    }
-    .width("100%")
-    .alignItems(HorizontalAlign.Start)
   }
 
   // 扫码来源的身份只读展示，改动会与二维码内容不一致
@@ -380,21 +397,33 @@ export struct AccountFormPage {
                 Divider().strokeWidth(0.5).color('#F0F0F0')
               }
 
-              this.Field($r('app.string.ManualAdd_note'), $r('app.string.ManualAdd_noteHint'), this.note,
-                (input: string) => {
+              FormField({
+                label: $r('app.string.ManualAdd_note'),
+                placeholder: $r('app.string.ManualAdd_noteHint'),
+                value: this.note,
+                onChange: (input: string) => {
                   this.note = sanitizeText(input, NAME_MAX);
-                })
+                }
+              })
 
               if (this.isManual()) {
-                this.Field($r('app.string.ManualAdd_issuer'), $r('app.string.ManualAdd_issuerHint'), this.issuer,
-                  (input: string) => {
+                FormField({
+                  label: $r('app.string.ManualAdd_issuer'),
+                  placeholder: $r('app.string.ManualAdd_issuerHint'),
+                  value: this.issuer,
+                  onChange: (input: string) => {
                     this.issuer = sanitizeName(input, NAME_MAX);
-                  })
+                  }
+                })
 
-                this.Field($r('app.string.ManualAdd_account'), $r('app.string.ManualAdd_accountHint'), this.account,
-                  (input: string) => {
+                FormField({
+                  label: $r('app.string.ManualAdd_account'),
+                  placeholder: $r('app.string.ManualAdd_accountHint'),
+                  value: this.account,
+                  onChange: (input: string) => {
                     this.account = sanitizeAccount(input, ACCOUNT_MAX);
-                  })
+                  }
+                })
               }
             }
             .cardStyle()
@@ -460,20 +489,32 @@ export struct AccountFormPage {
                 })
 
                 if (this.advancedOpen) {
-                  this.OptionGroup($r('app.string.ManualAdd_digits'), ['6', '8'], `${this.digit}`,
-                    (value: string) => {
+                  FormOptionGroup({
+                    label: $r('app.string.ManualAdd_digits'),
+                    options: ['6', '8'],
+                    current: `${this.digit}`,
+                    onPick: (value: string) => {
                       this.digit = Number(value);
-                    })
+                    }
+                  })
 
-                  this.OptionGroup($r('app.string.ManualAdd_period'), ['30', '60'], `${this.timeStep}`,
-                    (value: string) => {
+                  FormOptionGroup({
+                    label: $r('app.string.ManualAdd_period'),
+                    options: ['30', '60'],
+                    current: `${this.timeStep}`,
+                    onPick: (value: string) => {
                       this.timeStep = Number(value);
-                    })
+                    }
+                  })
 
-                  this.OptionGroup($r('app.string.ManualAdd_algorithm'), ['SHA1', 'SHA256', 'SHA512'], this.algorithm,
-                    (value: string) => {
+                  FormOptionGroup({
+                    label: $r('app.string.ManualAdd_algorithm'),
+                    options: ['SHA1', 'SHA256', 'SHA512'],
+                    current: this.algorithm,
+                    onPick: (value: string) => {
                       this.algorithm = value;
-                    })
+                    }
+                  })
                 }
               }
               .cardStyle()
@@ -481,7 +522,7 @@ export struct AccountFormPage {
 
             // 备注
             Column({ space: 6 }) {
-              this.FieldLabel($r('app.string.ManualAdd_remark'))
+              FormLabel({ label: $r('app.string.ManualAdd_remark') })
 
               TextArea({ text: this.remark, placeholder: $r('app.string.ManualAdd_remarkHint') })
                 .width("100%")

@@ -1,0 +1,83 @@
+/*
+ * Copyright (c) 2024 Hollson
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { Preference } from '../utils/Preference';
+
+/** 配置键：全应用唯一来源，界面不再手写字符串 */
+export class SettingsKeys {
+  /** 进入应用需身份认证 */
+  static readonly AUTH: string = "auth";
+  /** 列表直接显示验证码 */
+  static readonly SHOW_CODE: string = "showCode";
+  /** 禁止截屏 */
+  static readonly BLOCK_SCREENSHOT: string = "blockScreenshot";
+  /** 开发者入口与语言切换 */
+  static readonly DEVELOPER_MODE: string = "developerMode";
+  /** 首启合规确认 */
+  static readonly DISCLAIMER_CONFIRMED: string = "disclaimerIsConfirm";
+  /** 列表手动排列顺序（密钥序列） */
+  static readonly CUSTOM_ORDER: string = "CustomOrder";
+}
+
+/**
+ * 配置仓库：类型化读写系统键值存储。
+ * 写入会等待落盘完成，失败向上抛出由调用方提示错误编号；读取失败回落默认值，不阻塞启动。
+ */
+export class SettingsStore {
+  private static shared: SettingsStore | null = null;
+  private readonly pref: Preference;
+
+  private constructor(context: Context) {
+    this.pref = new Preference(context, "Preferences");
+  }
+
+  static get(context: Context): SettingsStore {
+    if (!SettingsStore.shared) {
+      SettingsStore.shared = new SettingsStore(context);
+    }
+    return SettingsStore.shared;
+  }
+
+  async getBool(key: string, defaultValue: boolean): Promise<boolean> {
+    try {
+      return Boolean(await this.pref.get(key, defaultValue));
+    } catch (e) {
+      return defaultValue;
+    }
+  }
+
+  async putBool(key: string, value: boolean): Promise<void> {
+    await this.pref.put(key, value);
+  }
+
+  async getStringArray(key: string): Promise<string[]> {
+    try {
+      const value = await this.pref.get(key, []);
+      return Array.isArray(value) ? value as string[] : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async putStringArray(key: string, value: string[]): Promise<void> {
+    await this.pref.put(key, value);
+  }
+
+  /** 清空全部配置（开发者重置用） */
+  async clear(): Promise<void> {
+    await this.pref.clear();
+  }
+}

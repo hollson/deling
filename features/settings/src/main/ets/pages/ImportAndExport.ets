@@ -15,25 +15,21 @@
  */
 
 import  { picker } from '@kit.CoreFileKit';
-import { JumpToApp, Logger, WriteToJson, SECRET_FILE_DIR, showErrorToast, ErrorCode } from "utils";
-import { BusinessError } from '@kit.BasicServicesKit';
+import { JumpToApp, Logger, SecretStore, ISecretItem, showErrorToast, ErrorCode } from "utils";
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
 import { Constants } from "../common/Constants";
-import { hilog } from '@kit.PerformanceAnalysisKit';
-import { router } from '@kit.ArkUI';
 import { AppButton, BackButton } from "ui";
 
 const TAG: string = "ImportAndExport"
 
 @Component
 struct ImportAndExport {
-  @LocalStorageLink("refresh") refresh: boolean = false;
   @Consume("pathStack") pathStack: NavPathStack;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
-  private writeToJson = new WriteToJson(this.context.filesDir + SECRET_FILE_DIR)
+  private store: SecretStore = SecretStore.get(this.context);
   private jumpToApp = new JumpToApp(this.context)
 
   @Builder
@@ -53,6 +49,62 @@ struct ImportAndExport {
     .layoutWeight(1)
     .margin({ left: 8 })
     .justifyContent(FlexAlign.Start)
+  }
+
+  // 导入：整份读入后交给仓库，格式非法整份拒绝、同密钥跳过
+  private async onImport(): Promise<void> {
+    const options: picker.DocumentSelectOptions = new picker.DocumentSelectOptions();
+    options.maxSelectNumber = 1;
+    options.fileSuffixFilters = ["json"];
+    const documentPicker: picker.DocumentViewPicker = new picker.DocumentViewPicker(this.context);
+
+    let content: string = "";
+    try {
+      const selected: string[] = await documentPicker.select(options);
+      const file: fs.File = await fs.open(selected[0], fs.OpenMode.READ_ONLY);
+      try {
+        content = await fs.readText(file.path);
+      } finally {
+        fs.closeSync(file.fd);
+      }
+    } catch (e) {
+      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.DATA_READ_FAILED);
+      this.logger.error(Constants.DOMAIN, TAG, "read import file fatal: %{public}s", String(e));
+      return;
+    }
+
+    try {
+      await this.store.importItems(content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim());
+    } catch (e) {
+      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
+      this.logger.error(Constants.DOMAIN, TAG, "import fatal: %{public}s", String(e));
+      return;
+    }
+    // 导入成功即退页，列表由 dataVersion 广播自行刷新
+    this.pathStack.pop();
+  }
+
+  // 导出：写内存里的权威数据，保证导出内容与列表所见的完全一致
+  private async onExport(): Promise<void> {
+    const options: picker.DocumentSaveOptions = new picker.DocumentSaveOptions();
+    options.newFileNames = ["secret.json"];
+    options.fileSuffixChoices = ['.json'];
+    const documentPicker: picker.DocumentViewPicker = new picker.DocumentViewPicker(this.context);
+
+    try {
+      const saved: string[] = await documentPicker.save(options);
+      const items: ISecretItem[] = await this.store.list();
+      const file: fs.File = await fs.open(saved[0], fs.OpenMode.READ_WRITE);
+      try {
+        await fs.write(file.fd, JSON.stringify(items, null, 2));
+      } finally {
+        fs.closeSync(file.fd);
+      }
+      this.jumpToApp.app("com.huawei.hmos.files", "EntryAbility");
+    } catch (e) {
+      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
+      this.logger.error(Constants.DOMAIN, TAG, "export fatal: %{public}s", String(e));
+    }
   }
 
   build() {
@@ -81,42 +133,7 @@ struct ImportAndExport {
             label: $r('app.string.ImportAndExport_Button_import'),
             variant: 'primary',
             onTap: () => {
-              let documentSelectOptions = new picker.DocumentSelectOptions();
-              documentSelectOptions.maxSelectNumber = 1;
-              documentSelectOptions.fileSuffixFilters = ["json"];
-
-              let documentPicker = new picker.DocumentViewPicker(this.context);
-              documentPicker.select(documentSelectOptions).then((documentSelectResult: Array<string>) => {
-                fs.open(documentSelectResult[0], fs.OpenMode.READ_ONLY).then((file) => {
-                  fs.readText(file.path).then((content) => {
-                    this.writeToJson.append(content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim()).then(() => {
-                      fs.close(file.fd)
-                      this.getUIContext().getRouter().pushUrl({
-                        url: 'pages/Index'
-                      }, router.RouterMode.Standard, (e) => {
-                        if (e) {
-                          showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PAGE_NAVIGATION_FAILED);
-                          this.logger.error(Constants.DOMAIN, TAG, "router.pushUrl: %{public}s, %{public}d", e.message, e.code)
-                          return;
-                        }
-                      });
-                      hilog.info(Constants.DOMAIN, TAG, "WriteToJson Succeed")
-                    }).catch((e: BusinessError) => {
-                      fs.close(file.fd)
-                      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
-                      this.logger.error(Constants.DOMAIN, TAG, "Import fatal: %{public}s", String(e))
-                    })
-                  }).catch((e: BusinessError) => {
-                    showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.DATA_READ_FAILED);
-                    fs.close(file.fd)
-                    this.logger.error(Constants.DOMAIN, TAG, "Read JSON file fatal: %{public}s", String(e))
-                  })
-                })
-                hilog.info(Constants.DOMAIN, TAG, "WriteToJson Succeed")
-              }).catch((e: BusinessError) => {
-                showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.DATA_READ_FAILED);
-                this.logger.error(Constants.DOMAIN, TAG, "documentViewPicker.select Fatal: %{public}s code: {public}d", e.message, e.code)
-              });
+              this.onImport();
             }
           })
             .width("100%")
@@ -126,27 +143,7 @@ struct ImportAndExport {
             label: $r('app.string.ImportAndExport_Button_export'),
             variant: 'secondary',
             onTap: () => {
-              const documentSaveOptions = new picker.DocumentSaveOptions();
-              documentSaveOptions.newFileNames = ["secret.json"];
-              documentSaveOptions.fileSuffixChoices = ['.json'];
-
-              const documentViewPicker = new picker.DocumentViewPicker(this.context);
-              documentViewPicker.save(documentSaveOptions).then((documentSaveResult: Array<string>) => {
-                fs.open(documentSaveResult[0], fs.OpenMode.READ_WRITE).then((file) => {
-                  fs.copyFile(this.context.filesDir + SECRET_FILE_DIR, file.fd).then(() => {
-                    fs.close(file.fd)
-                    this.jumpToApp.app("com.huawei.hmos.files", "EntryAbility")
-                    hilog.debug(Constants.DOMAIN, TAG, "copyFile: Export Succeed")
-                  }).catch((e: BusinessError) => {
-                    showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
-                    fs.close(file.fd)
-                    this.logger.error(Constants.DOMAIN, TAG, "copyFile Fatal: %{public}s code: {public}d", e.message, e.code)
-                  });
-                })
-              }).catch((e: BusinessError) => {
-                showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
-                this.logger.error(Constants.DOMAIN, TAG, "documentViewPicker.save Fatal: %{public}s code: {public}d", e.message, e.code)
-              })
+              this.onExport();
             }
           })
             .width("100%")

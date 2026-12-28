@@ -26,10 +26,21 @@ export {
   ProcessSecret,
   ISecretParams } from './src/main/ets/utils/ProcessSecret'
 
-export { WriteToJson, ISecretItem, buildDisplayName, buildIssuerLabel, buildAccountName, normalizeItem, isManualItem, parseOtpAuth } from './src/main/ets/utils/WriteToJson'
+export {
+  ISecretItem,
+  ParsedOtpAuth,
+  buildDisplayName,
+  normalizeItem,
+  isManualItem,
+  parseOtpAuth
+} from './src/main/ets/data/SecretModel'
+
+export { SecretStore, ImportResult } from './src/main/ets/data/SecretStore'
+
+export { SettingsStore, SettingsKeys } from './src/main/ets/data/SettingsStore'
+
 export { Logger } from './src/main/ets/utils/Logger'
 
-export { Preference } from './src/main/ets/utils/Preference'
 
 export { CatchSecretByScan } from './src/main/ets/utils/CatchSecretByScan'
 export { UserAuth } from './src/main/ets/utils/UserAuth'
