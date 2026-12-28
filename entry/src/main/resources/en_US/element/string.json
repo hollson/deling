@@ -30,7 +30,7 @@
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "No cloud upload, no network sync, no copy held on any server."
+      "value": "No cloud upload, no copy held on any server."
     },
     {
       "name": "Onboarding_open_title",
@@ -75,10 +75,6 @@
     {
       "name": "Onboarding_privacy_link",
       "value": "Privacy Policy"
-    },
-    {
-      "name": "Onboarding_terms_promise",
-      "value": "This app never collects or uploads your account data"
     },
     {
       "name": "Onboarding_accept",

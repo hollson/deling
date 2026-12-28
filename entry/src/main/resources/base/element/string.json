@@ -30,7 +30,7 @@
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "数据不上传云端，不进行网络同步，服务端不持有任何副本。"
+      "value": "数据不上传云端，服务端不保存副本。"
     },
     {
       "name": "Onboarding_open_title",
@@ -42,7 +42,7 @@
     },
     {
       "name": "Onboarding_free_tag",
-      "value": "免　费"
+      "value": "免费"
     },
     {
       "name": "Onboarding_free_title",
@@ -75,10 +75,6 @@
     {
       "name": "Onboarding_privacy_link",
       "value": "《隐私政策》"
-    },
-    {
-      "name": "Onboarding_terms_promise",
-      "value": "本应用不收集、不上传任何账号信息"
     },
     {
       "name": "Onboarding_accept",
@@ -162,11 +158,11 @@
     },
     {
       "name": "Onboarding_safe_tag",
-      "value": "安　全"
+      "value": "安全"
     },
     {
       "name": "Onboarding_open_tag",
-      "value": "开　源"
+      "value": "开源"
     },
     {
       "name": "Onboarding_chip_ad",

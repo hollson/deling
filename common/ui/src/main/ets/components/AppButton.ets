@@ -67,6 +67,10 @@ export struct AppButton {
     if (this.variant === 'danger') {
       return '#E84026';
     }
+    // 同组的次要操作（emphasized: false）统一灰字：字重差一档在 15 号字上几乎看不出，靠字色拉开层级
+    if (!this.emphasized) {
+      return $r('app.color.secondaryText');
+    }
     if (this.variant === 'subtle') {
       return $r('sys.color.brand_font');
     }

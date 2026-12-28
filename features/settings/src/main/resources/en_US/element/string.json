@@ -78,7 +78,7 @@
     },
     {
       "name": "About_rate_placeholder",
-      "value": "Coming soon: leave a rating in the app store"
+      "value": "Rate the app in the store after release"
     },
     {
       "name": "About_update_check",
@@ -102,7 +102,7 @@
     },
     {
       "name": "About_update_newContent",
-      "value": "A new version is available. Go to the release page to view it?"
+      "value": "A new version is available. View it?"
     },
     {
       "name": "Settings_reset_confirmTitle",
@@ -110,7 +110,7 @@
     },
     {
       "name": "Settings_reset_confirmContent",
-      "value": "All accounts, secrets and settings will be permanently cleared. The app will close; reopening it returns to its first-run state."
+      "value": "All accounts, secrets and settings will be cleared permanently."
     },
     {
       "name": "Reward_title",
@@ -150,7 +150,7 @@
     },
     {
       "name": "Settings_auth_offContent",
-      "value": "Once disabled, verification codes can be viewed without authentication. Anyone with the phone can see them directly, which risks code leakage."
+      "value": "Anyone with the phone can view codes without authentication."
     },
     {
       "name": "Settings_auth_verifyFail",
@@ -170,7 +170,7 @@
     },
     {
       "name": "Settings_language_content",
-      "value": "Switch the interface language (test item)"
+      "value": "Switch the interface language"
     },
     {
       "name": "Settings_reset_title",
@@ -262,7 +262,7 @@
     },
     {
       "name": "SettingsToast_importInvalid",
-      "value": "Invalid file format. Import failed."
+      "value": "Invalid file format"
     },
     {
       "name": "Reward_headline",
@@ -298,7 +298,7 @@
     },
     {
       "name": "About_shareDesc",
-      "value": "Open-source, free and secure local authenticator"
+      "value": "Open-source, free and secure two-factor authenticator"
     },
     {
       "name": "Legal_contact",

@@ -34,11 +34,11 @@
     },
     {
       "name": "Passphrase_digits",
-      "value": "Digits only is weak, mix in letters"
+      "value": "Digits only is easy to crack"
     },
     {
       "name": "Passphrase_repeat",
-      "value": "Repeated characters are weak"
+      "value": "Repeated characters are unsafe"
     },
     {
       "name": "Passphrase_empty",

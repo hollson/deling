@@ -18,7 +18,7 @@
     },
     {
       "name": "AccountDialog_delete_content",
-      "value": "删除后该账号的动态口令将不再显示，且无法恢复。"
+      "value": "删除后无法恢复，已导出的备份仍可找回。"
     },
     {
       "name": "AccountToast_deleted",
@@ -122,7 +122,7 @@
     },
     {
       "name": "ManualAdd_noteHint",
-      "value": "可选，如 Google01（留空显示服务方）"
+      "value": "可选，留空显示服务方"
     },
     {
       "name": "ManualAdd_issuer",
@@ -198,7 +198,7 @@
     },
     {
       "name": "AccountDetail_qrcode_warning",
-      "value": "二维码等同密钥本身：谁扫到，谁就能永久生成你的验证码。请勿截图、转发或分享；若怀疑已泄露，请到对应网站重置两步验证密钥。"
+      "value": "二维码等同密钥，扫描即可生成验证码。请勿截图或转发。"
     },
     {
       "name": "AccountDetail_edit",

@@ -34,11 +34,11 @@
     },
     {
       "name": "Passphrase_digits",
-      "value": "纯数字太弱，建议混合字符"
+      "value": "纯数字易被破解"
     },
     {
       "name": "Passphrase_repeat",
-      "value": "重复字符太弱，换个口令"
+      "value": "重复字符不安全"
     },
     {
       "name": "Passphrase_empty",

@@ -78,7 +78,7 @@
     },
     {
       "name": "About_rate_placeholder",
-      "value": "功能预留，上架后可前往应用商店评分"
+      "value": "上架后可前往应用商店评分"
     },
     {
       "name": "About_update_check",
@@ -102,7 +102,7 @@
     },
     {
       "name": "About_update_newContent",
-      "value": "发现新版本，是否前往查看更新页面？"
+      "value": "发现新版本，是否前往查看？"
     },
     {
       "name": "Settings_reset_confirmTitle",
@@ -110,7 +110,7 @@
     },
     {
       "name": "Settings_reset_confirmContent",
-      "value": "将清空全部账号、密钥与设置，且不可恢复；应用将退出，再次打开即为首次安装状态。"
+      "value": "清空全部账号、密钥与设置，且不可恢复。"
     },
     {
       "name": "Reward_title",
@@ -150,7 +150,7 @@
     },
     {
       "name": "Settings_auth_offContent",
-      "value": "关闭后，查看本机验证码将不再需要身份验证，他人拿到手机即可直接查看，存在验证码泄露风险。"
+      "value": "关闭后任何人拿到手机都能查看验证码。"
     },
     {
       "name": "Settings_auth_verifyFail",
@@ -170,7 +170,7 @@
     },
     {
       "name": "Settings_language_content",
-      "value": "切换界面语言（临时测试项）"
+      "value": "切换界面语言"
     },
     {
       "name": "Settings_reset_title",
@@ -262,7 +262,7 @@
     },
     {
       "name": "SettingsToast_importInvalid",
-      "value": "文件格式不正确，导入失败"
+      "value": "文件格式不正确"
     },
     {
       "name": "Reward_headline",
@@ -298,7 +298,7 @@
     },
     {
       "name": "About_shareDesc",
-      "value": "开源 · 免费 · 安全的本地验证码验证器"
+      "value": "开源 · 免费 · 安全的双因素验证器"
     },
     {
       "name": "Legal_contact",

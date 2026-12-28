@@ -18,7 +18,7 @@
     },
     {
       "name": "AccountDialog_delete_content",
-      "value": "The authenticator codes for this account will no longer appear and cannot be recovered after deletion."
+      "value": "Cannot be recovered after deletion; exported backups still can."
     },
     {
       "name": "AccountToast_deleted",
@@ -122,7 +122,7 @@
     },
     {
       "name": "ManualAdd_noteHint",
-      "value": "Optional, e.g. Google01 (falls back to service)"
+      "value": "Optional; defaults to the service name"
     },
     {
       "name": "ManualAdd_issuer",
@@ -198,7 +198,7 @@
     },
     {
       "name": "AccountDetail_qrcode_warning",
-      "value": "This code is the key itself. Anyone who scans it can generate your codes from now on. Never screenshot, forward or share it. If leaked, reset the 2FA key on the service website."
+      "value": "QR code is the key: anyone who scans it can generate your codes. Do not screenshot or share."
     },
     {
       "name": "AccountDetail_edit",
