@@ -36,7 +36,8 @@ import {
   ErrorCode
 } from "utils";
 import { GenerateTOTP, GetTOTPRemainFloat } from "totp";
-import { BackButton, EditSecretDialog, WarningDialog } from "ui";
+import { AppButton, BackButton, WarningDialog } from "ui";
+import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
 import { extractIssuer } from "../common/BrandLogo";
@@ -57,6 +58,8 @@ export struct AccountDetail {
   @Consume("pathStack") pathStack: NavPathStack;
   // 删除后置位，回到列表由 TOTPView 的 @Watch 重读密钥文件
   @LocalStorageLink("refresh") refresh: boolean = false;
+  // 条目变更版本号：表单页保存后 +1，本页 @Watch 回读最新数据
+  @LocalStorageLink("dataVersion") @Watch("onDataVersionChanged") dataVersion: number = 0;
   @State item: ISecretItem = {
     type: "normal",
     issuer: "",
@@ -73,10 +76,6 @@ export struct AccountDetail {
   @State remainInt: number = 0;
   @State showQr: boolean = false;
   @State qrPixelMap: image.PixelMap | undefined = undefined;
-  @State editNote: string = "";
-  @State editRemark: string = "";
-  @State editIssuer: string = "";
-  @State editAccount: string = "";
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
@@ -96,71 +95,10 @@ export struct AccountDetail {
       symbolColor: "#FF4D4F",
       title: $r('app.string.AccountDialog_delete_title'),
       content: $r('app.string.AccountDialog_delete_content'),
-      confirmButtonFontColor: $r("sys.color.warning"),
-      cancelButtonFontColor: $r("sys.color.brand_font")
+      danger: true,
     }),
     customStyle: true
   });
-
-  private editDialog: CustomDialogController = new CustomDialogController({
-    builder: EditSecretDialog({
-      cancel: () => {
-      },
-      confirm: () => {
-        this.onEditConfirm();
-      },
-      symbol: $r("sys.symbol.square_and_pencil"),
-      symbolColor: $r("sys.color.font_primary"),
-      title: $r('app.string.AccountDialog_note_title'),
-      content: $r('app.string.AccountDialog_note_content'),
-      confirmButtonFontColor: $r("sys.color.warning"),
-      cancelButtonFontColor: $r("sys.color.brand_font"),
-      source: isManualItem(this.item) ? "manual" : "scan",
-      contentRemark: $r('app.string.AccountDialog_remark_content'),
-      contentIssuer: $r('app.string.AccountDialog_issuer_content'),
-      contentAccount: $r('app.string.AccountDialog_account_content'),
-      note: $editNote,
-      remark: $editRemark,
-      issuer: $editIssuer,
-      account: $editAccount
-    }),
-    customStyle: true
-  });
-
-  private openEdit(): void {
-    this.editNote = this.item.note;
-    this.editRemark = this.item.remark ?? "";
-    this.editIssuer = this.item.issuer;
-    this.editAccount = this.item.account;
-    this.editDialog.open();
-  }
-
-  // 密钥与参数不参与编辑：改了会与服务端绑定不一致
-  private async onEditConfirm(): Promise<void> {
-    const manual: boolean = isManualItem(this.item);
-    const next: ISecretItem = {
-      type: this.item.type,
-      issuer: manual ? this.editIssuer.trim() : this.item.issuer,
-      account: manual ? this.editAccount.trim() : this.item.account,
-      note: this.editNote.trim(),
-      secret: this.item.secret,
-      digit: this.item.digit,
-      timeStep: this.item.timeStep,
-      algorithm: this.item.algorithm,
-      raw: this.item.raw,
-      createdAt: this.item.createdAt,
-      remark: this.editRemark,
-      source: this.item.source
-    };
-    try {
-      await this.writeToJson.edit(this.item, next);
-      this.item = next;
-      this.refresh = true;
-    } catch (e) {
-      this.logger.error(Constants.DOMAIN, TAG, "edit failed: %{public}s", String(e));
-      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.ACCOUNT_EDIT_FAILED);
-    }
-  }
 
   // 删除账号：确认后即时移除，返回列表并通知刷新
   private async onDelete(): Promise<void> {
@@ -175,6 +113,33 @@ export struct AccountDetail {
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "remove failed: %{public}s", String(e));
       showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.ACCOUNT_DELETE_FAILED);
+    }
+  }
+
+  /** 编辑走与添加同构的表单页：mode=edit，扫码来源只放开标题与备注 */
+  private openEdit(): void {
+    const param: AccountFormParam = {
+      mode: "edit",
+      source: isManualItem(this.item) ? "manual" : "scan",
+      item: this.item
+    };
+    this.pathStack.pushPath({ name: "AccountForm", param: param });
+  }
+
+  private onDataVersionChanged(): void {
+    this.reloadItem();
+  }
+
+  // 回读最新条目，避免详情页显示旧值
+  private async reloadItem(): Promise<void> {
+    try {
+      const list: ISecretItem[] = await this.writeToJson.readAll();
+      const found: ISecretItem | undefined = list.find((it: ISecretItem) => it.secret === this.item.secret);
+      if (found) {
+        this.item = found;
+      }
+    } catch (e) {
+      this.logger.error(Constants.DOMAIN, TAG, "reloadItem failed: %{public}s", String(e));
     }
   }
 
@@ -461,18 +426,15 @@ export struct AccountDetail {
                 .fontSize(13)
                 .fontColor(Color.Gray)
 
-                Button($r('app.string.AccountDetail_copy'), { type: ButtonType.Normal })
-                  .width("100%")
-                  .height(44)
-                  .backgroundColor($r('app.color.brandPrimary'))
-                  .fontColor(Color.White)
-                  .fontSize(14)
-                  .fontWeight(FontWeight.Medium)
-                  .borderRadius($r('app.float.BorderRadius'))
-                  .margin({ top: 12 })
-                  .onClick(() => {
+                AppButton({
+                  label: $r('app.string.AccountDetail_copy'),
+                  variant: 'primary',
+                  onTap: () => {
                     this.onCopy();
-                  })
+                  }
+                })
+                  .width("100%")
+                  .margin({ top: 12 })
               }
               .width("100%")
               .padding({ left: 16, right: 16, top: 24, bottom: 20 })
@@ -498,31 +460,25 @@ export struct AccountDetail {
               .backgroundColor(Color.White)
 
               // 转发二维码（次要操作）
-              Button($r('app.string.AccountDetail_qrcode'), { type: ButtonType.Normal })
-              .width("100%")
-              .height(44)
-              .backgroundColor($r('sys.color.comp_background_tertiary'))
-              .fontColor($r('sys.color.brand_font'))
-              .fontSize(15)
-              .fontWeight(FontWeight.Regular)
-              .borderRadius($r('app.float.BorderRadius'))
-              .onClick(() => {
-                this.onShowQr();
+              AppButton({
+                label: $r('app.string.AccountDetail_qrcode'),
+                variant: 'secondary',
+                onTap: () => {
+                  this.onShowQr();
+                }
               })
+                .width("100%")
 
               // 删除账号（危险操作，二次确认后即时删除）
-              Button($r('app.string.AccountDetail_delete'), { type: ButtonType.Normal })
-                .width("100%")
-                .height(44)
-                .backgroundColor(Color.White)
-                .fontColor('#E84026')
-                .fontSize(15)
-                .fontWeight(FontWeight.Regular)
-                .borderRadius($r('app.float.BorderRadius'))
-                .margin({ top: 12 })
-                .onClick(() => {
+              AppButton({
+                label: $r('app.string.AccountDetail_delete'),
+                variant: 'danger',
+                onTap: () => {
                   this.deleteDialog.open();
-                })
+                }
+              })
+                .width("100%")
+                .margin({ top: 12 })
             }
             .width("100%")
             .padding({ left: 16, right: 16, top: 12, bottom: 24 })
@@ -562,17 +518,15 @@ export struct AccountDetail {
                 .lineHeight(18)
                 .textAlign(TextAlign.Center)
 
-              Button($r('app.string.AccountDetail_close'), { type: ButtonType.Normal })
-                .width("100%")
-                .height(40)
-                .backgroundColor($r('sys.color.comp_background_tertiary'))
-                .fontColor(Color.Gray)
-                .fontSize(14)
-                .fontWeight(FontWeight.Regular)
-                .borderRadius($r('app.float.BorderRadius'))
-                .onClick(() => {
+              AppButton({
+                label: $r('app.string.AccountDetail_close'),
+                variant: 'secondary',
+                buttonSize: 'M',
+                onTap: () => {
                   this.closeQr();
-                })
+                }
+              })
+                .width("100%")
             }
             .width("84%")
             .padding(20)

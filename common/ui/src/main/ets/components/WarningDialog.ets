@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { AppButton } from "./AppButton";
+
 @CustomDialog
 export struct WarningDialog {
   controller: CustomDialogController = new CustomDialogController({ builder: "" });
@@ -24,8 +26,8 @@ export struct WarningDialog {
   @Prop symbolColor: ResourceStr;
   @Prop title: ResourceStr;
   @Prop content: ResourceStr;
-  @Prop confirmButtonFontColor: Resource;
-  @Prop cancelButtonFontColor: Resource;
+  // 危险操作（删除、重置、关闭安全项）确认按钮用警示色，普通确认沿用主色
+  @Prop danger: boolean = false;
 
   build() {
     Column() {
@@ -53,31 +55,31 @@ export struct WarningDialog {
         .width('100%')
         .margin({ top: $r('app.float.CustomDialog_Warning_Content_top') })
 
-      // 操作按钮：等高、等宽、统一间距
+      // 操作按钮：统一胶囊按钮，等宽等高；左取消、右确认，与系统弹窗一致
       Row({ space: $r('app.float.CustomDialog_Warning_Button_margin') }) {
-        Button($r('app.string.Dialog_confirm'), { type: ButtonType.Normal })
-          .layoutWeight(1)
-          .height($r('app.float.CustomDialog_Warning_Button_height'))
-          .backgroundColor($r('sys.color.comp_background_tertiary'))
-          .fontColor(this.confirmButtonFontColor)
-          .fontSize(14)
-          .borderRadius($r('app.float.CustomDialog_Warning_Button_radius'))
-          .onClick(() => {
-            this.controller.close()
-            this.confirm()
-          })
-
-        Button($r('app.string.Dialog_cancel'), { type: ButtonType.Normal })
-          .layoutWeight(1)
-          .height($r('app.float.CustomDialog_Warning_Button_height'))
-          .backgroundColor($r('sys.color.comp_background_tertiary'))
-          .fontColor(this.cancelButtonFontColor)
-          .fontSize(14)
-          .borderRadius($r('app.float.CustomDialog_Warning_Button_radius'))
-          .onClick(() => {
+        AppButton({
+          label: $r('app.string.Dialog_cancel'),
+          variant: 'subtle',
+          buttonSize: 'M',
+          emphasized: false,
+          onTap: () => {
             this.controller.close();
             this.cancel();
-          })
+          }
+        })
+          .layoutWeight(1)
+
+        AppButton({
+          label: $r('app.string.Dialog_confirm'),
+          variant: 'subtle',
+          buttonSize: 'M',
+          labelColor: this.danger ? $r('sys.color.warning') : undefined,
+          onTap: () => {
+            this.controller.close();
+            this.confirm();
+          }
+        })
+          .layoutWeight(1)
       }
       .width('100%')
       .margin({ top: $r('app.float.CustomDialog_Warning_Button_top') })

@@ -9,9 +9,9 @@
       }
     },
     {
-      "name": "ManualAdd",
-      "pageSourceFile": "src/main/ets/pages/ManualAddPage.ets",
-      "buildFunction": "ManualAddBuilder",
+      "name": "AccountForm",
+      "pageSourceFile": "src/main/ets/pages/AccountFormPage.ets",
+      "buildFunction": "AccountFormBuilder",
       "data": {
         "description": "Add a secret manually"
       }

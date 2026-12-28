@@ -69,3 +69,59 @@ export function getStringSafe(context: Context, res: Resource, fallback: string 
     return fallback;
   }
 }
+
+/**
+ * 输入清洗：只剔除控制符、零宽字符与（单行场景的）换行，并截断超长内容。
+ * 不做字符白名单：真实账号里存在空格、括号、点号（如 PSN 在线 ID、企业 SSO），品牌匹配侧已自带归一化。
+ * 允许换行时保留 \n、剔除 \r，即 \r\n 自动归一为 \n，跨平台备份文件不会留隐藏回车。
+ */
+export function sanitizeText(value: string, maxLen: number = 40, allowNewline: boolean = false): string {
+  const pattern: RegExp = allowNewline
+    ? /[\u0000-\u0009\u000B-\u001F\u007F\u200B-\u200F\uFEFF]/g
+    : /[\u0000-\u001F\u007F\u200B-\u200F\uFEFF]/g;
+  return value.replace(pattern, "").slice(0, maxLen);
+}
+
+/** 全角转半角：中文输入法容易打出全角数字与符号，看着一样但字符不同。 */
+function toHalfWidth(value: string): string {
+  let out: string = "";
+  for (let i = 0; i < value.length; i++) {
+    const code: number = value.charCodeAt(i);
+    if (code === 0x3000) {
+      out += " ";
+    } else if (code >= 0xFF01 && code <= 0xFF5E) {
+      out += String.fromCharCode(code - 0xFEE0);
+    } else {
+      out += value.charAt(i);
+    }
+  }
+  return out;
+}
+
+/** 名称类字段：在通用清洗基础上补全角转半角，保证品牌匹配能命中（服务方可能被全角输入）。 */
+export function sanitizeName(value: string, maxLen: number = 40): string {
+  return sanitizeText(toHalfWidth(value), maxLen);
+}
+
+/**
+ * 收起软键盘：关闭弹窗 / 离开编辑页前调用，避免键盘残留到下一屏。
+ * 系统关闭弹窗与页面不会自动清焦点，这里主动清一次即可收键盘。
+ */
+export function hideKeyboard(ui: UIContext): void {
+  try {
+    ui.getFocusController().clearFocus();
+  } catch (e) {
+    hilog.error(Constants.DOMAIN, TAG, "hideKeyboard failed: %{public}s", String(e));
+  }
+}
+
+/**
+ * 账号字段清洗：账号是标识符（邮箱 / 手机号 / 用户名），不允许任何空白。
+ * 顺序为全角转半角 → 剔空白 → 剔控制符与零宽字符 → 限长，手机号中间带空格会被直接去掉。
+ */
+export function sanitizeAccount(value: string, maxLen: number = 128): string {
+  return toHalfWidth(value)
+    .replace(/\s+/g, "")
+    .replace(/[\u0000-\u001F\u007F\u200B-\u200F\uFEFF]/g, "")
+    .slice(0, maxLen);
+}

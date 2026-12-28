@@ -1,0 +1,537 @@
+/*
+ * Copyright (c) 2024 Hollson
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import {
+  Base32,
+  ErrorCode,
+  ISecretItem,
+  Logger,
+  SECRET_FILE_DIR,
+  WriteToJson,
+  getStringSafe,
+  hideKeyboard,
+  parseOtpAuth,
+  sanitizeAccount,
+  sanitizeName,
+  sanitizeText,
+  showErrorToast,
+  showToastOptionsSafe
+} from "utils";
+import { AppButton, BackButton } from "ui";
+import { Constants } from "../common/Constants";
+
+const TAG: string = "AccountFormPage";
+// 名称类可任意可见字符只限长度，账号是标识符禁空白；备注 200 可容纳 16 组恢复码
+const NAME_MAX: number = 40;
+const ACCOUNT_MAX: number = 128;
+const REMARK_MAX: number = 200;
+const SECRET_INPUT_MAX: number = 512;
+
+/**
+ * 表单路由参数：添加与编辑共用本页。
+ * mode=add 新建（source=manual 手填密钥 / source=scan 二维码带入），mode=edit 修改已有条目。
+ * 文案 key 沿用 ManualAdd_*，避免大批量资源改名。
+ */
+export interface AccountFormParam {
+  mode: string;
+  source: string;
+  item?: ISecretItem;
+}
+
+@Builder
+export function AccountFormBuilder(name: string, param: Object) {
+  AccountFormPage({ param: param as AccountFormParam })
+}
+
+@Component
+export struct AccountFormPage {
+  @Consume("pathStack") pathStack: NavPathStack;
+  // 保存后置位，回到列表由 TOTPView 的 @Watch 重读密钥文件
+  @LocalStorageLink("refresh") refresh: boolean = false;
+  @LocalStorageLink("hasKey") hasKey: boolean = false;
+  // 条目变更版本号：+1 让详情页 @Watch 回读最新数据
+  @LocalStorageLink("dataVersion") dataVersion: number = 0;
+  param: AccountFormParam = { mode: "add", source: "manual" };
+
+  @State note: string = "";
+  @State issuer: string = "";
+  @State account: string = "";
+  /** 输入框显示值：粘贴 otpauth 链接后回填成纯密钥 */
+  @State secretText: string = "";
+  @State secret: string = "";
+  @State remark: string = "";
+  @State digit: number = 6;
+  @State timeStep: number = 30;
+  @State algorithm: string = "SHA1";
+  @State advancedOpen: boolean = false;
+  @State secretError: string = "";
+  @State saving: boolean = false;
+
+  private context: Context = this.getUIContext().getHostContext() as Context;
+  private logger: Logger = new Logger();
+  private writeToJson = new WriteToJson(this.context.filesDir + SECRET_FILE_DIR);
+  private digitUnit: string = "";
+  private secondUnit: string = "";
+
+  aboutToAppear(): void {
+    this.digitUnit = getStringSafe(this.context, $r('app.string.ManualAdd_digitUnit'));
+    this.secondUnit = getStringSafe(this.context, $r('app.string.ManualAdd_secondUnit'));
+
+    // 编辑与扫码添加都带原始条目：回填可改字段，密钥与参数保持不变
+    const origin: ISecretItem | undefined = this.param.item;
+    if (!origin) {
+      return;
+    }
+    this.note = origin.note ?? "";
+    this.issuer = origin.issuer ?? "";
+    this.account = origin.account ?? "";
+    this.remark = origin.remark ?? "";
+    this.digit = origin.digit;
+    this.timeStep = origin.timeStep;
+    this.algorithm = origin.algorithm;
+    // 扫码添加时密钥已由二维码给出，不再要求用户输入
+    if (this.param.source !== "manual") {
+      this.secret = origin.secret ?? "";
+    }
+  }
+
+  private isEdit(): boolean {
+    return this.param.mode === "edit";
+  }
+
+  /** 页眉标题：添加与编辑共用同一套标题样式，仅文案不同 */
+  private formTitle(): Resource {
+    return this.isEdit() ? $r('app.string.AccountForm_editTitle') : $r('app.string.ManualAdd_title');
+  }
+
+  /** 手动来源可改服务方与账号；扫码来源这两项由二维码决定 */
+  private isManual(): boolean {
+    return this.param.source === "manual";
+  }
+
+  /** 统一退页出口：先收键盘再出栈，避免键盘残留到列表 */
+  private popPage(): void {
+    hideKeyboard(this.getUIContext());
+    this.pathStack.pop();
+  }
+
+  private isBase32(value: string): boolean {
+    try {
+      Base32.decodeToBase32(value);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // 粘贴 otpauth 链接时一次带出服务方、账号与全部参数，输入框回填成纯密钥
+  private onSecretChange(input: string): void {
+    const value: string = sanitizeText(input, SECRET_INPUT_MAX).trim();
+    this.secretError = "";
+    if (value.length === 0) {
+      this.secretText = "";
+      this.secret = "";
+      return;
+    }
+    if (value.startsWith("otpauth://")) {
+      const parsed = parseOtpAuth(value);
+      if (parsed.secret.length === 0) {
+        this.secret = "";
+        this.secretError = getStringSafe(this.context, $r('app.string.ManualAdd_secretInvalid'));
+        return;
+      }
+      this.secret = parsed.secret;
+      this.secretText = parsed.secret;
+      this.issuer = sanitizeName(parsed.issuer, NAME_MAX);
+      this.account = sanitizeAccount(parsed.account, ACCOUNT_MAX);
+      this.digit = parsed.digit;
+      this.timeStep = parsed.timeStep;
+      this.algorithm = parsed.algorithm;
+      return;
+    }
+    this.secret = value;
+    this.secretText = value;
+    if (!this.isBase32(value)) {
+      this.secretError = getStringSafe(this.context, $r('app.string.ManualAdd_secretInvalid'));
+    }
+  }
+
+  /** 新建：密钥必填且不重复；扫码来源的密钥与参数取自二维码 */
+  private async createNew(): Promise<boolean> {
+    if (this.secret.length === 0 || this.secretError.length > 0) {
+      showToastOptionsSafe(this.getUIContext(), {
+        message: $r('app.string.ManualAdd_secretInvalid'),
+        duration: 2000
+      });
+      return false;
+    }
+    if (await this.writeToJson.isSecretExist(this.secret, "normal")) {
+      this.secretError = getStringSafe(this.context, $r('app.string.ManualAdd_secretExists'));
+      return false;
+    }
+    const manual: boolean = this.isManual();
+    const origin: ISecretItem | undefined = this.param.item;
+    await this.writeToJson.write({
+      type: "normal",
+      issuer: manual ? sanitizeName(this.issuer, NAME_MAX).trim() : (origin?.issuer ?? ""),
+      account: manual ? sanitizeAccount(this.account, ACCOUNT_MAX) : (origin?.account ?? ""),
+      note: this.note.trim(),
+      secret: this.secret,
+      digit: this.digit,
+      timeStep: this.timeStep,
+      algorithm: this.algorithm,
+      raw: manual ? "" : (origin?.raw ?? ""),
+      remark: this.remark,
+      source: manual ? "manual" : "scan"
+    });
+    this.hasKey = true;
+    return true;
+  }
+
+  /** 编辑：只改标题/备注，手动来源再放开服务方与账号；密钥与参数改了会与服务端绑定不一致 */
+  private async updateExisting(): Promise<boolean> {
+    const origin: ISecretItem | undefined = this.param.item;
+    if (!origin) {
+      return false;
+    }
+    const manual: boolean = this.isManual();
+    const next: ISecretItem = {
+      type: origin.type,
+      issuer: manual ? sanitizeName(this.issuer, NAME_MAX).trim() : origin.issuer,
+      account: manual ? sanitizeAccount(this.account, ACCOUNT_MAX) : origin.account,
+      note: this.note.trim(),
+      secret: origin.secret,
+      digit: origin.digit,
+      timeStep: origin.timeStep,
+      algorithm: origin.algorithm,
+      raw: origin.raw,
+      createdAt: origin.createdAt,
+      remark: this.remark,
+      source: origin.source
+    };
+    await this.writeToJson.edit(origin, next);
+    return true;
+  }
+
+  private async onSave(): Promise<void> {
+    if (this.saving) {
+      return;
+    }
+    // 别名、服务方、账号全空才拦；扫码来源服务方与账号本就非空
+    if (this.note.trim().length === 0 && this.issuer.trim().length === 0 && this.account.trim().length === 0) {
+      showToastOptionsSafe(this.getUIContext(), {
+        message: $r('app.string.ManualAdd_noteRequired'),
+        duration: 2000
+      });
+      return;
+    }
+    this.saving = true;
+    try {
+      const done: boolean = this.isEdit() ? await this.updateExisting() : await this.createNew();
+      if (!done) {
+        return;
+      }
+      this.refresh = true;
+      this.dataVersion = this.dataVersion + 1;
+      this.popPage();
+    } catch (e) {
+      this.logger.error(Constants.DOMAIN, TAG, "save failed: %{public}s", String(e));
+      const code: string = this.isEdit() ? ErrorCode.ACCOUNT_EDIT_FAILED : ErrorCode.DATA_WRITE_FAILED;
+      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), code);
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  @Styles
+  cardStyle() {
+    .width("100%")
+    .padding(16)
+    .borderRadius($r('app.float.BorderRadius'))
+    .backgroundColor(Color.White)
+  }
+
+  @Builder
+  FieldLabel(label: Resource) {
+    Text(label)
+      .fontSize(12)
+      .fontColor('#8A8A8E')
+      .width("100%")
+  }
+
+  @Builder
+  Field(label: Resource, placeholder: Resource, value: string, onChange: (input: string) => void) {
+    Column({ space: 6 }) {
+      this.FieldLabel(label)
+
+      TextInput({ text: value, placeholder: placeholder })
+        .width("100%")
+        .height(40)
+        .padding({ left: 10, right: 10 })
+        .fontSize(15)
+        .backgroundColor('#F5F6F8')
+        .borderRadius(8)
+        .caretColor($r('app.color.brandPrimary'))
+        .placeholderColor('#B0B0B5')
+        .enterKeyType(EnterKeyType.Next)
+        .onChange(onChange)
+    }
+    .width("100%")
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  OptionGroup(label: Resource, options: string[], current: string, onPick: (value: string) => void) {
+    Column({ space: 8 }) {
+      Text(label)
+        .fontSize(12)
+        .fontColor('#8A8A8E')
+        .width("100%")
+
+      Flex({ wrap: FlexWrap.Wrap }) {
+        ForEach(options, (option: string) => {
+          Text(option)
+            .fontSize(14)
+            .height(32)
+            .padding({ left: 16, right: 16 })
+            .margin({ right: 8, bottom: 8 })
+            .borderRadius(16)
+            .backgroundColor(option === current ? $r('app.color.brandPrimary') : '#F2F3F5')
+            .fontColor(option === current ? Color.White : '#182431')
+            .onClick(() => {
+              onPick(option);
+            })
+        }, (option: string) => option)
+      }
+      .width("100%")
+    }
+    .width("100%")
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  // 扫码来源的身份只读展示，改动会与二维码内容不一致
+  @Builder
+  ReadonlyIdentity() {
+    Column({ space: 4 }) {
+      Text(this.issuer.length > 0 ? this.issuer : "—")
+        .fontSize(15)
+        .fontColor('#182431')
+        .width("100%")
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+      Text(this.account.length > 0 ? this.account : "—")
+        .fontSize(13)
+        .fontColor('#8A8A8E')
+        .width("100%")
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+      Text($r('app.string.AccountForm_identityHint'))
+        .fontSize(12)
+        .fontColor('#8A8A8E')
+        .width("100%")
+    }
+    .width("100%")
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  NavTitle(title: Resource) {
+    Row() {
+      BackButton({ onBack: () => this.popPage() })
+
+      Text(title)
+        .fontSize(17)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(Color.White)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .margin({ left: 4 })
+    }
+    .height("100%")
+    .layoutWeight(1)
+    .margin({ left: 8 })
+    .justifyContent(FlexAlign.Start)
+  }
+
+  build() {
+    NavDestination() {
+      Column() {
+        Scroll() {
+          Column({ space: 12 }) {
+            // 账号信息
+            Column({ space: 14 }) {
+              if (!this.isManual()) {
+                this.ReadonlyIdentity()
+                Divider().strokeWidth(0.5).color('#F0F0F0')
+              }
+
+              this.Field($r('app.string.ManualAdd_note'), $r('app.string.ManualAdd_noteHint'), this.note,
+                (input: string) => {
+                  this.note = sanitizeText(input, NAME_MAX);
+                })
+
+              if (this.isManual()) {
+                this.Field($r('app.string.ManualAdd_issuer'), $r('app.string.ManualAdd_issuerHint'), this.issuer,
+                  (input: string) => {
+                    this.issuer = sanitizeName(input, NAME_MAX);
+                  })
+
+                this.Field($r('app.string.ManualAdd_account'), $r('app.string.ManualAdd_accountHint'), this.account,
+                  (input: string) => {
+                    this.account = sanitizeAccount(input, ACCOUNT_MAX);
+                  })
+              }
+            }
+            .cardStyle()
+
+            // 密钥与高级参数：仅手动新建时录入，编辑与扫码添加都不出现
+            if (!this.isEdit() && this.isManual()) {
+              Column({ space: 14 }) {
+                Column({ space: 6 }) {
+                  Text() {
+                    Span($r('app.string.ManualAdd_secret'))
+                    Span(' *')
+                      .fontColor('#E84026')
+                  }
+                  .fontSize(12)
+                  .fontColor('#8A8A8E')
+                  .width("100%")
+
+                  TextInput({ text: this.secretText, placeholder: $r('app.string.ManualAdd_secretHint') })
+                    .width("100%")
+                    .height(40)
+                    .padding({ left: 10, right: 10 })
+                    .fontSize(15)
+                    .backgroundColor('#F5F6F8')
+                    .borderRadius(8)
+                    .caretColor($r('app.color.brandPrimary'))
+                    .placeholderColor('#B0B0B5')
+                    .onChange((input: string) => {
+                      this.onSecretChange(input);
+                    })
+
+                  if (this.secretError.length > 0) {
+                    Text(this.secretError)
+                      .fontSize(12)
+                      .fontColor('#E84026')
+                      .width("100%")
+                  }
+                }
+                .width("100%")
+                .alignItems(HorizontalAlign.Start)
+
+                Row() {
+                  Text($r('app.string.ManualAdd_advanced'))
+                    .fontSize(15)
+                    .fontColor('#182431')
+
+                  Blank()
+
+                  Text(`${this.digit} ${this.digitUnit} · ${this.timeStep} ${this.secondUnit} · ${this.algorithm}`)
+                    .fontSize(13)
+                    .fontColor('#8A8A8E')
+
+                  SymbolGlyph($r('sys.symbol.chevron_right'))
+                    .fontSize(14)
+                    .fontColor(['#C0C0C5'])
+                    .rotate({ angle: this.advancedOpen ? 90 : 0 })
+                    .margin({ left: 4 })
+                }
+                .width("100%")
+                .height(28)
+                .alignItems(VerticalAlign.Center)
+                .onClick(() => {
+                  this.advancedOpen = !this.advancedOpen;
+                })
+
+                if (this.advancedOpen) {
+                  this.OptionGroup($r('app.string.ManualAdd_digits'), ['6', '8'], `${this.digit}`,
+                    (value: string) => {
+                      this.digit = Number(value);
+                    })
+
+                  this.OptionGroup($r('app.string.ManualAdd_period'), ['30', '60'], `${this.timeStep}`,
+                    (value: string) => {
+                      this.timeStep = Number(value);
+                    })
+
+                  this.OptionGroup($r('app.string.ManualAdd_algorithm'), ['SHA1', 'SHA256', 'SHA512'], this.algorithm,
+                    (value: string) => {
+                      this.algorithm = value;
+                    })
+                }
+              }
+              .cardStyle()
+            }
+
+            // 备注
+            Column({ space: 6 }) {
+              this.FieldLabel($r('app.string.ManualAdd_remark'))
+
+              TextArea({ text: this.remark, placeholder: $r('app.string.ManualAdd_remarkHint') })
+                .width("100%")
+                .height(88)
+                .padding(10)
+                .fontSize(15)
+                .backgroundColor('#F5F6F8')
+                .borderRadius(8)
+                .caretColor($r('app.color.brandPrimary'))
+                .placeholderColor('#B0B0B5')
+                .onChange((input: string) => {
+                  this.remark = sanitizeText(input, REMARK_MAX, true);
+                })
+            }
+            .cardStyle()
+          }
+          .width("100%")
+          .padding({ left: 16, right: 16, top: 12, bottom: 24 })
+        }
+        .width("100%")
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+        .align(Alignment.Top)
+
+        // 保存
+        Row() {
+          AppButton({
+            label: $r('app.string.ManualAdd_save'),
+            variant: 'primary',
+            usable: !this.saving,
+            onTap: () => {
+              this.onSave();
+            }
+          })
+            .width("100%")
+        }
+        .width("100%")
+        .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+        .backgroundColor(Color.White)
+        .border({ width: { top: 0.5 }, color: '#E5E5E7' })
+      }
+      .width("100%")
+      .height("100%")
+    }
+    .title(this.NavTitle(this.formTitle()), { backgroundColor: $r('app.color.brandPrimary') })
+    .hideBackButton(true)
+    .backgroundColor('#F7F8FA')
+    .onBackPressed(() => {
+      this.popPage();
+      return true;
+    })
+  }
+}

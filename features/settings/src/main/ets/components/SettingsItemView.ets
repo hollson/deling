@@ -105,8 +105,7 @@ export struct SettingsItemView {
       symbolColor: "#FF4D4F",
       title: $r('app.string.Settings_reset_confirmTitle'),
       content: $r('app.string.Settings_reset_confirmContent'),
-      confirmButtonFontColor: $r("sys.color.warning"),
-      cancelButtonFontColor: $r("sys.color.brand_font")
+      danger: true,
     }),
     customStyle: true
   });
@@ -408,8 +407,7 @@ struct SettingsItem {
       symbolColor: "#FF4D4F",
       title: $r('app.string.Settings_auth_offTitle'),
       content: $r('app.string.Settings_auth_offContent'),
-      confirmButtonFontColor: $r("sys.color.warning"),
-      cancelButtonFontColor: $r("sys.color.brand_font")
+      danger: true,
     }),
     customStyle: true,
   });

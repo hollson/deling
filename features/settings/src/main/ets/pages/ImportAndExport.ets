@@ -22,7 +22,7 @@ import { common } from '@kit.AbilityKit';
 import { Constants } from "../common/Constants";
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
-import { BackButton } from "ui";
+import { AppButton, BackButton } from "ui";
 
 const TAG: string = "ImportAndExport"
 
@@ -77,14 +77,10 @@ struct ImportAndExport {
           .fontSize($r('app.float.ImportAndExport_Explanation_fontsize'))
 
         Column() {
-          Button($r('app.string.ImportAndExport_Button_import'))
-            .width("100%")
-            .backgroundColor($r('app.color.brandPrimary'))
-            .fontSize($r('app.float.ImportAndExport_Button_fontSize'))
-            .fontWeight(FontWeight.Regular)
-            .fontColor(Color.White)
-            .borderRadius(22)
-            .onClick(() => {
+          AppButton({
+            label: $r('app.string.ImportAndExport_Button_import'),
+            variant: 'primary',
+            onTap: () => {
               let documentSelectOptions = new picker.DocumentSelectOptions();
               documentSelectOptions.maxSelectNumber = 1;
               documentSelectOptions.fileSuffixFilters = ["json"];
@@ -121,17 +117,15 @@ struct ImportAndExport {
                 showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.DATA_READ_FAILED);
                 this.logger.error(Constants.DOMAIN, TAG, "documentViewPicker.select Fatal: %{public}s code: {public}d", e.message, e.code)
               });
-            })
-
-          Button($r('app.string.ImportAndExport_Button_export'))
+            }
+          })
             .width("100%")
-            .margin({ top: 12 })
-            .backgroundColor($r('app.color.brandPrimary'))
-            .fontSize($r('app.float.ImportAndExport_Button_fontSize'))
-            .fontWeight(FontWeight.Regular)
-            .fontColor(Color.White)
-            .borderRadius(22)
-            .onClick(() => {
+
+          // 导入在上、为页面主操作（会改动本地密钥）；导出只读，降为次操作减轻整屏色块重量
+          AppButton({
+            label: $r('app.string.ImportAndExport_Button_export'),
+            variant: 'secondary',
+            onTap: () => {
               const documentSaveOptions = new picker.DocumentSaveOptions();
               documentSaveOptions.newFileNames = ["secret.json"];
               documentSaveOptions.fileSuffixChoices = ['.json'];
@@ -153,7 +147,10 @@ struct ImportAndExport {
                 showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
                 this.logger.error(Constants.DOMAIN, TAG, "documentViewPicker.save Fatal: %{public}s code: {public}d", e.message, e.code)
               })
-            })
+            }
+          })
+            .width("100%")
+            .margin({ top: 12 })
         }
         .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN })
         .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)

@@ -13,14 +13,6 @@
       "value": "添加验证码"
     },
     {
-      "name": "AccountDialog_note_title",
-      "value": "备注"
-    },
-    {
-      "name": "AccountDialog_note_content",
-      "value": "备注仅用于本地区分，可为空；留空则显示服务方"
-    },
-    {
       "name": "AccountDialog_delete_title",
       "value": "删除账号"
     },
@@ -121,28 +113,16 @@
       "value": "删除账号"
     },
     {
-      "name": "AccountDialog_remark_content",
-      "value": "备注：可填密码提示等信息（可留空）"
-    },
-    {
-      "name": "AccountDialog_issuer_content",
-      "value": "服务方（可留空）"
-    },
-    {
-      "name": "AccountDialog_account_content",
-      "value": "账号（可留空）"
-    },
-    {
       "name": "ManualAdd_title",
       "value": "添加验证码"
     },
     {
       "name": "ManualAdd_note",
-      "value": "标题"
+      "value": "别名"
     },
     {
       "name": "ManualAdd_noteHint",
-      "value": "必填"
+      "value": "可选，如 Google01（留空显示服务方）"
     },
     {
       "name": "ManualAdd_issuer",
@@ -150,7 +130,7 @@
     },
     {
       "name": "ManualAdd_issuerHint",
-      "value": "可选，如 GitHub"
+      "value": "可选，如 Google"
     },
     {
       "name": "ManualAdd_account",
@@ -158,7 +138,7 @@
     },
     {
       "name": "ManualAdd_accountHint",
-      "value": "可选，如 hollson@qq.com"
+      "value": "可选，如 example@gmail.com"
     },
     {
       "name": "ManualAdd_secret",
@@ -198,7 +178,7 @@
     },
     {
       "name": "ManualAdd_remarkHint",
-      "value": "可选，可记录密码提示"
+      "value": "可选，如备用恢复码"
     },
     {
       "name": "ManualAdd_save",
@@ -206,7 +186,7 @@
     },
     {
       "name": "ManualAdd_noteRequired",
-      "value": "请填写标题"
+      "value": "请至少填写服务方或账号"
     },
     {
       "name": "ManualAdd_secretInvalid",
@@ -223,6 +203,14 @@
     {
       "name": "AccountDetail_edit",
       "value": "编辑"
+    },
+    {
+      "name": "AccountForm_identityHint",
+      "value": "服务方与账号来自二维码，不可修改"
+    },
+    {
+      "name": "AccountForm_editTitle",
+      "value": "编辑账号"
     }
   ]
 }

@@ -34,7 +34,7 @@ export { Preference } from './src/main/ets/utils/Preference'
 export { CatchSecretByScan } from './src/main/ets/utils/CatchSecretByScan'
 export { UserAuth } from './src/main/ets/utils/UserAuth'
 export { UpdateChecker, UpdateInfo } from './src/main/ets/utils/UpdateChecker'
-export { showToastSafe, showToastOptionsSafe, showErrorToast, getStringSafe } from './src/main/ets/utils/UiSafe'
+export { showToastSafe, showToastOptionsSafe, showErrorToast, getStringSafe, sanitizeText, sanitizeName, sanitizeAccount, hideKeyboard } from './src/main/ets/utils/UiSafe'
 export { ErrorCode } from './src/main/ets/utils/ErrorCode'
 
 export { Constants } from './src/main/ets/common/Constants'

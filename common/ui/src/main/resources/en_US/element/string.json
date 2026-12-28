@@ -7,10 +7,6 @@
     {
       "name": "Dialog_cancel",
       "value": "Cancel"
-    },
-    {
-      "name": "Dialog_noteRequired",
-      "value": "Please enter a title"
     }
   ]
 }

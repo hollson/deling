@@ -15,7 +15,7 @@
  */
 
 import { JumpToApp, Logger, UpdateChecker, UpdateInfo, getStringSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
-import { WarningDialog, BackButton } from "ui";
+import { AppButton, WarningDialog, BackButton } from "ui";
 import { Constants } from "../common/Constants";
 import { bundleManager, common } from "@kit.AbilityKit";
 
@@ -45,8 +45,6 @@ struct About {
       symbolColor: $r("sys.color.brand_font"),
       title: $r('app.string.About_update_newTitle'),
       content: $r('app.string.About_update_newContent'),
-      confirmButtonFontColor: $r("sys.color.warning"),
-      cancelButtonFontColor: $r("sys.color.brand_font")
     }),
     customStyle: true
   });
@@ -131,53 +129,34 @@ struct About {
             .fontColor(Color.Gray)
             .margin({ top: 4 })
 
-          Button() {
-            Row() {
-              SymbolGlyph($r('sys.symbol.heart_fill'))
-                .fontSize(16)
-                .fontColor([$r('app.color.brandPrimary')])
-              Text($r('app.string.About_rate'))
-                .margin({ left: 6 })
-            }
-          }
-            .width('60%')
-            .height(40)
-            .margin({ top: 20 })
-            .backgroundColor(Color.White)
-            .border({ width: 1, color: '#D9D9D9' })
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brandPrimary'))
-            .borderRadius(20)
-            .onClick(() => {
+          AppButton({
+            label: $r('app.string.About_rate'),
+            variant: 'secondary',
+            buttonSize: 'M',
+            icon: $r('sys.symbol.heart_fill'),
+            onTap: () => {
               showToastOptionsSafe(this.getUIContext(), {
                 message: $r('app.string.About_rate_placeholder'),
                 duration: 2000
               });
-            })
+            }
+          })
+            .width('60%')
+            .margin({ top: 20 })
 
           // 开发者模式可见：打赏作者入口
           if (this.developerModeOn) {
-            Button() {
-              Row() {
-                SymbolGlyph($r('sys.symbol.gift'))
-                  .fontSize(16)
-                  .fontColor([Color.White])
-                Text($r('app.string.About_reward'))
-                  .margin({ left: 6 })
-              }
-            }
-              .width('60%')
-              .height(40)
-              .margin({ top: 12 })
-              .backgroundColor($r('app.color.brandPrimary'))
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(Color.White)
-              .borderRadius(20)
-              .onClick(() => {
+            AppButton({
+              label: $r('app.string.About_reward'),
+              variant: 'primary',
+              buttonSize: 'M',
+              icon: $r('sys.symbol.gift'),
+              onTap: () => {
                 this.pathStack.pushPath({ name: "Reward" });
-              })
+              }
+            })
+              .width('60%')
+              .margin({ top: 12 })
           }
         }
         .width('100%')

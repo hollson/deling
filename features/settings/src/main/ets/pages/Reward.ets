@@ -19,7 +19,7 @@ import { common } from "@kit.AbilityKit";
 import { photoAccessHelper } from "@kit.MediaLibraryKit";
 import { fileIo } from "@kit.CoreFileKit";
 import { Constants } from "../common/Constants";
-import { BackButton } from "ui";
+import { AppButton, BackButton } from "ui";
 
 const TAG: string = "Reward";
 const REWARD_FILE: string = "reward_wechat.png";
@@ -140,17 +140,15 @@ struct Reward {
             .textAlign(TextAlign.Center)
             .width("80%")
 
-          Button($r('app.string.Reward_save'))
-            .width('70%')
-            .height(40)
-            .backgroundColor($r('app.color.brandPrimary'))
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(Color.White)
-            .borderRadius(20)
-            .onClick(() => {
+          AppButton({
+            label: $r('app.string.Reward_save'),
+            variant: 'primary',
+            buttonSize: 'M',
+            onTap: () => {
               this.saveToAlbum();
-            })
+            }
+          })
+            .width('70%')
 
           Text($r('app.string.Reward_thanks'))
             .fontSize(13)

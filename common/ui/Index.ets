@@ -14,9 +14,10 @@
  * limitations under the License.
  */
 
+export { AppButton } from './src/main/ets/components/AppButton'
+
 export { WarningDialog } from './src/main/ets/components/WarningDialog'
 
-export { EditSecretDialog } from './src/main/ets/components/EditSecretDialog'
 
 export { TopBarIconButton } from './src/main/ets/components/TopBarIconButton'
 

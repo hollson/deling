@@ -109,14 +109,6 @@
       "value": "Manual input"
     },
     {
-      "name": "EntryDialog_note_title",
-      "value": "Note"
-    },
-    {
-      "name": "EntryDialog_note_content",
-      "value": "Notes are only used for local identification and may be left empty; the issuer will be shown if empty."
-    },
-    {
       "name": "EntryToast_existing",
       "value": "This account already exists. Please do not add it again."
     },
@@ -139,10 +131,6 @@
     {
       "name": "UserAuthView_tapHint",
       "value": "Tap anywhere on the page to continue"
-    },
-    {
-      "name": "EntryDialog_remark_hint",
-      "value": "Note: password hints, etc. (optional)"
     },
     {
       "name": "EntryDialog_issuer_hint",

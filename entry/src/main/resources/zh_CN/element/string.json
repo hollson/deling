@@ -109,14 +109,6 @@
       "value": "手动输入"
     },
     {
-      "name": "EntryDialog_note_title",
-      "value": "备注"
-    },
-    {
-      "name": "EntryDialog_note_content",
-      "value": "备注仅用于本地区分，可为空；留空则显示服务方"
-    },
-    {
       "name": "EntryToast_existing",
       "value": "该账号已存在，请勿重复添加"
     },
@@ -139,10 +131,6 @@
     {
       "name": "UserAuthView_tapHint",
       "value": "轻触页面任意位置继续"
-    },
-    {
-      "name": "EntryDialog_remark_hint",
-      "value": "备注：可填密码提示等信息（可留空）"
     },
     {
       "name": "EntryDialog_issuer_hint",

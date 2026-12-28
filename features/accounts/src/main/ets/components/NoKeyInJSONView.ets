@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { AppButton } from "ui";
 import { Constants } from "../common/Constants";
 
 /**
@@ -38,28 +39,24 @@ export struct NoKeyInJSONView {
           .fontColor($r('app.color.NoKeyInJSON_fontcolor'))
           .margin({ bottom: 24 })
 
-        Button($r('app.string.NoKeyInJSON_add'))
+        AppButton({
+          label: $r('app.string.NoKeyInJSON_add'),
+          variant: 'primary',
+          onTap: () => {
+            this.onAdd();
+          }
+        })
           .width('70%')
-          .height(44)
-          .backgroundColor($r('app.color.brandPrimary'))
-          .fontSize(15)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(Color.White)
-          .borderRadius(22)
-          .onClick(() => { this.onAdd(); })
 
-        Button($r('app.string.NoKeyInJSON_restore'))
+        AppButton({
+          label: $r('app.string.NoKeyInJSON_restore'),
+          variant: 'secondary',
+          onTap: () => {
+            this.onRestore();
+          }
+        })
           .width('70%')
-          .height(44)
           .margin({ top: 12 })
-          .type(ButtonType.Normal)
-          .backgroundColor(Color.White)
-          .border({ width: 1, color: '#D9D9D9' })
-          .fontSize(15)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.brandPrimary'))
-          .borderRadius(22)
-          .onClick(() => { this.onRestore(); })
       }
       .width(Constants.ACCOUNTS_SIZE)
     }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { AppButton } from "ui";
+
 interface OnboardingSlide {
   icon: Resource;
   title: Resource;
@@ -148,45 +150,44 @@ export struct OnboardingView {
 
       Row() {
         if (this.current < this.slideCount) {
-          Button($r('app.string.Onboarding_skip'))
-            .width('42%')
-            .height(48)
-            .type(ButtonType.Normal)
-            .backgroundColor(Color.Transparent)
-            .fontColor($r('app.color.brandPrimary'))
-            .fontSize(15)
-            .onClick(() => {
+          AppButton({
+            label: $r('app.string.Onboarding_skip'),
+            variant: 'text',
+            buttonSize: 'XL',
+            emphasized: false,
+            onTap: () => {
               this.swiperController.changeIndex(this.slideCount)
-            })
-          Blank()
-          Button($r('app.string.Onboarding_next'))
+            }
+          })
             .width('42%')
-            .height(48)
-            .backgroundColor($r('app.color.brandPrimary'))
-            .fontColor(Color.White)
-            .fontSize(15)
-            .borderRadius(24)
-            .onClick(() => {
+          Blank()
+          AppButton({
+            label: $r('app.string.Onboarding_next'),
+            variant: 'primary',
+            buttonSize: 'XL',
+            onTap: () => {
               this.swiperController.changeIndex(this.current + 1)
-            })
+            }
+          })
+            .width('42%')
         } else {
-          Button($r('app.string.Disclaimer_cancel'))
+          AppButton({
+            label: $r('app.string.Disclaimer_cancel'),
+            variant: 'text',
+            buttonSize: 'XL',
+            emphasized: false,
+            labelColor: Color.Gray,
+            onTap: () => this.onCancel()
+          })
             .width('42%')
-            .height(48)
-            .type(ButtonType.Normal)
-            .backgroundColor(Color.Transparent)
-            .fontColor(Color.Gray)
-            .fontSize(15)
-            .onClick(() => this.onCancel())
           Blank()
-          Button($r('app.string.Disclaimer_confirm'))
+          AppButton({
+            label: $r('app.string.Disclaimer_confirm'),
+            variant: 'primary',
+            buttonSize: 'XL',
+            onTap: () => this.onConfirm()
+          })
             .width('42%')
-            .height(48)
-            .backgroundColor($r('app.color.brandPrimary'))
-            .fontColor(Color.White)
-            .fontSize(15)
-            .borderRadius(24)
-            .onClick(() => this.onConfirm())
         }
       }
       .width('100%')

@@ -156,7 +156,7 @@ export function isManualItem(item: ISecretItem): boolean {
 
 /** 展示名：备注优先，其次服务方 issuer，最后账号 account */
 export function buildDisplayName(item: ISecretItem): string {
-  return item.note || item.issuer || item.account;
+  return item.note || item.issuer || item.account || "—";
 }
 
 /** 服务方标识，可能为空 */
@@ -370,6 +370,11 @@ export class WriteToJson {
   }
 
   // 按规范化后的密钥判断是否已存在（同一密钥视为同一账号，避免重复添加）
+  /** 读取全部条目：供页面在编辑后回读最新数据 */
+  async readAll(): Promise<ISecretItem[]> {
+    return this.readJsonFile();
+  }
+
   async isSecretExist(secret: string, type?: string): Promise<boolean> {
     if (!secret) {
       return false;

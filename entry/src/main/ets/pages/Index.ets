@@ -18,13 +18,13 @@ import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { OnboardingView } from '../components/OnboardingView'
-import { AccountsPage, NoKeyInJSONView } from "accounts"
+import { AccountsPage, NoKeyInJSONView, AccountFormParam } from "accounts"
 import { SettingsPage } from "settings"
-import { WriteToJson, Logger, Preference, CatchSecretByScan, UserAuth, SECRET_FILE_DIR, getStringSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils"
+import { ISecretItem, WriteToJson, Logger, Preference, CatchSecretByScan, UserAuth, SECRET_FILE_DIR, getStringSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils"
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Constants } from '../common/Constants';
 import { UserAuthView } from '../components/UserAuthView';
-import { EditSecretDialog, TopBarIconButton, AddMethodDialog } from "ui"
+import { TopBarIconButton, AddMethodDialog } from "ui"
 const TAG: string = "Index"
 
 // 身份认证宽限时长：解锁后 30 秒内切回前台免重复认证
@@ -49,18 +49,7 @@ struct Index {
   // 开发者模式彩蛋连点计数
   private devTapCount: number = 0;
   private devGroupStartTime: number = 0;
-  @State CustomDialog_editTOTPItemIsClosed: boolean = false;
-  @State note: string = "";
-  @State remark: string = "";
-  @State issuer: string = "";
-  @State account: string = "";
-  @State secret: string = "";
-  @State digit: number = 6;
-  @State timeStep: number = 30;
-  @State algorithm: string = "SHA1";
-  @State rawSecretParam: string = "";
   @State currentIndex: number = 0;
-  @State isConfirm: boolean = false;
   @State isSearching: boolean = false;
   @State searchKeyword: string = "";
   @State showOnboarding: boolean = false;
@@ -76,42 +65,6 @@ struct Index {
     }),
     customStyle: true
   })
-
-  editTOTPItem: CustomDialogController = new CustomDialogController({
-    builder: EditSecretDialog(
-      {
-        cancel: () => {
-          this.isConfirm = false;
-          this.CustomDialog_editTOTPItemIsClosed = false
-        },
-
-        confirm: () => {
-          this.isConfirm = true
-          this.CustomDialog_editTOTPItemIsClosed = true
-        },
-
-        symbol: $r('sys.symbol.square_and_pencil'),
-        symbolColor: $r('sys.color.font_primary'),
-        title: $r('app.string.EntryDialog_note_title'),
-        content: $r('app.string.EntryDialog_note_content'),
-        confirmButtonFontColor: $r("sys.color.warning"),
-        cancelButtonFontColor: $r("sys.color.brand_font"),
-        source: "scan",
-        contentRemark: $r('app.string.EntryDialog_remark_hint'),
-
-        note: $note,
-        remark: $remark,
-        issuer: $issuer,
-        account: $account
-      }),
-
-    customStyle: true,
-
-    onWillDismiss:(dismissDialogAction: DismissDialogAction)=> {
-      hilog.debug(Constants.DOMAIN, TAG, "editTOTPItem: User try to exit. Action: %{public}s", dismissDialogAction.reason.toString())
-    }
-  });
-
 
   // 初始化必要数据
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -249,73 +202,34 @@ struct Index {
   private tabsController: TabsController = new TabsController()
 
   private addTOTPKeyByInput(): void {
-    this.pathStack.pushPath({ name: "ManualAdd" });
+    const param: AccountFormParam = { mode: "add", source: "manual" };
+    this.pathStack.pushPath({ name: "AccountForm", param: param });
   }
 
+  // 扫码后带出的密钥与参数直接进表单页，由用户补别名与备注
   private async addTOTPKeyByScan(): Promise<void> {
     try {
-      hilog.info(Constants.DOMAIN, TAG, "The ADD button was clicked");
-
-      CatchSecretByScan(this.context).then((value) => {
-        this.rawSecretParam = value.raw;
-        const secretParam = value.SecretParams;
-        this.secret = secretParam.secret;
-        this.digit = secretParam.digits;
-        this.algorithm = secretParam.algorithm;
-        this.timeStep = secretParam.period;
-        this.issuer = secretParam.issuer;
-        this.account = secretParam.account;
-        this.note = "";
-
-        hilog.info(Constants.DOMAIN, TAG, "The SECRET accepted: %{public}s / %{public}s", this.issuer, this.account);
-
-        this.editTOTPItem.open();
-        hilog.info(Constants.DOMAIN, TAG, "The editTOTPItem DIALOG opened");
-      });
-
-          // 等待用户输入
-          while (!this.CustomDialog_editTOTPItemIsClosed) {
-            await new Promise<void>(resolve => setTimeout(resolve, 100));
-          }
-
-          if (this.isConfirm) {
-            hilog.debug(Constants.DOMAIN, TAG, "The edited note is %{public}s", this.note);
-
-            if (await this.writeToJson.isSecretExist(this.secret, "normal")) {
-              showToastOptionsSafe(this.getUIContext(), {
-                message: $r('app.string.EntryToast_existing'),
-                duration: 2000
-              });
-              this.CustomDialog_editTOTPItemIsClosed = false;
-              this.logger.warn(Constants.DOMAIN, TAG, "Duplicate secret rejected, note: %{public}s", this.note);
-              return;
-            }
-
-            await this.writeToJson.write({
-              type: "normal",
-              issuer: this.issuer,
-              account: this.account,
-              note: this.note,
-              secret: this.secret,
-              digit: this.digit,
-              timeStep: this.timeStep,
-              algorithm: this.algorithm,
-              raw: this.rawSecretParam,
-              remark: this.remark,
-              source: "scan"
-            });
-            hilog.debug(Constants.DOMAIN, TAG, "WriteToJson completed, note: %{public}s", this.note);
-
-            // 控制页面刷新
-            this.hasKey = true;
-            this.refresh = true;
-            this.CustomDialog_editTOTPItemIsClosed = false;
-            this.logger.info(Constants.DOMAIN, TAG, "The SECRET(%{public}s) has been added", this.note);
-          }
-        } catch (e) {
-          showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.DATA_WRITE_FAILED);
-          this.logger.error(Constants.DOMAIN, TAG, "ADD button: %{public}s", String(e));
-        }
+      const scanned = await CatchSecretByScan(this.context);
+      const secretParam = scanned.SecretParams;
+      const item: ISecretItem = {
+        type: "normal",
+        issuer: secretParam.issuer,
+        account: secretParam.account,
+        note: "",
+        secret: secretParam.secret,
+        digit: secretParam.digits,
+        timeStep: secretParam.period,
+        algorithm: secretParam.algorithm,
+        raw: scanned.raw,
+        remark: "",
+        source: "scan"
+      };
+      const param: AccountFormParam = { mode: "add", source: "scan", item: item };
+      this.pathStack.pushPath({ name: "AccountForm", param: param });
+    } catch (e) {
+      this.logger.error(Constants.DOMAIN, TAG, "addTOTPKeyByScan failed: %{public}s", String(e));
+      showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.DATA_WRITE_FAILED);
+    }
   }
 
   @Builder tabBuilder(targetIndex: number, selectedImg: Resource, normalImg: Resource, title?: Resource) {
