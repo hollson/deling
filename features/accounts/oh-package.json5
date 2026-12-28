@@ -1,0 +1,13 @@
+{
+  "name": "accounts",
+  "version": "1.0.0",
+  "description": "Account list feature: page, item components and data model.",
+  "main": "Index.ets",
+  "author": "Hollson",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "utils": "file:../../common/utils",
+    "totp": "file:../../common/totp",
+    "ui": "file:../../common/ui"
+  }
+}

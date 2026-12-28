@@ -1,0 +1,16 @@
+{
+  "float": [
+    {
+      "name": "AppBar_Title_fontSize",
+      "value": "17.0"
+    },
+    {
+      "name": "TabBar_Icon_size",
+      "value": "24.0"
+    },
+    {
+      "name": "TabBar_Label_fontSize",
+      "value": "10.0"
+    }
+  ]
+}

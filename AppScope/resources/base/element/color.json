@@ -1,0 +1,16 @@
+{
+  "color": [
+    {
+      "name": "background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "pageBackground",
+      "value": "#F7F8FA"
+    },
+    {
+      "name": "brandPrimary",
+      "value": "#0067C0"
+    }
+  ]
+}

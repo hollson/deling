@@ -1,0 +1,11 @@
+{
+  "name": "totp",
+  "version": "1.0.0",
+  "description": "TOTP (RFC 6238) / HMAC one-time password generation.",
+  "main": "Index.ets",
+  "author": "Hollson",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "utils": "file:../utils"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "string": [
+    {
+      "name": "NoKeyInJSON_content",
+      "value": "No authenticator accounts yet"
+    },
+    {
+      "name": "NoKeyInJSON_restore",
+      "value": "Restore from backup file"
+    },
+    {
+      "name": "NoKeyInJSON_add",
+      "value": "Add code"
+    },
+    {
+      "name": "AccountDialog_note_title",
+      "value": "Note"
+    },
+    {
+      "name": "AccountDialog_note_content",
+      "value": "Notes are only used for local identification and may be left empty; the issuer will be shown if empty."
+    },
+    {
+      "name": "AccountDialog_delete_title",
+      "value": "Delete account"
+    },
+    {
+      "name": "AccountDialog_delete_content",
+      "value": "The authenticator codes for this account will no longer appear and cannot be recovered after deletion."
+    },
+    {
+      "name": "AccountToast_deleted",
+      "value": "Account deleted"
+    },
+    {
+      "name": "AccountToast_error",
+      "value": "Something went wrong. Please try again later."
+    },
+    {
+      "name": "AccountToast_dragHint",
+      "value": "Long press an item to drag and reorder"
+    },
+    {
+      "name": "AccountDetail_copy",
+      "value": "Copy"
+    },
+    {
+      "name": "AccountDetail_close",
+      "value": "Close"
+    },
+    {
+      "name": "AccountDetail_remainPrefix",
+      "value": "Remaining"
+    },
+    {
+      "name": "AccountDetail_remainSuffix",
+      "value": "s"
+    },
+    {
+      "name": "AccountDetail_copied",
+      "value": "Code copied"
+    }
+  ]
+}

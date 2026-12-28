@@ -1,0 +1,156 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Open Auth"
+    },
+    {
+      "name": "Title",
+      "value": "Open Authenticator"
+    },
+    {
+      "name": "Search_placeholder",
+      "value": "Search accounts"
+    },
+    {
+      "name": "Disclaimer_confirm",
+      "value": " Agree and Continue"
+    },
+    {
+      "name": "Disclaimer_cancel",
+      "value": "Disagree"
+    },
+    {
+      "name": "Onboarding_skip",
+      "value": "Skip"
+    },
+    {
+      "name": "Onboarding_next",
+      "value": "Next"
+    },
+    {
+      "name": "Onboarding_safe_title",
+      "value": "Offline & Secure"
+    },
+    {
+      "name": "Onboarding_safe_content",
+      "value": "Secrets are stored only on this device. No cloud upload, no sync, no server."
+    },
+    {
+      "name": "Onboarding_open_title",
+      "value": "Open Source & Free"
+    },
+    {
+      "name": "Onboarding_open_content",
+      "value": "Public and auditable source code. No fees, no ads, no in-app purchases."
+    },
+    {
+      "name": "Onboarding_simple_title",
+      "value": "Scan to Get Started"
+    },
+    {
+      "name": "Onboarding_simple_content",
+      "value": "Scan or enter accounts manually. Codes refresh automatically and copy with a tap."
+    },
+    {
+      "name": "Onboarding_confirm_title",
+      "value": "Privacy & Agreement"
+    },
+    {
+      "name": "Onboarding_confirm_content",
+      "value": "This app does not collect or upload your account info. Local secrets are deleted on uninstall and cannot be recovered. Please read and agree to continue."
+    },
+    {
+      "name": "Onboarding_privacy",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "Onboarding_agreement",
+      "value": "User Agreement"
+    },
+    {
+      "name": "UserAuth_title",
+      "value": "Please complete identity verification"
+    },
+    {
+      "name": "UserAuthView_button",
+      "value": "Authenticate to enter"
+    },
+    {
+      "name": "Title_Settings",
+      "value": "Settings"
+    },
+    {
+      "name": "TabBar_Accounts",
+      "value": "Authenticator"
+    },
+    {
+      "name": "TabBar_Settings",
+      "value": "Settings"
+    },
+    {
+      "name": "EntrySelect_title",
+      "value": "Add a code"
+    },
+    {
+      "name": "EntrySelect_scan",
+      "value": "Scan QR code"
+    },
+    {
+      "name": "EntrySelect_manual",
+      "value": "Manual input"
+    },
+    {
+      "name": "EntryDialog_add_title",
+      "value": "Add account"
+    },
+    {
+      "name": "EntryDialog_note_title",
+      "value": "Note"
+    },
+    {
+      "name": "EntryDialog_note_optional",
+      "value": "Note (optional)"
+    },
+    {
+      "name": "EntryDialog_note_content",
+      "value": "Notes are only used for local identification and may be left empty; the issuer will be shown if empty."
+    },
+    {
+      "name": "EntryDialog_secret_hint",
+      "value": "Enter secret key"
+    },
+    {
+      "name": "EntryToast_existing",
+      "value": "This account already exists. Please do not add it again."
+    },
+    {
+      "name": "EntryToast_error",
+      "value": "Something went wrong. Please try again later."
+    },
+    {
+      "name": "Entry_developer_on",
+      "value": "Developer mode on"
+    },
+    {
+      "name": "Entry_developer_off",
+      "value": "Developer mode off"
+    },
+    {
+      "name": "UserAuthView_slogan",
+      "value": "Open-source · Free · Secure"
+    },
+    {
+      "name": "UserAuthView_tapHint",
+      "value": "Tap anywhere on the page to continue"
+    }
+  ]
+}

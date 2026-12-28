@@ -1,0 +1,62 @@
+{
+  app: {
+    signingConfigs: [],
+    products: [
+      {
+        name: 'default',
+        compatibleSdkVersion: '6.0.0(20)',
+        targetSdkVersion: '26.0.1',
+        runtimeOS: 'HarmonyOS',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true,
+          },
+        },
+        signingConfig: 'default',
+      },
+    ],
+    buildModeSet: [
+      {
+        name: 'debug',
+      },
+      {
+        name: 'release',
+      },
+    ],
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './entry',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'utils',
+      srcPath: './common/utils',
+    },
+    {
+      name: 'totp',
+      srcPath: './common/totp',
+    },
+    {
+      name: 'accounts',
+      srcPath: './features/accounts',
+    },
+    {
+      name: 'settings',
+      srcPath: './features/settings',
+    },
+    {
+      name: 'ui',
+      srcPath: './common/ui',
+    },
+  ],
+}

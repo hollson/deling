@@ -1,0 +1,76 @@
+{
+  "float": [
+    {
+      "name": "AccountsPage_padding",
+      "value": "18.0"
+    },
+    {
+      "name": "NoKeyInJSON_fontsize",
+      "value": "14.0"
+    },
+    {
+      "name": "NoKeyInJSON_Image_size",
+      "value": "72.0"
+    },
+    {
+      "name": "TOTPView_List_padding",
+      "value": "16.0"
+    },
+    {
+      "name": "TOTPView_List_margin",
+      "value": "18.0"
+    },
+    {
+      "name": "TOTPView_ListItem_Alias_fontsize",
+      "value": "15.0"
+    },
+    {
+      "name": "TOTPView_ListItem_Secret_fontsize",
+      "value": "22.0"
+    },
+    {
+      "name": "TOTPView_ListItem_Secret_margin",
+      "value": "4.0"
+    },
+    {
+      "name": "TOTPView_ListItem_Text_margin",
+      "value": "12.0"
+    },
+    {
+      "name": "TOTPView_ListItem_DeleteButton_Symbol_size",
+      "value": "24.0"
+    },
+    {
+      "name": "TOTPView_ListItem_Button_size",
+      "value": "48.0"
+    },
+    {
+      "name": "TOTPView_ListItem_ActionButton_gap",
+      "value": "12.0"
+    },
+    {
+      "name": "TOTPView_ListItem_ActionButton_rightPadding",
+      "value": "12.0"
+    },
+    {
+      "name": "TOTPView_ListItem_padding",
+      "value": "12.0"
+    },
+    {
+      "name": "TOTPView_ListItem_Progress_strokeWidth",
+      "value": "4"
+    },
+    {
+      "name": "TOTPView_ListItem_Progress_size",
+      "value": "44.0"
+    },
+    {
+      "name": "TOTPView_ListItem_Progress_fontsize",
+      "value": "13.0"
+    },
+    {
+      "name": "TOTPView_ListItem_Avatar_cornerRadius",
+      "value": "12.0"
+    }
+  ]
+}

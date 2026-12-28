@@ -1,0 +1,75 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "HarmonyOS: 构建 Debug HAP",
+      "type": "shell",
+      "command": "hvigorw",
+      "args": [
+        "--no-daemon",
+        "--mode", "module",
+        "-p", "module=entry@default",
+        "-p", "product=default",
+        "-p", "buildMode=debug",
+        "assembleHap",
+        "--analyze=normal", "--parallel", "--incremental"
+      ],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "HarmonyOS: 构建 Release HAP",
+      "type": "shell",
+      "command": "hvigorw",
+      "args": [
+        "--no-daemon",
+        "--mode", "module",
+        "-p", "module=entry@default",
+        "-p", "product=default",
+        "-p", "buildMode=release",
+        "assembleHap",
+        "--analyze=normal", "--parallel", "--incremental"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "HarmonyOS: 清理构建产物",
+      "type": "shell",
+      "command": "hvigorw",
+      "args": ["--no-daemon", "clean"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "HarmonyOS: ohpm 安装依赖",
+      "type": "shell",
+      "command": "ohpm",
+      "args": ["install"],
+      "problemMatcher": []
+    },
+    {
+      "label": "HarmonyOS: ArkTS 代码检查",
+      "type": "shell",
+      "command": "devecocli",
+      "args": ["check", "lint"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "HarmonyOS: 查看已连接设备",
+      "type": "shell",
+      "command": "devecocli",
+      "args": ["device", "list"],
+      "problemMatcher": []
+    },
+    {
+      "label": "HarmonyOS: 设备日志",
+      "type": "shell",
+      "command": "devecocli",
+      "args": ["log", "--bundle-name", "com.openauthenticator.app", "--level", "D", "--follow"],
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

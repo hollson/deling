@@ -1,0 +1,11 @@
+{
+  "name": "ui",
+  "version": "1.0.0",
+  "description": "Reusable UI components and dialogs.",
+  "main": "Index.ets",
+  "author": "Hollson",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "utils": "file:../utils"
+  }
+}

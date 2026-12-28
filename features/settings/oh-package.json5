@@ -1,0 +1,12 @@
+{
+  "name": "settings",
+  "version": "1.0.0",
+  "description": "Settings feature: settings, import/export and about pages.",
+  "main": "Index.ets",
+  "author": "Hollson",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "utils": "file:../../common/utils",
+    "ui": "file:../../common/ui"
+  }
+}

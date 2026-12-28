@@ -1,0 +1,38 @@
+[
+  {
+    "key": "auth",
+    "symbol": "sys.symbol.person_shield"
+  },
+  {
+    "key": "showCode",
+    "symbol": "sys.symbol.eye"
+  },
+  {
+    "key": "importExport",
+    "symbol": "sys.symbol.share"
+  },
+  {
+    "key": "language",
+    "symbol": "sys.symbol.doc_text"
+  },
+  {
+    "key": "blockScreenshot",
+    "symbol": "sys.symbol.eye_slash"
+  },
+  {
+    "key": "reset",
+    "symbol": "sys.symbol.undo"
+  },
+  {
+    "key": "privacy",
+    "symbol": "sys.symbol.lock_shield"
+  },
+  {
+    "key": "agreement",
+    "symbol": "sys.symbol.key_shield"
+  },
+  {
+    "key": "about",
+    "symbol": "sys.symbol.info_circle"
+  }
+]

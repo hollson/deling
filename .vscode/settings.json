@@ -1,0 +1,86 @@
+{
+  // ============================================================
+  // 通用编辑器设置（HarmonyOS / ArkTS）
+  // ============================================================
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.formatOnSave": true,
+  "editor.formatOnType": false,
+  "editor.suggest.snippetsPreventQuickSuggestions": false,
+  "files.eol": "\n",
+
+  // .ets / .json5 交由 ArkTS 扩展处理（不要强制映射为 typescript/jsonc，否则会按 DOM 库或严格 JSON 报错）
+
+  // ArkTS 语言服务器 SDK（指向 DevEco Studio 的 sdk/default/openharmony）
+  "ets.sdkPath": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony",
+  "harmonyos.devecoHome": "/Applications/DevEco-Studio.app/Contents",
+  "harmonyos.sdkHome": "/Applications/DevEco-Studio.app/Contents/sdk",
+
+  // 若安装了 Prettier，按 ArkTS 常见风格配置（2 空格 / 120 列）
+  "prettier.requireConfig": false,
+  "prettier.printWidth": 120,
+  "prettier.tabWidth": 2,
+  "prettier.singleQuote": false,
+  "prettier.trailingComma": "none",
+
+  "[markdown]": {
+    "editor.wordWrap": "on"
+  },
+
+  // ============================================================
+  // DevEco Studio 工具链环境
+  // 不写死本机安装路径：devecocli / hvigorw / ohpm 需在系统 PATH 中，
+  // SDK 路径通过环境变量 DEVECO_SDK_HOME 提供（团队成员按各自安装位置配置）。
+  // ============================================================
+
+  // ============================================================
+  // 文件资源管理器排除（依赖与构建产物）
+  // ============================================================
+  "files.exclude": {
+    "**/oh_modules": true,
+    "**/node_modules": true,
+    "**/build": true,
+    "**/.preview": true,
+    "**/BuildProfile.ets": true,
+    "**/*.hap": true,
+    "**/*.hsp": true,
+    "**/*.har": true,
+    "**/.hvigor": true,
+    "**/.cxx": true,
+    "**/.cache": true,
+    "**/.appanalyzer": true,
+    "**/.idea": true,
+    "**/.sign": true,
+    "**/oh-package-lock.json5": true,
+    "**/.git": true
+  },
+
+  "search.exclude": {
+    "**/oh_modules": true,
+    "**/node_modules": true,
+    "**/build": true,
+    "**/.hvigor": true,
+    "**/.cxx": true,
+    "**/.cache": true,
+    "**/.appanalyzer": true,
+    // "**/scripts/qrcodes": true
+  },
+
+  "files.watcherExclude": {
+    "**/oh_modules/**": true,
+    "**/node_modules/**": true,
+    "**/build/**": true,
+    "**/.hvigor/**": true,
+    "**/.cxx/**": true
+  },
+
+  // ============================================================
+  // 文件嵌套（按 HarmonyOS 工程结构）
+  // ============================================================
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "package.json": "build-profile.json5,.editorconfig,code-linter.json5,hvigorfile.ts,oh-package.json5,oh-package-lock.json5,consumer-rules.txt,obfuscation-rules.txt,BuildProfile.ets,.gitignore",
+    "README.md": "README.zh.md,README.en.md,LICENSE,Makefile,.gitignore"
+  }
+}

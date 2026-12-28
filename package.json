@@ -1,0 +1,20 @@
+{
+  "name": "open_authenticator",
+  "version": "0.1.0",
+  "ohos": {
+    "org": "huawei",
+    "buildTool": "hvigor",
+    "directoryLevel": "project"
+  },
+  "description": "Open Authenticator - a native HarmonyOS TOTP authenticator.",
+  "author": "Hollson",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hollson/open_authenticator.git"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@ohos/hvigor": "6.26.22",
+    "@ohos/hvigor-ohos-plugin": "6.26.22"
+  }
+}

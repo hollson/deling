@@ -1,0 +1,23 @@
+{
+  "modelVersion": "26.0.0",
+  "dependencies": {
+  },
+  "execution": {
+    // "analyze": "normal",                     /* 构建分析模式：normal（默认）| advanced | false */
+    // "daemon": true,                          /* 启用守护进程编译，默认 true */
+    // "incremental": true,                     /* 启用增量编译，默认 true */
+    // "parallel": true,                        /* 启用并行编译，默认 true */
+    // "typeCheck": false,                      /* 启用类型检查，默认 false */
+    // "optimizationStrategy": "memory"         /* 编译优化策略：memory（默认，省内存）| performance（优先性能） */
+  },
+  "logging": {
+    // "level": "info"                          /* 日志级别：debug | info（默认）| warn | error */
+  },
+  "debugging": {
+    // "stacktrace": false                      /* 关闭编译堆栈跟踪，默认 false */
+  },
+  "nodeOptions": {
+    // "maxOldSpaceSize": 8192                  /* Node 老生代堆内存上限（单位 M），默认 8192 */
+    // "exposeGC": true                         /* 显式暴露 GC，默认 true */
+  }
+}

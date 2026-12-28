@@ -1,0 +1,15 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Application entry shell.",
+  "main": "",
+  "author": "Hollson",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "utils": "file:../common/utils",
+    "totp": "file:../common/totp",
+    "accounts": "file:../features/accounts",
+    "settings": "file:../features/settings",
+    "ui": "file:../common/ui"
+  }
+}

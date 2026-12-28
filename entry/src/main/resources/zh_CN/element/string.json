@@ -1,0 +1,156 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "模块描述"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Open Auth"
+    },
+    {
+      "name": "Title",
+      "value": "开源验证器"
+    },
+    {
+      "name": "Search_placeholder",
+      "value": "搜索账号"
+    },
+    {
+      "name": "Disclaimer_confirm",
+      "value": "同意并继续"
+    },
+    {
+      "name": "Disclaimer_cancel",
+      "value": "不同意"
+    },
+    {
+      "name": "Onboarding_skip",
+      "value": "跳过"
+    },
+    {
+      "name": "Onboarding_next",
+      "value": "下一步"
+    },
+    {
+      "name": "Onboarding_safe_title",
+      "value": "离线存储，安全可控"
+    },
+    {
+      "name": "Onboarding_safe_content",
+      "value": "密钥仅保存在本机，不上传云端、不联网同步，不接入任何服务器。"
+    },
+    {
+      "name": "Onboarding_open_title",
+      "value": "开源免费，无广告内购"
+    },
+    {
+      "name": "Onboarding_open_content",
+      "value": "代码公开可审计，不收取任何费用，也不推送广告。"
+    },
+    {
+      "name": "Onboarding_simple_title",
+      "value": "扫码即用，一键复制"
+    },
+    {
+      "name": "Onboarding_simple_content",
+      "value": "扫码或手动录入账号，验证码自动刷新，点击即可复制。"
+    },
+    {
+      "name": "Onboarding_confirm_title",
+      "value": "隐私与协议"
+    },
+    {
+      "name": "Onboarding_confirm_content",
+      "value": "本应用不收集、不上传您的账号信息；卸载后本地密钥将被删除且无法找回。请阅读并同意以下协议后继续。"
+    },
+    {
+      "name": "Onboarding_privacy",
+      "value": "隐私政策"
+    },
+    {
+      "name": "Onboarding_agreement",
+      "value": "用户协议"
+    },
+    {
+      "name": "UserAuth_title",
+      "value": "请进行身份认证"
+    },
+    {
+      "name": "UserAuthView_button",
+      "value": "进行身份认证以进入"
+    },
+    {
+      "name": "Title_Settings",
+      "value": "设置"
+    },
+    {
+      "name": "TabBar_Accounts",
+      "value": "验证器"
+    },
+    {
+      "name": "TabBar_Settings",
+      "value": "设置"
+    },
+    {
+      "name": "EntrySelect_title",
+      "value": "添加验证码"
+    },
+    {
+      "name": "EntrySelect_scan",
+      "value": "扫码添加"
+    },
+    {
+      "name": "EntrySelect_manual",
+      "value": "手动输入"
+    },
+    {
+      "name": "EntryDialog_add_title",
+      "value": "添加账号"
+    },
+    {
+      "name": "EntryDialog_note_title",
+      "value": "备注"
+    },
+    {
+      "name": "EntryDialog_note_optional",
+      "value": "备注（可选）"
+    },
+    {
+      "name": "EntryDialog_note_content",
+      "value": "备注仅用于本地区分，可为空；留空则显示服务方"
+    },
+    {
+      "name": "EntryDialog_secret_hint",
+      "value": "请输入密钥"
+    },
+    {
+      "name": "EntryToast_existing",
+      "value": "该账号已存在，请勿重复添加"
+    },
+    {
+      "name": "EntryToast_error",
+      "value": "操作出错，请稍后重试"
+    },
+    {
+      "name": "Entry_developer_on",
+      "value": "已开启开发者模式"
+    },
+    {
+      "name": "Entry_developer_off",
+      "value": "已关闭开发者模式"
+    },
+    {
+      "name": "UserAuthView_slogan",
+      "value": "开源 · 免费 · 安全"
+    },
+    {
+      "name": "UserAuthView_tapHint",
+      "value": "轻触页面任意位置继续"
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "string": [
+    {
+      "name": "ImportAndExport_explanation_1",
+      "value": "账号数据以 JSON 文件保存在本机，可导出备份，也可从备份文件导入恢复。"
+    },
+    {
+      "name": "ImportAndExport_explanation_2",
+      "value": "导入文件需为合法 JSON，重复密钥将自动跳过。"
+    },
+    {
+      "name": "ImportAndExport_Button_import",
+      "value": "导入密钥文件"
+    },
+    {
+      "name": "ImportAndExport_Button_export",
+      "value": "导出密钥文件"
+    },
+    {
+      "name": "ImportAndExport_title",
+      "value": "导入和导出"
+    },
+    {
+      "name": "About_title",
+      "value": "关于"
+    },
+    {
+      "name": "About_changelog",
+      "value": "更新日志"
+    },
+    {
+      "name": "About_name",
+      "value": "应用名称"
+    },
+    {
+      "name": "About_version",
+      "value": "版本号"
+    },
+    {
+      "name": "About_appName",
+      "value": "Open Authenticator"
+    },
+    {
+      "name": "About_noMailApp",
+      "value": "未找到邮件应用，请手动发送至 hollson@qq.com"
+    },
+    {
+      "name": "About_feedback",
+      "value": "意见反馈"
+    },
+    {
+      "name": "About_reward",
+      "value": "打赏作者"
+    },
+    {
+      "name": "About_slogan",
+      "value": "开源 · 免费 · 安全"
+    },
+    {
+      "name": "About_rate",
+      "value": "给个好评"
+    },
+    {
+      "name": "About_rate_placeholder",
+      "value": "功能预留，上架后可前往应用商店评分"
+    },
+    {
+      "name": "About_update_check",
+      "value": "检查更新"
+    },
+    {
+      "name": "About_repo",
+      "value": "开源仓库"
+    },
+    {
+      "name": "About_update_latest",
+      "value": "已是最新版本"
+    },
+    {
+      "name": "About_update_fail",
+      "value": "无法获取更新信息"
+    },
+    {
+      "name": "About_update_newTitle",
+      "value": "发现新版本"
+    },
+    {
+      "name": "About_update_newContent",
+      "value": "发现新版本，是否前往查看更新页面？"
+    },
+    {
+      "name": "Settings_reset_confirmTitle",
+      "value": "重置为初始状态"
+    },
+    {
+      "name": "Settings_reset_confirmContent",
+      "value": "将清空全部账号、密钥与设置，且不可恢复；应用将退出，再次打开即为首次安装状态。"
+    },
+    {
+      "name": "Reward_title",
+      "value": "赞赏"
+    },
+    {
+      "name": "Reward_note",
+      "value": "自愿支持开源开发，与应用功能使用无关"
+    },
+    {
+      "name": "PrivacyPolicy_title",
+      "value": "隐私政策"
+    },
+    {
+      "name": "PrivacyPolicy_body",
+      "value": "本应用的密钥与设置仅保存在本机应用私有目录，不收集、不上传、也不云端同步你的账号信息。仅当你手动点击“检查更新”时，才会向 GitHub 公开接口请求最新版本号，请求不携带账号或设备标识。卸载应用后，本地保存的数据将随之删除。"
+    },
+    {
+      "name": "UserAgreement_title",
+      "value": "用户协议"
+    },
+    {
+      "name": "UserAgreement_body",
+      "value": "1. 本应用为开源本地工具，仅供你本人管理与生成一次性验证码使用。\n2. 你应妥善保管设备与应用内的账号密钥，因设备丢失、泄露或擅自委托他人使用导致的损失，由你自行承担。\n3. 本应用不提供联网同步、账号找回或云端备份，卸载或清除数据后，相关密钥无法恢复，请自行做好备份。\n4. 本应用按“现状”提供，在法律允许范围内，开发者不对因使用或无法使用本应用造成的任何直接或间接损失承担责任。"
+    },
+    {
+      "name": "Settings_auth_title",
+      "value": "身份认证"
+    },
+    {
+      "name": "Settings_auth_content",
+      "value": "开启后，进入应用前进行身份认证"
+    },
+    {
+      "name": "Settings_auth_offTitle",
+      "value": "关闭身份认证"
+    },
+    {
+      "name": "Settings_auth_offContent",
+      "value": "关闭后，查看本机验证码将不再需要身份验证，他人拿到手机即可直接查看，存在验证码泄露风险。"
+    },
+    {
+      "name": "Settings_auth_verifyFail",
+      "value": "身份验证未通过，认证保持开启"
+    },
+    {
+      "name": "Settings_importExport_title",
+      "value": "导入和导出"
+    },
+    {
+      "name": "Settings_importExport_content",
+      "value": "导出备份，或从备份文件恢复账号"
+    },
+    {
+      "name": "Settings_language_title",
+      "value": "语言"
+    },
+    {
+      "name": "Settings_language_content",
+      "value": "切换界面语言（临时测试项）"
+    },
+    {
+      "name": "Settings_reset_title",
+      "value": "重置应用"
+    },
+    {
+      "name": "Settings_reset_content",
+      "value": "清空全部账号、密钥与设置"
+    },
+    {
+      "name": "Settings_privacy_title",
+      "value": "隐私政策"
+    },
+    {
+      "name": "Settings_privacy_content",
+      "value": "查看应用如何处理本地账号数据"
+    },
+    {
+      "name": "Settings_agreement_title",
+      "value": "用户协议"
+    },
+    {
+      "name": "Settings_agreement_content",
+      "value": "查看使用本应用的条款与约定"
+    },
+    {
+      "name": "Settings_about_title",
+      "value": "关于"
+    },
+    {
+      "name": "Settings_about_content",
+      "value": "提供意见、反馈问题或需要帮助"
+    },
+    {
+      "name": "Settings_language_sheetTitle",
+      "value": "语言"
+    },
+    {
+      "name": "Settings_language_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "Settings_language_zh",
+      "value": "简体中文"
+    },
+    {
+      "name": "Settings_language_en",
+      "value": "English"
+    },
+    {
+      "name": "Settings_language_system",
+      "value": "跟随系统"
+    },
+    {
+      "name": "Settings_language_toastDone",
+      "value": "已选择，重启应用后生效"
+    },
+    {
+      "name": "Settings_language_toastFail",
+      "value": "语言设置失败"
+    },
+    {
+      "name": "Settings_toggle_restartOn",
+      "value": "请重启应用以开启该功能"
+    },
+    {
+      "name": "Settings_toggle_restartOff",
+      "value": "请重启应用以关闭该功能"
+    },
+    {
+      "name": "Settings_showCode_title",
+      "value": "显示验证码"
+    },
+    {
+      "name": "Settings_showCode_content",
+      "value": "开启后在列表中直接显示验证码"
+    },
+    {
+      "name": "Settings_blockScreenshot_title",
+      "value": "禁止截屏"
+    },
+    {
+      "name": "Settings_blockScreenshot_content",
+      "value": "开启后禁止截屏与录屏"
+    },
+    {
+      "name": "SettingsToast_error",
+      "value": "操作出错，请稍后重试"
+    },
+    {
+      "name": "SettingsToast_importInvalid",
+      "value": "文件格式不正确，导入失败"
+    },
+    {
+      "name": "Reward_headline",
+      "value": "感谢你的支持"
+    },
+    {
+      "name": "Reward_subhead",
+      "value": "开源不易，你的每一份心意，都是持续维护的动力"
+    },
+    {
+      "name": "Reward_qrcodeHint",
+      "value": "微信扫码 · 随心赞赏"
+    },
+    {
+      "name": "Reward_save",
+      "value": "保存二维码到相册"
+    },
+    {
+      "name": "Reward_thanks",
+      "value": "愿这款小工具，陪你守护好每一个账号"
+    },
+    {
+      "name": "Reward_saveSuccess",
+      "value": "已保存到相册"
+    },
+    {
+      "name": "Reward_saveFail",
+      "value": "保存失败，请重试"
+    },
+    {
+      "name": "About_share",
+      "value": "分享应用"
+    },
+    {
+      "name": "About_shareDesc",
+      "value": "开源 · 免费 · 安全的本地验证码验证器"
+    }
+  ]
+}

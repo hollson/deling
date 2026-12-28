@@ -1,0 +1,288 @@
+{
+  "string": [
+    {
+      "name": "ImportAndExport_explanation_1",
+      "value": "Your accounts are stored locally as a JSON file. You can export it for backup or restore from a backup file."
+    },
+    {
+      "name": "ImportAndExport_explanation_2",
+      "value": "The imported file must be a valid JSON. Duplicate keys will be skipped automatically."
+    },
+    {
+      "name": "ImportAndExport_Button_import",
+      "value": "Import key file"
+    },
+    {
+      "name": "ImportAndExport_Button_export",
+      "value": "Export key file"
+    },
+    {
+      "name": "ImportAndExport_title",
+      "value": "Import & Export"
+    },
+    {
+      "name": "About_title",
+      "value": "About"
+    },
+    {
+      "name": "About_changelog",
+      "value": "Changelog"
+    },
+    {
+      "name": "About_name",
+      "value": "App Name"
+    },
+    {
+      "name": "About_version",
+      "value": "Version Number"
+    },
+    {
+      "name": "About_appName",
+      "value": "Open Authenticator"
+    },
+    {
+      "name": "About_noMailApp",
+      "value": "No mail app found. Please email hollson@qq.com manually."
+    },
+    {
+      "name": "About_feedback",
+      "value": "Feedback"
+    },
+    {
+      "name": "About_reward",
+      "value": "Tip the author"
+    },
+    {
+      "name": "About_slogan",
+      "value": "Open · Free · Secure"
+    },
+    {
+      "name": "About_rate",
+      "value": "Rate Us"
+    },
+    {
+      "name": "About_rate_placeholder",
+      "value": "Coming soon: leave a rating in the app store"
+    },
+    {
+      "name": "About_update_check",
+      "value": "Check for updates"
+    },
+    {
+      "name": "About_repo",
+      "value": "Source Repository"
+    },
+    {
+      "name": "About_update_latest",
+      "value": "You are on the latest version"
+    },
+    {
+      "name": "About_update_fail",
+      "value": "Unable to check for updates"
+    },
+    {
+      "name": "About_update_newTitle",
+      "value": "New version available"
+    },
+    {
+      "name": "About_update_newContent",
+      "value": "A new version is available. Go to the release page to view it?"
+    },
+    {
+      "name": "Settings_reset_confirmTitle",
+      "value": "Reset to Initial State"
+    },
+    {
+      "name": "Settings_reset_confirmContent",
+      "value": "All accounts, secrets and settings will be permanently cleared. The app will close; reopening it returns to its first-run state."
+    },
+    {
+      "name": "Reward_title",
+      "value": "Donate"
+    },
+    {
+      "name": "Reward_note",
+      "value": "Voluntary support for open-source development, unrelated to app features."
+    },
+    {
+      "name": "PrivacyPolicy_title",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "PrivacyPolicy_body",
+      "value": "Your secrets and settings are stored only in the app's private directory on this device. The app does not collect, upload, or sync your account information to the cloud. Only when you manually tap \"Check for updates\" does it request the latest version number from the public GitHub endpoint, without sending any account or device identifier. Uninstalling the app removes the local data."
+    },
+    {
+      "name": "UserAgreement_title",
+      "value": "User Agreement"
+    },
+    {
+      "name": "UserAgreement_body",
+      "value": "1. This app is an open-source local tool provided for you to manage and generate one-time passcodes on your own device.\n2. You are responsible for keeping your device and account secrets safe. You bear the losses caused by device loss, disclosure, or sharing the app with others.\n3. The app does not provide online sync, account recovery, or cloud backup. Uninstalling or clearing data makes secrets unrecoverable, so please back them up yourself.\n4. The app is provided \"as is\". To the fullest extent permitted by law, the developer is not liable for any direct or indirect loss arising from using or being unable to use the app."
+    },
+    {
+      "name": "Settings_auth_title",
+      "value": "Authentication"
+    },
+    {
+      "name": "Settings_auth_content",
+      "value": "Authenticate before entering the app when enabled"
+    },
+    {
+      "name": "Settings_auth_offTitle",
+      "value": "Disable authentication"
+    },
+    {
+      "name": "Settings_auth_offContent",
+      "value": "Once disabled, verification codes can be viewed without authentication. Anyone with the phone can see them directly, which risks code leakage."
+    },
+    {
+      "name": "Settings_auth_verifyFail",
+      "value": "Verification failed. Authentication stays on."
+    },
+    {
+      "name": "Settings_importExport_title",
+      "value": "Import & Export"
+    },
+    {
+      "name": "Settings_importExport_content",
+      "value": "Back up to a file or restore from a backup"
+    },
+    {
+      "name": "Settings_language_title",
+      "value": "Language"
+    },
+    {
+      "name": "Settings_language_content",
+      "value": "Switch the interface language (test item)"
+    },
+    {
+      "name": "Settings_reset_title",
+      "value": "Reset App"
+    },
+    {
+      "name": "Settings_reset_content",
+      "value": "Clear all accounts, secrets and settings"
+    },
+    {
+      "name": "Settings_privacy_title",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "Settings_privacy_content",
+      "value": "How the app handles local account data"
+    },
+    {
+      "name": "Settings_agreement_title",
+      "value": "User Agreement"
+    },
+    {
+      "name": "Settings_agreement_content",
+      "value": "Terms for using this app"
+    },
+    {
+      "name": "Settings_about_title",
+      "value": "About"
+    },
+    {
+      "name": "Settings_about_content",
+      "value": "Feedback, issues, or help"
+    },
+    {
+      "name": "Settings_language_sheetTitle",
+      "value": "Language"
+    },
+    {
+      "name": "Settings_language_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "Settings_language_zh",
+      "value": "简体中文"
+    },
+    {
+      "name": "Settings_language_en",
+      "value": "English"
+    },
+    {
+      "name": "Settings_language_system",
+      "value": "System"
+    },
+    {
+      "name": "Settings_language_toastDone",
+      "value": "Saved. Restart the app to take effect"
+    },
+    {
+      "name": "Settings_language_toastFail",
+      "value": "Failed to set language"
+    },
+    {
+      "name": "Settings_toggle_restartOn",
+      "value": "Restart the app to enable this feature"
+    },
+    {
+      "name": "Settings_toggle_restartOff",
+      "value": "Restart the app to disable this feature"
+    },
+    {
+      "name": "Settings_showCode_title",
+      "value": "Show verification code"
+    },
+    {
+      "name": "Settings_showCode_content",
+      "value": "Display passcodes directly in the list when enabled"
+    },
+    {
+      "name": "Settings_blockScreenshot_title",
+      "value": "Block Screenshots"
+    },
+    {
+      "name": "Settings_blockScreenshot_content",
+      "value": "Prevent screenshots and screen recording when enabled"
+    },
+    {
+      "name": "SettingsToast_error",
+      "value": "Something went wrong. Please try again later."
+    },
+    {
+      "name": "SettingsToast_importInvalid",
+      "value": "Invalid file format. Import failed."
+    },
+    {
+      "name": "Reward_headline",
+      "value": "Thanks for your support"
+    },
+    {
+      "name": "Reward_subhead",
+      "value": "Every bit of support keeps this open-source project going"
+    },
+    {
+      "name": "Reward_qrcodeHint",
+      "value": "Scan with WeChat · Any amount appreciated"
+    },
+    {
+      "name": "Reward_save",
+      "value": "Save QR code to album"
+    },
+    {
+      "name": "Reward_thanks",
+      "value": "May this little tool help you safeguard every account"
+    },
+    {
+      "name": "Reward_saveSuccess",
+      "value": "Saved to album"
+    },
+    {
+      "name": "Reward_saveFail",
+      "value": "Save failed. Please try again"
+    },
+    {
+      "name": "About_share",
+      "value": "Share App"
+    },
+    {
+      "name": "About_shareDesc",
+      "value": "Open-source, free and secure local authenticator"
+    }
+  ]
+}

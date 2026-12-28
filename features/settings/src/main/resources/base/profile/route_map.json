@@ -1,0 +1,44 @@
+{
+  "routerMap": [
+    {
+      "name": "ImportAndExport",
+      "pageSourceFile": "src/main/ets/pages/ImportAndExport.ets",
+      "buildFunction": "ImportAndExportBuilder",
+      "data": {
+        "description": "This is ImportAndExport"
+      }
+    },
+    {
+      "name": "About",
+      "pageSourceFile": "src/main/ets/pages/About.ets",
+      "buildFunction": "AboutBuilder",
+      "data": {
+        "description": "This is About"
+      }
+    },
+    {
+      "name": "PrivacyPolicy",
+      "pageSourceFile": "src/main/ets/pages/PrivacyPolicy.ets",
+      "buildFunction": "PrivacyPolicyBuilder",
+      "data": {
+        "description": "This is PrivacyPolicy"
+      }
+    },
+    {
+      "name": "UserAgreement",
+      "pageSourceFile": "src/main/ets/pages/UserAgreement.ets",
+      "buildFunction": "UserAgreementBuilder",
+      "data": {
+        "description": "This is UserAgreement"
+      }
+    },
+    {
+      "name": "Reward",
+      "pageSourceFile": "src/main/ets/pages/Reward.ets",
+      "buildFunction": "RewardBuilder",
+      "data": {
+        "description": "This is Reward"
+      }
+    }
+  ]
+}

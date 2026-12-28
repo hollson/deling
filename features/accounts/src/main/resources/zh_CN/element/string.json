@@ -1,0 +1,64 @@
+{
+  "string": [
+    {
+      "name": "NoKeyInJSON_content",
+      "value": "还没有验证码账号"
+    },
+    {
+      "name": "NoKeyInJSON_restore",
+      "value": "从备份文件恢复"
+    },
+    {
+      "name": "NoKeyInJSON_add",
+      "value": "添加验证码"
+    },
+    {
+      "name": "AccountDialog_note_title",
+      "value": "备注"
+    },
+    {
+      "name": "AccountDialog_note_content",
+      "value": "备注仅用于本地区分，可为空；留空则显示服务方"
+    },
+    {
+      "name": "AccountDialog_delete_title",
+      "value": "删除账号"
+    },
+    {
+      "name": "AccountDialog_delete_content",
+      "value": "删除后该账号的动态口令将不再显示，且无法恢复。"
+    },
+    {
+      "name": "AccountToast_deleted",
+      "value": "账号已删除"
+    },
+    {
+      "name": "AccountToast_error",
+      "value": "操作出错，请稍后重试"
+    },
+    {
+      "name": "AccountToast_dragHint",
+      "value": "长按条目可拖动排序"
+    },
+    {
+      "name": "AccountDetail_copy",
+      "value": "复制"
+    },
+    {
+      "name": "AccountDetail_close",
+      "value": "关闭"
+    },
+    {
+      "name": "AccountDetail_remainPrefix",
+      "value": "剩余"
+    },
+    {
+      "name": "AccountDetail_remainSuffix",
+      "value": "秒"
+    },
+    {
+      "name": "AccountDetail_copied",
+      "value": "验证码已复制"
+    }
+  ]
+}

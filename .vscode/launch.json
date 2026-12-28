@@ -1,0 +1,54 @@
+{
+  // VS Code 不支持 ArkTS 源码级断点调试；需断点调试时请使用 DevEco Studio（Shift + F10）。
+  // 以下配置通过 DevEco CLI 在集成终端构建并安装到已连接设备，需开启开发者模式与 USB 调试。
+  // devecocli 需在系统 PATH 中，SDK 路径由环境变量 DEVECO_SDK_HOME 提供，不绑定具体安装目录。
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "HarmonyOS: 构建并运行到设备",
+      "type": "node",
+      "request": "launch",
+      "noDebug": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "devecocli",
+      "runtimeArgs": [
+        "run",
+        "--module", "entry@default",
+        "--product", "default",
+        "--build-mode", "debug"
+      ]
+    },
+    {
+      "name": "HarmonyOS: 卸载后重新安装并运行",
+      "type": "node",
+      "request": "launch",
+      "noDebug": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "devecocli",
+      "runtimeArgs": [
+        "run",
+        "--module", "entry@default",
+        "--product", "default",
+        "--build-mode", "debug",
+        "--uninstall"
+      ]
+    },
+    {
+      "name": "HarmonyOS: 实时查看设备日志",
+      "type": "node",
+      "request": "launch",
+      "noDebug": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "devecocli",
+      "runtimeArgs": [
+        "log",
+        "--bundle-name", "com.openauthenticator.app",
+        "--level", "D",
+        "--follow"
+      ]
+    }
+  ]
+}
