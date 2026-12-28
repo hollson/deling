@@ -15,3 +15,5 @@
  */
 
 export { SettingsPage } from './src/main/ets/pages/SettingsPage'
+
+export { LegalDocView } from './src/main/ets/components/LegalDocView'

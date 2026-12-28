@@ -2,11 +2,11 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "module description"
+      "value": "离线开源的双因素验证器"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "离线开源的双因素验证器"
     },
     {
       "name": "EntryAbility_label",
@@ -38,35 +38,27 @@
     },
     {
       "name": "Onboarding_safe_title",
-      "value": "离线存储，安全可控"
+      "value": "密钥只存在这台手机上"
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "密钥仅保存在本机，不上传云端、不联网同步，不接入任何服务器。"
+      "value": "不上传云端，不联网同步，也没有任何服务器。"
     },
     {
       "name": "Onboarding_open_title",
-      "value": "开源免费，无广告内购"
+      "value": "代码公开，谁都能审"
     },
     {
       "name": "Onboarding_open_content",
-      "value": "代码公开可审计，不收取任何费用，也不推送广告。"
-    },
-    {
-      "name": "Onboarding_simple_title",
-      "value": "扫码即用，一键复制"
-    },
-    {
-      "name": "Onboarding_simple_content",
-      "value": "扫码或手动录入账号，验证码自动刷新，点击即可复制。"
+      "value": "没有内购，没有广告，也不做数据统计。"
     },
     {
       "name": "Onboarding_confirm_title",
-      "value": "隐私与协议"
+      "value": "开始前，先确认两件事"
     },
     {
       "name": "Onboarding_confirm_content",
-      "value": "本应用不收集、不上传您的账号信息；卸载后本地密钥将被删除且无法找回。请阅读并同意以下协议后继续。"
+      "value": "本应用不收集你的账号信息；卸载后，密钥会被删除且无法恢复。"
     },
     {
       "name": "Onboarding_privacy",
@@ -139,6 +131,38 @@
     {
       "name": "EntryDialog_account_hint",
       "value": "账号（可留空）"
+    },
+    {
+      "name": "Onboarding_safe_tag",
+      "value": "离线优先"
+    },
+    {
+      "name": "Onboarding_open_tag",
+      "value": "开源透明"
+    },
+    {
+      "name": "Onboarding_chip_ad",
+      "value": "无广告"
+    },
+    {
+      "name": "Onboarding_chip_iap",
+      "value": "无内购"
+    },
+    {
+      "name": "Onboarding_chip_stats",
+      "value": "无统计"
+    },
+    {
+      "name": "Onboarding_privacy_desc",
+      "value": "数据只留在你的手机上"
+    },
+    {
+      "name": "Onboarding_agreement_desc",
+      "value": "使用条款与免责说明"
+    },
+    {
+      "name": "Onboarding_agree_text",
+      "value": "我已阅读并同意《隐私政策》和《用户协议》"
     }
   ]
 }

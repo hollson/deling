@@ -38,35 +38,27 @@
     },
     {
       "name": "Onboarding_safe_title",
-      "value": "Offline & Secure"
+      "value": "Your secrets stay on this phone"
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "Secrets are stored only on this device. No cloud upload, no sync, no server."
+      "value": "No cloud upload, no sync, no server at all."
     },
     {
       "name": "Onboarding_open_title",
-      "value": "Open Source & Free"
+      "value": "Open code, anyone can audit"
     },
     {
       "name": "Onboarding_open_content",
-      "value": "Public and auditable source code. No fees, no ads, no in-app purchases."
-    },
-    {
-      "name": "Onboarding_simple_title",
-      "value": "Scan to Get Started"
-    },
-    {
-      "name": "Onboarding_simple_content",
-      "value": "Scan or enter accounts manually. Codes refresh automatically and copy with a tap."
+      "value": "No in-app purchases, no ads, no analytics."
     },
     {
       "name": "Onboarding_confirm_title",
-      "value": "Privacy & Agreement"
+      "value": "Two things before you start"
     },
     {
       "name": "Onboarding_confirm_content",
-      "value": "This app does not collect or upload your account info. Local secrets are deleted on uninstall and cannot be recovered. Please read and agree to continue."
+      "value": "This app never collects your account info. Secrets are deleted when you uninstall, and cannot be recovered."
     },
     {
       "name": "Onboarding_privacy",
@@ -139,6 +131,38 @@
     {
       "name": "EntryDialog_account_hint",
       "value": "Account (optional)"
+    },
+    {
+      "name": "Onboarding_safe_tag",
+      "value": "OFFLINE FIRST"
+    },
+    {
+      "name": "Onboarding_open_tag",
+      "value": "OPEN SOURCE"
+    },
+    {
+      "name": "Onboarding_chip_ad",
+      "value": "No ads"
+    },
+    {
+      "name": "Onboarding_chip_iap",
+      "value": "No purchases"
+    },
+    {
+      "name": "Onboarding_chip_stats",
+      "value": "No tracking"
+    },
+    {
+      "name": "Onboarding_privacy_desc",
+      "value": "Your data stays on this device"
+    },
+    {
+      "name": "Onboarding_agreement_desc",
+      "value": "Terms of use and disclaimer"
+    },
+    {
+      "name": "Onboarding_agree_text",
+      "value": "I have read and agree to the Privacy Policy and User Agreement"
     }
   ]
 }

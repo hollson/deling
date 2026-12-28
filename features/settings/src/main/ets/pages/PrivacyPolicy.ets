@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-import { Constants } from "../common/Constants";
 import { BackButton } from "ui";
+import { LegalDocView } from "../components/LegalDocView";
 
 const TAG: string = "PrivacyPolicy";
 
@@ -45,21 +45,7 @@ struct PrivacyPolicy {
 
   build() {
     NavDestination() {
-      Scroll() {
-        Column() {
-          Text($r('app.string.PrivacyPolicy_body'))
-            .fontSize(14)
-            .fontColor(Color.Gray)
-            .lineHeight(22)
-            .margin({ top: 30 })
-        }
-        .width("100%")
-        .constraintSize({ maxWidth: Constants.CONTENT_MAX_WIDTH })
-        .alignSelf(ItemAlign.Center)
-        .padding({ left: $r('app.float.SettingsItemView_List_padding'), right: $r('app.float.SettingsItemView_List_padding') })
-      }
-      .width("100%")
-      .height("100%")
+      LegalDocView({ body: $r('app.string.PrivacyPolicy_body') })
     }
     .title(this.NavTitle($r('app.string.PrivacyPolicy_title')), { backgroundColor: $r('app.color.brandPrimary') })
     .hideBackButton(true)

@@ -206,11 +206,11 @@
     },
     {
       "name": "AccountForm_identityHint",
-      "value": "Issuer and account come from the QR code and cannot be changed"
+      "value": "服务方与账号来自二维码，不可修改"
     },
     {
       "name": "AccountForm_editTitle",
-      "value": "Edit account"
+      "value": "编辑账号"
     }
   ]
 }

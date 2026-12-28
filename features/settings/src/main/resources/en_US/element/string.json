@@ -110,7 +110,7 @@
     },
     {
       "name": "PrivacyPolicy_body",
-      "value": "Your secrets and settings are stored only in the app's private directory on this device. The app does not collect, upload, or sync your account information to the cloud. Only when you manually tap \"Check for updates\" does it request the latest version number from the public GitHub endpoint, without sending any account or device identifier. Uninstalling the app removes the local data."
+      "value": "Your secrets and settings are stored only in the app's private directory on this device. The app does not collect, upload, or sync your account information to the cloud.\nOnly when you manually tap \"Check for updates\" does it request the latest version number from the public GitHub endpoint, without sending any account or device identifier.\nUninstalling the app removes the local data."
     },
     {
       "name": "UserAgreement_title",
@@ -283,6 +283,10 @@
     {
       "name": "About_shareDesc",
       "value": "Open-source, free and secure local authenticator"
+    },
+    {
+      "name": "Legal_contact",
+      "value": "Questions? Email hollson@qq.com"
     }
   ]
 }
