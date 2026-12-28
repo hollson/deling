@@ -112,17 +112,17 @@ struct ImportAndExport {
       Column() {
         SymbolGlyph($r('sys.symbol.doc_text'))
           .fontSize($r('app.float.ImportAndExport_Symbol_size'))
-          .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN, bottom: $r('app.float.ImportAndExport_Symbol_margin') })
+          .fontColor([$r('app.color.brandPrimary')])
+          .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN, bottom: 24 })
 
         Text($r('app.string.ImportAndExport_explanation_1'))
-          .fontColor(Color.Gray)
+          .fontColor($r('app.color.secondaryText'))
           .textAlign(TextAlign.Center)
-          .margin({ top: $r('app.float.ImportAndExport_Explanation_margin') })
           .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
           .fontSize($r('app.float.ImportAndExport_Explanation_fontsize'))
 
         Text($r('app.string.ImportAndExport_explanation_2'))
-          .fontColor(Color.Gray)
+          .fontColor($r('app.color.secondaryText'))
           .textAlign(TextAlign.Center)
           .margin({ top: 8 })
           .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)

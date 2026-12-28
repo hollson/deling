@@ -11,6 +11,10 @@
     {
       "name": "brandPrimary",
       "value": "#0067C0"
+    },
+    {
+      "name": "secondaryText",
+      "value": "#6B7280"
     }
   ]
 }

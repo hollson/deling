@@ -29,9 +29,10 @@ export struct NoKeyInJSONView {
   build() {
     Row() {
       Column() {
-        Image($r('app.media.plus_square'))
-          .size({ height: $r('app.float.NoKeyInJSON_Image_size'), width: $r('app.float.NoKeyInJSON_Image_size') })
-          .margin({ bottom: Constants.NOKEYINJSON_IMAGE_MARGIN })
+        SymbolGlyph($r('sys.symbol.lock_shield'))
+          .fontSize($r('app.float.NoKeyInJSON_Icon_size'))
+          .fontColor([$r('app.color.brandPrimary')])
+          .margin({ bottom: Constants.NOKEYINJSON_ICON_MARGIN })
 
         Text($r('app.string.NoKeyInJSON_content'))
           .fontSize($r('app.float.NoKeyInJSON_fontsize'))
