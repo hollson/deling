@@ -219,6 +219,10 @@
     {
       "name": "AccountDetail_qrcode_warning",
       "value": "二维码等同密钥本身：谁扫到，谁就能永久生成你的验证码。请勿截图、转发或分享；若怀疑已泄露，请到对应网站重置两步验证密钥。"
+    },
+    {
+      "name": "AccountDetail_edit",
+      "value": "编辑"
     }
   ]
 }

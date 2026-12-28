@@ -17,11 +17,10 @@
 import { fileIo as fs } from "@kit.CoreFileKit"
 import { SecretClass } from "../model/TOTPModel"
 import { BusinessError } from "@kit.BasicServicesKit";
-import { Logger, Preference, ISecretItem, WriteToJson, buildDisplayName, buildAccountName, normalizeItem, isManualItem, SECRET_FILE_DIR, showToastSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils"
+import { Logger, Preference, ISecretItem, buildDisplayName, buildAccountName, normalizeItem, SECRET_FILE_DIR, showToastSafe, showErrorToast, ErrorCode } from "utils"
 import { GenerateTOTP, GetTOTPTimeInfo, GetTOTPRemainFloat } from "totp"
 import { Constants } from "../common/Constants";
 import { hilog } from "@kit.PerformanceAnalysisKit";
-import { EditSecretDialog, WarningDialog } from "ui"
 import { BrandAvatar } from "./BrandAvatar";
 import { extractIssuer } from "../common/BrandLogo";
 
@@ -32,109 +31,13 @@ export struct TOTPView {
   @LocalStorageLink("hasKey") hasKey: boolean = false;
   @Link pathStack: NavPathStack;
   @Link @Watch('onRefresh') refresh: boolean;
-  @Link onForeground: boolean;
   @Prop keyword: string = "";
   @State TOTPList: Array<SecretClass> = [];
-  @State CustomDialog_editTOTPItem_IsClosed: boolean = false;
-  @State editTOTPItem_note: string = '';
-  @State editTOTPItem_remark: string = '';
-  @State editTOTPItem_issuer: string = '';
-  @State editTOTPItem_account: string = '';
-  @State editTOTPItem_item: ISecretItem = { type: "normal", issuer: "", account: "", note: "", secret: "", digit: 6, timeStep: 30, algorithm: "SHA1", raw: "" }
   @LocalStorageLink("showCode") showCode: boolean = true;
 
   private context: Context = this.getUIContext().getHostContext() as Context;
   private logger: Logger = new Logger();
-  private writeToJson = new WriteToJson(this.context.filesDir + SECRET_FILE_DIR)
   private preferences = new Preference(this.context, "Preferences");
-  private deleteSecret: string = "";
-
-  // 弹窗控制器
-  editTOTPItem: CustomDialogController = new CustomDialogController({
-    builder: EditSecretDialog(
-      {
-        cancel: () => {
-          this.CustomDialog_editTOTPItem_IsClosed = true
-        },
-
-        confirm: () => {
-          const source: string = this.editTOTPItem_item.source ??
-            (isManualItem(this.editTOTPItem_item) ? "manual" : "scan");
-          this.writeToJson.edit(this.editTOTPItem_item, {
-            type: "normal",
-            issuer: this.editTOTPItem_issuer,
-            account: this.editTOTPItem_account,
-            note: this.editTOTPItem_note,
-            secret: this.editTOTPItem_item.secret,
-            digit: this.editTOTPItem_item.digit,
-            timeStep: this.editTOTPItem_item.timeStep,
-            algorithm: this.editTOTPItem_item.algorithm,
-            raw: this.editTOTPItem_item.raw,
-            createdAt: this.editTOTPItem_item.createdAt,
-            remark: this.editTOTPItem_remark,
-            source
-          })
-          this.refresh = true;
-          this.CustomDialog_editTOTPItem_IsClosed = true
-        },
-
-        symbol: $r('sys.symbol.square_and_pencil'),
-        symbolColor: $r('sys.color.font_primary'),
-        title: $r('app.string.AccountDialog_note_title'),
-        content: $r('app.string.AccountDialog_note_content'),
-        confirmButtonFontColor: $r("sys.color.warning"),
-        cancelButtonFontColor: $r("sys.color.brand_font"),
-        source: isManualItem(this.editTOTPItem_item) ? "manual" : "scan",
-        contentRemark: $r('app.string.AccountDialog_remark_content'),
-        contentIssuer: $r('app.string.AccountDialog_issuer_content'),
-        contentAccount: $r('app.string.AccountDialog_account_content'),
-
-        note: $editTOTPItem_note,
-        remark: $editTOTPItem_remark,
-        issuer: $editTOTPItem_issuer,
-        account: $editTOTPItem_account
-      }),
-
-    customStyle: true,
-  });
-
-  warningDelete: CustomDialogController = new CustomDialogController({
-    builder: WarningDialog(
-      {
-        cancel: () => {
-          hilog.info(Constants.DOMAIN, TAG, "warningDelete: The CANCEL button has been clicked");
-        },
-
-        confirm: () => {
-          hilog.info(Constants.DOMAIN, TAG, "warningDelete: The Confirm button has been clicked")
-
-          try {
-            this.writeToJson.remove(this.deleteSecret).then((isNull: boolean) => {
-              if (!isNull) {
-                this.hasKey = isNull;
-              }
-              this.GetSecretFromJson();
-            });
-            showToastOptionsSafe(this.getUIContext(), {
-              message: $r('app.string.AccountToast_deleted'),
-              duration: 2000
-            });
-          } catch (e) {
-            showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.ACCOUNT_DELETE_FAILED);
-            this.logger.error(Constants.DOMAIN, TAG, "warningDelete: %{public}s, %{public}d", e.message, e.code)
-          }
-        },
-
-        symbol: $r("sys.symbol.exclamationmark_triangle_fill"),
-        symbolColor: "#FF4D4F",
-        title: $r('app.string.AccountDialog_delete_title'),
-        content: $r('app.string.AccountDialog_delete_content'),
-        confirmButtonFontColor: $r("sys.color.warning"),
-        cancelButtonFontColor: $r("sys.color.brand_font")
-      }),
-
-    customStyle: true,
-  });
 
   // 生命周期
   async aboutToAppear(): Promise<void> {
@@ -154,7 +57,6 @@ export struct TOTPView {
       this.showCode = Boolean(value);
     });
     this.refresh = false;
-    this.onForeground = false;
   }
 
   // 详情页删除账号后置位 refresh，回到列表即重读密钥文件
@@ -224,13 +126,6 @@ export struct TOTPView {
           ListItem() {
             TOTPItem({ totpItem: item, showCode: this.showCode, pathStack: this.pathStack })
           }
-          .swipeAction({
-            end: {
-              builder: () => {
-                this.itemEnd(item.secret, item);
-              }
-            }
-          });
         }, (item: SecretClass) => item.secret)
         .onMove((from: number, to: number) => {
           // 搜索结果为过滤视图，索引与全量不一致，不响应排序
@@ -275,60 +170,6 @@ export struct TOTPView {
     showToastSafe(this.getUIContext(), $r('app.string.AccountToast_dragHint'));
   }
 
-  @Builder
-  itemEnd(secret: string, item: SecretClass) {
-    Row() {
-      // 编辑按钮
-      Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.square_and_pencil'))
-          .fontSize($r('app.float.TOTPView_ListItem_DeleteButton_Symbol_size'))
-          .fontColor([Color.White])
-      }
-      .backgroundColor($r('app.color.brandPrimary'))
-      .width($r("app.float.TOTPView_ListItem_Button_size"))
-      .height($r("app.float.TOTPView_ListItem_Button_size"))
-      .margin({ right: $r('app.float.TOTPView_ListItem_ActionButton_gap') })
-      .onClick(async () => {
-        try {
-          this.editTOTPItem_item = item as ISecretItem;
-          this.editTOTPItem_note = item.note;
-          this.editTOTPItem_remark = item.remark ?? "";
-          this.editTOTPItem_issuer = item.issuer;
-          this.editTOTPItem_account = item.account;
-          this.editTOTPItem.open()
-          while (!this.CustomDialog_editTOTPItem_IsClosed) {
-            await new Promise<void>(resolve => setTimeout(resolve, 100));
-          }
-          this.CustomDialog_editTOTPItem_IsClosed = false;
-        } catch (e) {
-          showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.ACCOUNT_EDIT_FAILED);
-          this.logger.error(Constants.DOMAIN, TAG, "editTOTPItem_Secret: %{public}s, %{public}d", e.message, e.code)
-        }
-      })
-
-      // 删除按钮
-      Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.trash'))
-          .fontSize($r('app.float.TOTPView_ListItem_DeleteButton_Symbol_size'))
-          .fontColor([Color.White])
-      }
-      .backgroundColor($r('app.color.TOTPView_ListItem_deleteButton'))
-      .width($r("app.float.TOTPView_ListItem_Button_size"))
-      .height($r("app.float.TOTPView_ListItem_Button_size"))
-      .onClick(() => {
-        try {
-          this.deleteSecret = secret;
-          this.warningDelete.open()
-        } catch (e) {
-          showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.DIALOG_OPEN_FAILED);
-          this.logger.error(Constants.DOMAIN, TAG, "warningDelete: %{public}s, %{public}d", e.message, e.code)
-        }
-      })
-    }
-    .height('100%')
-    .justifyContent(FlexAlign.End)
-    .padding({ right: $r('app.float.TOTPView_ListItem_ActionButton_rightPadding') })
-  }
 }
 
 @Component

@@ -37,22 +37,6 @@
       "value": "12.0"
     },
     {
-      "name": "TOTPView_ListItem_DeleteButton_Symbol_size",
-      "value": "24.0"
-    },
-    {
-      "name": "TOTPView_ListItem_Button_size",
-      "value": "48.0"
-    },
-    {
-      "name": "TOTPView_ListItem_ActionButton_gap",
-      "value": "12.0"
-    },
-    {
-      "name": "TOTPView_ListItem_ActionButton_rightPadding",
-      "value": "12.0"
-    },
-    {
       "name": "TOTPView_ListItem_padding",
       "value": "12.0"
     },

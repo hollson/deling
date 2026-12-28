@@ -32,10 +32,11 @@ import {
   getStringSafe,
   showToastOptionsSafe,
   showErrorToast,
+  isManualItem,
   ErrorCode
 } from "utils";
 import { GenerateTOTP, GetTOTPRemainFloat } from "totp";
-import { BackButton, WarningDialog } from "ui";
+import { BackButton, EditSecretDialog, WarningDialog } from "ui";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
 import { extractIssuer } from "../common/BrandLogo";
@@ -56,7 +57,7 @@ export struct AccountDetail {
   @Consume("pathStack") pathStack: NavPathStack;
   // 删除后置位，回到列表由 TOTPView 的 @Watch 重读密钥文件
   @LocalStorageLink("refresh") refresh: boolean = false;
-  item: ISecretItem = {
+  @State item: ISecretItem = {
     type: "normal",
     issuer: "",
     account: "",
@@ -72,6 +73,10 @@ export struct AccountDetail {
   @State remainInt: number = 0;
   @State showQr: boolean = false;
   @State qrPixelMap: image.PixelMap | undefined = undefined;
+  @State editNote: string = "";
+  @State editRemark: string = "";
+  @State editIssuer: string = "";
+  @State editAccount: string = "";
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
@@ -97,11 +102,75 @@ export struct AccountDetail {
     customStyle: true
   });
 
+  private editDialog: CustomDialogController = new CustomDialogController({
+    builder: EditSecretDialog({
+      cancel: () => {
+      },
+      confirm: () => {
+        this.onEditConfirm();
+      },
+      symbol: $r("sys.symbol.square_and_pencil"),
+      symbolColor: $r("sys.color.font_primary"),
+      title: $r('app.string.AccountDialog_note_title'),
+      content: $r('app.string.AccountDialog_note_content'),
+      confirmButtonFontColor: $r("sys.color.warning"),
+      cancelButtonFontColor: $r("sys.color.brand_font"),
+      source: isManualItem(this.item) ? "manual" : "scan",
+      contentRemark: $r('app.string.AccountDialog_remark_content'),
+      contentIssuer: $r('app.string.AccountDialog_issuer_content'),
+      contentAccount: $r('app.string.AccountDialog_account_content'),
+      note: $editNote,
+      remark: $editRemark,
+      issuer: $editIssuer,
+      account: $editAccount
+    }),
+    customStyle: true
+  });
+
+  private openEdit(): void {
+    this.editNote = this.item.note;
+    this.editRemark = this.item.remark ?? "";
+    this.editIssuer = this.item.issuer;
+    this.editAccount = this.item.account;
+    this.editDialog.open();
+  }
+
+  // 密钥与参数不参与编辑：改了会与服务端绑定不一致
+  private async onEditConfirm(): Promise<void> {
+    const manual: boolean = isManualItem(this.item);
+    const next: ISecretItem = {
+      type: this.item.type,
+      issuer: manual ? this.editIssuer.trim() : this.item.issuer,
+      account: manual ? this.editAccount.trim() : this.item.account,
+      note: this.editNote.trim(),
+      secret: this.item.secret,
+      digit: this.item.digit,
+      timeStep: this.item.timeStep,
+      algorithm: this.item.algorithm,
+      raw: this.item.raw,
+      createdAt: this.item.createdAt,
+      remark: this.editRemark,
+      source: this.item.source
+    };
+    try {
+      await this.writeToJson.edit(this.item, next);
+      this.item = next;
+      this.refresh = true;
+    } catch (e) {
+      this.logger.error(Constants.DOMAIN, TAG, "edit failed: %{public}s", String(e));
+      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.ACCOUNT_EDIT_FAILED);
+    }
+  }
+
   // 删除账号：确认后即时移除，返回列表并通知刷新
   private async onDelete(): Promise<void> {
     try {
       await this.writeToJson.remove(this.item.secret);
       this.refresh = true;
+      showToastOptionsSafe(this.getUIContext(), {
+        message: $r('app.string.AccountToast_deleted'),
+        duration: 2000
+      });
       this.pathStack.pop();
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "remove failed: %{public}s", String(e));
@@ -289,6 +358,18 @@ export struct AccountDetail {
       showErrorToast(this.getUIContext(), $r('app.string.AccountDetail_qrcode_failed'), ErrorCode.QRCODE_GENERATE_FAILED);
       await this.restorePrivacy();
     }
+  }
+
+  @Builder
+  NavMenus() {
+    Text($r('app.string.AccountDetail_edit'))
+      .fontSize(16)
+      .fontColor(Color.White)
+      .height("100%")
+      .padding({ left: 8, right: 16 })
+      .onClick(() => {
+        this.openEdit();
+      })
   }
 
   @Builder
@@ -509,6 +590,7 @@ export struct AccountDetail {
       .height("100%")
     }
     .title(this.NavTitle($r('app.string.AccountDetail_title')), { backgroundColor: $r('app.color.brandPrimary') })
+    .menus(this.NavMenus())
     .hideBackButton(true)
     .backgroundColor('#F7F8FA')
     .onBackPressed(() => {

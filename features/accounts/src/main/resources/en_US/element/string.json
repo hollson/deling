@@ -219,6 +219,10 @@
     {
       "name": "AccountDetail_qrcode_warning",
       "value": "This code is the key itself. Anyone who scans it can generate your codes from now on. Never screenshot, forward or share it. If leaked, reset the 2FA key on the service website."
+    },
+    {
+      "name": "AccountDetail_edit",
+      "value": "Edit"
     }
   ]
 }

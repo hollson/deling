@@ -60,7 +60,6 @@ struct Index {
   @State algorithm: string = "SHA1";
   @State rawSecretParam: string = "";
   @State currentIndex: number = 0;
-  @State onForeground: boolean = false;
   @State isConfirm: boolean = false;
   @State isSearching: boolean = false;
   @State searchKeyword: string = "";
@@ -375,8 +374,6 @@ struct Index {
 
   // 生命周期函数
   async onPageShow(): Promise<void> {
-    this.onForeground = true;
-
     this.preferences.get("disclaimerIsConfirm", false).then((value) => {
       hilog.debug(Constants.DOMAIN, TAG, "The disclaimerIsConfirm is: %{public}s", value.toString())
 
@@ -398,10 +395,6 @@ struct Index {
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "Detect whether to add a key fatal: %{public}s", String(e));
     }
-  }
-
-  onPageHide(): void {
-    this.onForeground = false;
   }
 
   // 系统返回手势/返回键：搜索态先退回默认导航栏；设置一级页切回首页；其余放行
@@ -438,7 +431,7 @@ struct Index {
       Tabs({ barPosition: BarPosition.End, index: this.currentIndex, controller: this.tabsController }) {
         TabContent() {
           if (this.hasKey) {
-            AccountsPage({ pathStack: this.pathStack, refresh: this.refresh, onForeground: this.onForeground, keyword: this.searchKeyword });
+            AccountsPage({ pathStack: this.pathStack, refresh: this.refresh, keyword: this.searchKeyword });
           } else {
             NoKeyInJSONView({
               onAdd: () => { this.dialogControllerList.open(); },

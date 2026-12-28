@@ -5,10 +5,6 @@
       "value": "#6B7280"
     },
     {
-      "name": "TOTPView_ListItem_deleteButton",
-      "value": "#ffe84026"
-    },
-    {
       "name": "TOTPView_ListItem_Progress_end",
       "value": "#87B8E6"
     }

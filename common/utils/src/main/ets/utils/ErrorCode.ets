@@ -42,7 +42,7 @@ export class ErrorCode {
   static readonly TOTP_GENERATE_FAILED: string = "2001";
   /** 2002 验证码定时刷新异常：卡片计时器启动失败 */
   static readonly TOTP_REFRESH_FAILED: string = "2002";
-  /** 2003 账号操作弹窗异常：编辑/删除确认弹窗未能打开 */
+  /** 2003 预留：账号操作弹窗异常（侧滑入口已并入详情页，编号保留不复用） */
   static readonly DIALOG_OPEN_FAILED: string = "2003";
   /** 2004 复制验证码失败：剪贴板写入失败 */
   static readonly CLIPBOARD_COPY_FAILED: string = "2004";
