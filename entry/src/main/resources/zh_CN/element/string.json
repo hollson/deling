@@ -109,24 +109,12 @@
       "value": "手动输入"
     },
     {
-      "name": "EntryDialog_add_title",
-      "value": "添加账号"
-    },
-    {
       "name": "EntryDialog_note_title",
       "value": "备注"
     },
     {
-      "name": "EntryDialog_note_optional",
-      "value": "备注（可选）"
-    },
-    {
       "name": "EntryDialog_note_content",
       "value": "备注仅用于本地区分，可为空；留空则显示服务方"
-    },
-    {
-      "name": "EntryDialog_secret_hint",
-      "value": "请输入密钥"
     },
     {
       "name": "EntryToast_existing",
@@ -151,6 +139,18 @@
     {
       "name": "UserAuthView_tapHint",
       "value": "轻触页面任意位置继续"
+    },
+    {
+      "name": "EntryDialog_remark_hint",
+      "value": "备注：可填密码提示等信息（可留空）"
+    },
+    {
+      "name": "EntryDialog_issuer_hint",
+      "value": "服务方（可留空）"
+    },
+    {
+      "name": "EntryDialog_account_hint",
+      "value": "账号（可留空）"
     }
   ]
 }

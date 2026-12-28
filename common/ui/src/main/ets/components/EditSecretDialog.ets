@@ -14,12 +14,10 @@
  * limitations under the License.
  */
 
-import { hilog } from "@kit.PerformanceAnalysisKit";
 import { Constants } from "../common/Constants";
-import { Logger, WriteToJson, SECRET_FILE_DIR, showToastOptionsSafe } from "utils";
+import { showToastOptionsSafe } from "utils";
 
-const TAG: string = "EditSecretDialog";
-
+/** 编辑已有账号的可改字段：标题、备注，手动来源额外可改服务方与账号 */
 @CustomDialog
 export struct EditSecretDialog {
   controller: CustomDialogController = new CustomDialogController({ builder: "" });
@@ -32,42 +30,29 @@ export struct EditSecretDialog {
   @Prop content: ResourceStr;
   @Prop confirmButtonFontColor: ResourceStr | Color;
   @Prop cancelButtonFontColor: ResourceStr | Color;
+  /** 列表展示名（标题） */
   @Link note: string;
-
-  @State secret: string = "";
-  private readonly digit: number = 6;
-  private readonly timeStep: number = 30;
-  private readonly algorithm: string = "SHA1";
-
-  @Prop mode: string;
-  @Prop contentSecret: ResourceStr;
-
-  private isConfirm: boolean = true;
-  private isConfirm_secret: boolean = true;
-  private isConfirm_secretDuplicate: boolean = false;
-
-  private context: Context = this.getUIContext().getHostContext() as Context;
-  private logger: Logger = new Logger();
-  private writeToJson = new WriteToJson(this.context.filesDir + SECRET_FILE_DIR)
+  /** 备注（多行记事，可存密码提示） */
+  @Link remark: string;
+  /** 服务方：仅手动来源可编辑 */
+  @Link issuer: string;
+  /** 账号标识：仅手动来源可编辑 */
+  @Link account: string;
+  /** 来源标识：manual 时开放 issuer / account 编辑 */
+  @Prop source: string = "scan";
+  @Prop contentRemark: ResourceStr;
+  @Prop contentIssuer: ResourceStr = "";
+  @Prop contentAccount: ResourceStr = "";
 
   build() {
-    if (this.mode === "edit") {
-      Column() {
-        this.DialogContent()
-      }
-      .height("28%")
-      .width("96%")
-      .borderRadius($r('app.float.BorderRadius'))
-      .backgroundColor($r('app.color.background'))
-    } else if (this.mode === "new") {
-      Column() {
-        this.DialogContent()
-      }
-      .height("38%")
-      .width("96%")
-      .borderRadius($r('app.float.BorderRadius'))
-      .backgroundColor($r('app.color.background'))
+    Column() {
+      this.DialogContent()
     }
+    // 手动来源多两个可编辑字段，弹窗更高
+    .height(this.source === "manual" ? "58%" : "46%")
+    .width("96%")
+    .borderRadius($r('app.float.BorderRadius'))
+    .backgroundColor($r('app.color.background'))
   }
 
   @Builder
@@ -89,65 +74,51 @@ export struct EditSecretDialog {
       .enterKeyType(EnterKeyType.Done)
       .onChange((input: string) => {
         this.note = input;
-        this.isConfirm = true;
       })
       .width(Constants.CUSTOMDIALOG_WARNING_TEXT_WIDTH)
 
-    if (this.mode === "new") {
-      TextInput({ placeholder: this.contentSecret })
-        .margin({ top: $r('app.float.CustomDialog_Warning_TextInput_margin') })
+    // 扫码来源的服务方 / 账号由二维码决定，保持只读
+    if (this.source === "manual") {
+      TextInput({ text: this.issuer, placeholder: this.contentIssuer })
+        .margin({ top: 8 })
         .enterKeyType(EnterKeyType.Done)
-        .onChange(async (input) => {
-          if (input) {
-            this.secret = input;
-            const duplicate = await this.writeToJson.isSecretExist(input, "normal");
-            this.isConfirm_secretDuplicate = duplicate;
-            this.isConfirm_secret = !duplicate;
-            if (duplicate) {
-              showToastOptionsSafe(this.getUIContext(), {
-                message: $r('app.string.Dialog_secretExists'),
-                duration: 1500
-              });
-            }
-          } else {
-            this.isConfirm_secret = false;
-            this.isConfirm_secretDuplicate = false;
-          }
+        .onChange((input: string) => {
+          this.issuer = input;
         })
-        .width(Constants.CUSTOMDIALOG_WARNING_TEXT_WIDTH);
+        .width(Constants.CUSTOMDIALOG_WARNING_TEXT_WIDTH)
+
+      TextInput({ text: this.account, placeholder: this.contentAccount })
+        .margin({ top: 8 })
+        .enterKeyType(EnterKeyType.Done)
+        .onChange((input: string) => {
+          this.account = input;
+        })
+        .width(Constants.CUSTOMDIALOG_WARNING_TEXT_WIDTH)
     }
+
+    // 备注：多行记事
+    TextArea({ text: this.remark, placeholder: this.contentRemark })
+      .margin({ top: 8 })
+      .height(88)
+      .onChange((input: string) => {
+        this.remark = input;
+      })
+      .width(Constants.CUSTOMDIALOG_WARNING_TEXT_WIDTH)
 
     Blank()
 
     Row() {
       Button($r('app.string.Dialog_confirm'), { type: ButtonType.Normal })
-        .onClick(async () => {
-          if (this.controller != undefined && this.isConfirm && this.isConfirm_secret) {
-            if (this.mode === "new") {
-              try {
-                await this.writeToJson.write({
-                  type: "normal",
-                  issuer: "",
-                  account: "",
-                  note: this.note,
-                  secret: this.secret,
-                  digit: this.digit,
-                  timeStep: this.timeStep,
-                  algorithm: this.algorithm,
-                  raw: this.secret
-                });
-              } catch (e) {
-                this.logger.error(Constants.DOMAIN, TAG, "new: %{public}s, %{public}d", e.message, e.code)
-              }
-            } //todo: 建议直接在弹窗写入，降低代码修改量
-            this.controller.close();
-            this.confirm();
-          } else if (!this.isConfirm_secret) {
+        .onClick(() => {
+          if (this.note.trim().length === 0) {
             showToastOptionsSafe(this.getUIContext(), {
-              message: this.isConfirm_secretDuplicate ? $r('app.string.Dialog_secretExists') : $r('app.string.Dialog_secretInvalid'),
+              message: $r('app.string.Dialog_noteRequired'),
               duration: 2000
             });
+            return;
           }
+          this.controller.close();
+          this.confirm();
         })
         .backgroundColor($r('sys.color.comp_background_tertiary'))
         .fontColor(this.confirmButtonFontColor)

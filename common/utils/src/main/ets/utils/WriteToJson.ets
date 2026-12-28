@@ -24,17 +24,23 @@ const TAG: string = "WriteToJson";
 
 export interface ISecretItem {
   type: string;
-  /** 固定服务方，来自二维码，不可编辑 */
+  /** 服务方：扫码来源固定只读，手动来源可编辑 */
   issuer: string;
-  /** 固定账号标识，来自二维码，不可编辑 */
+  /** 账号标识：扫码来源固定只读，手动来源可编辑 */
   account: string;
-  /** 用户备注名，可空、可编辑；为空时主行回退 issuer，再回退 account */
+  /** 标题：列表展示名，可空、可编辑；为空时主行回退 issuer，再回退 account */
   note: string;
   secret: string;
   digit: number;
   timeStep: number;
   algorithm: string;
   raw: string;
+  /** 添加时间戳（毫秒）；旧数据可能缺省，展示时兜底 */
+  createdAt?: number;
+  /** 备注：多行记事，可存密码提示等，可空、可编辑 */
+  remark?: string;
+  /** 来源：scan 扫码添加 / manual 手动添加；旧数据缺省按 raw 是否 otpauth 串兜底 */
+  source?: string;
 }
 
 /** 从 otpauth 串解析出的身份标识 */
@@ -82,10 +88,41 @@ function parseFromRaw(raw: string): ParsedIdentity {
   return { issuer, account };
 }
 
+/** otpauth 链接的完整参数；缺失字段回落 RFC 默认值 */
+export interface ParsedOtpAuth {
+  issuer: string;
+  account: string;
+  secret: string;
+  digit: number;
+  timeStep: number;
+  algorithm: string;
+}
+
+/** 解析 otpauth:// 链接，供手动粘贴与导入补全参数；非法/缺省回落默认 */
+export function parseOtpAuth(raw: string): ParsedOtpAuth {
+  const identity: ParsedIdentity = parseFromRaw(raw);
+  const pick = (pattern: RegExp): string => {
+    const matched: RegExpMatchArray | null = raw.match(pattern);
+    return matched && matched[1] ? matched[1] : "";
+  };
+  const secret: string = pick(/[?&]secret=([^&]*)/);
+  const digitText: string = pick(/[?&]digits=(\d+)/);
+  const periodText: string = pick(/[?&]period=(\d+)/);
+  const algorithmText: string = pick(/[?&]algorithm=([^&]*)/).toUpperCase();
+  return {
+    issuer: identity.issuer,
+    account: identity.account,
+    secret: secret,
+    digit: digitText === "8" ? 8 : 6,
+    timeStep: periodText === "60" ? 60 : 30,
+    algorithm: algorithmText === "SHA256" || algorithmText === "SHA512" ? algorithmText : "SHA1"
+  };
+}
+
 // 规范化记录：补全默认值，issuer/account 缺失时从 raw 兜底解析
 export function normalizeItem(input: Record<string, Object>): ISecretItem {
   const raw = typeof input.raw === "string" ? input.raw : "";
-  const parsed = parseFromRaw(raw);
+  const parsed: ParsedOtpAuth = parseOtpAuth(raw);
   const issuer = typeof input.issuer === "string" && input.issuer ? input.issuer : parsed.issuer;
   const account = typeof input.account === "string" && input.account ? input.account : parsed.account;
   const note = typeof input.note === "string" ? input.note : "";
@@ -96,11 +133,25 @@ export function normalizeItem(input: Record<string, Object>): ISecretItem {
     account,
     note,
     secret: typeof input.secret === "string" ? input.secret : "",
-    digit: typeof input.digit === "number" ? input.digit : 6,
-    timeStep: typeof input.timeStep === "number" ? input.timeStep : 30,
-    algorithm: typeof input.algorithm === "string" ? input.algorithm : "SHA1",
-    raw
+    digit: typeof input.digit === "number" ? input.digit : parsed.digit,
+    timeStep: typeof input.timeStep === "number" ? input.timeStep : parsed.timeStep,
+    algorithm: typeof input.algorithm === "string" ? input.algorithm : parsed.algorithm,
+    raw,
+    createdAt: typeof input.createdAt === "number" ? input.createdAt : Date.now(),
+    remark: typeof input.remark === "string" ? input.remark : "",
+    source: typeof input.source === "string" ? input.source : ""
   };
+}
+
+/**
+ * 是否为手动添加的账号（issuer / account 可二次编辑）。
+ * 显式 source 优先；旧数据缺省时按 raw 是否为 otpauth 串兜底。
+ */
+export function isManualItem(item: ISecretItem): boolean {
+  if (item.source) {
+    return item.source === "manual";
+  }
+  return !(item.raw ?? "").startsWith("otpauth://");
 }
 
 /** 展示名：备注优先，其次服务方 issuer，最后账号 account */
@@ -172,6 +223,9 @@ export class WriteToJson {
     try {
       const dataArray = await this.readJsonFile();
       const normalized: ISecretItem = newItem;
+      if (!normalized.createdAt) {
+        normalized.createdAt = Date.now();
+      }
       const index = dataArray.findIndex((item) => normalizeSecret(item.secret) === normalizeSecret(normalized.secret));
 
       if (index !== -1) {
@@ -257,6 +311,9 @@ export class WriteToJson {
 
       if (index !== -1) {
         const normalized: ISecretItem = newItem;
+        if (!normalized.createdAt) {
+          normalized.createdAt = oldItem.createdAt ?? Date.now();
+        }
         dataArray[index] = normalized;
         hilog.info(Constants.DOMAIN, TAG, "item successfully updated");
       } else {

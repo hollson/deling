@@ -46,6 +46,8 @@ export class ErrorCode {
   static readonly DIALOG_OPEN_FAILED: string = "2003";
   /** 2004 复制验证码失败：剪贴板写入失败 */
   static readonly CLIPBOARD_COPY_FAILED: string = "2004";
+  /** 2005 转发二维码生成失败：createBarcode 异常 */
+  static readonly QRCODE_GENERATE_FAILED: string = "2005";
 
   /** 3001 页面跳转失败：路由跳转异常 */
   static readonly PAGE_NAVIGATION_FAILED: string = "3001";

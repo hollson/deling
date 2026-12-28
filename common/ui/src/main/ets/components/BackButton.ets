@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { TopBarIconButton } from "ui";
+import { TopBarIconButton } from "./TopBarIconButton";
 
 @Component
 export struct BackButton {
@@ -24,7 +24,7 @@ export struct BackButton {
   build() {
     TopBarIconButton({
       icon: $r('sys.symbol.chevron_left'),
-      iconSize: $r('app.float.BackButton_Icon_size'),
+      iconSize: $r('app.float.Navigation_BackIcon_size'),
       onTap: () => {
         this.onBack();
       }

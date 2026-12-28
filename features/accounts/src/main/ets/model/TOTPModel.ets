@@ -29,6 +29,12 @@ export class SecretClass implements ISecretItem {
   timeStep: number = 30;
   algorithm: string = "SHA1";
   raw: string = "";
+  /** 添加时间戳（毫秒）；旧数据缺省，展示时兜底为“未记录” */
+  createdAt?: number;
+  /** 备注：多行记事，可存密码提示等 */
+  remark?: string;
+  /** 来源：scan / manual；旧数据缺省 */
+  source?: string;
 
   constructor(
     type: string,

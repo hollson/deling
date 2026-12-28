@@ -26,7 +26,7 @@ export {
   ProcessSecret,
   ISecretParams } from './src/main/ets/utils/ProcessSecret'
 
-export { WriteToJson, ISecretItem, buildDisplayName, buildIssuerLabel, buildAccountName, normalizeItem } from './src/main/ets/utils/WriteToJson'
+export { WriteToJson, ISecretItem, buildDisplayName, buildIssuerLabel, buildAccountName, normalizeItem, isManualItem, parseOtpAuth } from './src/main/ets/utils/WriteToJson'
 export { Logger } from './src/main/ets/utils/Logger'
 
 export { Preference } from './src/main/ets/utils/Preference'

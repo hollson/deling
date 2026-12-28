@@ -17,13 +17,12 @@
 import { fileIo as fs } from "@kit.CoreFileKit"
 import { SecretClass } from "../model/TOTPModel"
 import { BusinessError } from "@kit.BasicServicesKit";
-import { Logger, Preference, ISecretItem, WriteToJson, buildDisplayName, buildAccountName, normalizeItem, SECRET_FILE_DIR, showToastSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils"
+import { Logger, Preference, ISecretItem, WriteToJson, buildDisplayName, buildAccountName, normalizeItem, isManualItem, SECRET_FILE_DIR, showToastSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils"
 import { GenerateTOTP, GetTOTPTimeInfo, GetTOTPRemainFloat } from "totp"
 import { Constants } from "../common/Constants";
 import { hilog } from "@kit.PerformanceAnalysisKit";
 import { EditSecretDialog, WarningDialog } from "ui"
 import { BrandAvatar } from "./BrandAvatar";
-import { CodeDetailDialog } from "./CodeDetailDialog";
 import { extractIssuer } from "../common/BrandLogo";
 
 const TAG: string = "TOTPView";
@@ -32,12 +31,15 @@ const TAG: string = "TOTPView";
 export struct TOTPView {
   @LocalStorageLink("hasKey") hasKey: boolean = false;
   @Link pathStack: NavPathStack;
-  @Link refresh: boolean;
+  @Link @Watch('onRefresh') refresh: boolean;
   @Link onForeground: boolean;
   @Prop keyword: string = "";
   @State TOTPList: Array<SecretClass> = [];
   @State CustomDialog_editTOTPItem_IsClosed: boolean = false;
   @State editTOTPItem_note: string = '';
+  @State editTOTPItem_remark: string = '';
+  @State editTOTPItem_issuer: string = '';
+  @State editTOTPItem_account: string = '';
   @State editTOTPItem_item: ISecretItem = { type: "normal", issuer: "", account: "", note: "", secret: "", digit: 6, timeStep: 30, algorithm: "SHA1", raw: "" }
   @LocalStorageLink("showCode") showCode: boolean = true;
 
@@ -56,16 +58,21 @@ export struct TOTPView {
         },
 
         confirm: () => {
+          const source: string = this.editTOTPItem_item.source ??
+            (isManualItem(this.editTOTPItem_item) ? "manual" : "scan");
           this.writeToJson.edit(this.editTOTPItem_item, {
             type: "normal",
-            issuer: this.editTOTPItem_item.issuer,
-            account: this.editTOTPItem_item.account,
+            issuer: this.editTOTPItem_issuer,
+            account: this.editTOTPItem_account,
             note: this.editTOTPItem_note,
             secret: this.editTOTPItem_item.secret,
             digit: this.editTOTPItem_item.digit,
             timeStep: this.editTOTPItem_item.timeStep,
             algorithm: this.editTOTPItem_item.algorithm,
-            raw: this.editTOTPItem_item.raw
+            raw: this.editTOTPItem_item.raw,
+            createdAt: this.editTOTPItem_item.createdAt,
+            remark: this.editTOTPItem_remark,
+            source
           })
           this.refresh = true;
           this.CustomDialog_editTOTPItem_IsClosed = true
@@ -77,9 +84,15 @@ export struct TOTPView {
         content: $r('app.string.AccountDialog_note_content'),
         confirmButtonFontColor: $r("sys.color.warning"),
         cancelButtonFontColor: $r("sys.color.brand_font"),
-        mode: "edit",
+        source: isManualItem(this.editTOTPItem_item) ? "manual" : "scan",
+        contentRemark: $r('app.string.AccountDialog_remark_content'),
+        contentIssuer: $r('app.string.AccountDialog_issuer_content'),
+        contentAccount: $r('app.string.AccountDialog_account_content'),
 
-        note: $editTOTPItem_note
+        note: $editTOTPItem_note,
+        remark: $editTOTPItem_remark,
+        issuer: $editTOTPItem_issuer,
+        account: $editTOTPItem_account
       }),
 
     customStyle: true,
@@ -144,6 +157,15 @@ export struct TOTPView {
     this.onForeground = false;
   }
 
+  // 详情页删除账号后置位 refresh，回到列表即重读密钥文件
+  onRefresh(): void {
+    if (!this.refresh) {
+      return;
+    }
+    this.refresh = false;
+    this.GetSecretFromJson();
+  }
+
   async GetSecretFromJson() {
     hilog.info(Constants.DOMAIN, TAG, "GetSecretFromJson Start")
 
@@ -181,6 +203,7 @@ export struct TOTPView {
       }
 
       hilog.info(Constants.DOMAIN, TAG, "GetSecretFromJson Succeed")
+      this.hasKey = this.TOTPList.length > 0;
     }).catch((e: BusinessError) => {
       fs.close(file.fd)
       this.logger.error(Constants.DOMAIN, TAG, "Read JSON file fatal: %{public}s", String(e))
@@ -199,7 +222,7 @@ export struct TOTPView {
       List({ space: Constants.TOTPVIEW_LIST_SPACE }) {
         ForEach(this.getFilteredList(), (item: SecretClass) => {
           ListItem() {
-            TOTPItem({ totpItem: item, showCode: this.showCode })
+            TOTPItem({ totpItem: item, showCode: this.showCode, pathStack: this.pathStack })
           }
           .swipeAction({
             end: {
@@ -269,6 +292,9 @@ export struct TOTPView {
         try {
           this.editTOTPItem_item = item as ISecretItem;
           this.editTOTPItem_note = item.note;
+          this.editTOTPItem_remark = item.remark ?? "";
+          this.editTOTPItem_issuer = item.issuer;
+          this.editTOTPItem_account = item.account;
           this.editTOTPItem.open()
           while (!this.CustomDialog_editTOTPItem_IsClosed) {
             await new Promise<void>(resolve => setTimeout(resolve, 100));
@@ -307,6 +333,7 @@ export struct TOTPView {
 
 @Component
 struct TOTPItem {
+  @Link pathStack: NavPathStack;
   @Prop totpItem: SecretClass;
   @Prop showCode: boolean = true;
   @State code: string = '';
@@ -316,11 +343,6 @@ struct TOTPItem {
 
   private timerId: number = -1;
   private logger: Logger = new Logger();
-
-  detailDialog: CustomDialogController = new CustomDialogController({
-    builder: CodeDetailDialog({ item: this.totpItem }),
-    customStyle: true
-  });
 
   private gradientColor: LinearGradient = new LinearGradient([{ color: $r('app.color.TOTPView_ListItem_Progress_end'), offset: 0.2 },
                                                               { color: $r('app.color.brandPrimary'), offset: 1.0 }])
@@ -444,7 +466,12 @@ struct TOTPItem {
     .padding($r('app.float.TOTPView_ListItem_padding'))
     .alignItems(VerticalAlign.Center)
     .onClick(() => {
-      this.detailDialog.open();
+      try {
+        this.pathStack.pushPath({ name: 'AccountDetail', param: this.totpItem });
+      } catch (e) {
+        this.logger.error(Constants.DOMAIN, TAG, "pushPath failed: %{public}s", String(e));
+        showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.PAGE_NAVIGATION_FAILED);
+      }
     })
   }
 }

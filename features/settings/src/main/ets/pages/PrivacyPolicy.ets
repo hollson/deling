@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-import { BackButton } from "../components/BackButton";
 import { Constants } from "../common/Constants";
+import { BackButton } from "ui";
 
 const TAG: string = "PrivacyPolicy";
 

@@ -19,7 +19,7 @@ import { common } from "@kit.AbilityKit";
 import { photoAccessHelper } from "@kit.MediaLibraryKit";
 import { fileIo } from "@kit.CoreFileKit";
 import { Constants } from "../common/Constants";
-import { BackButton } from "../components/BackButton";
+import { BackButton } from "ui";
 
 const TAG: string = "Reward";
 const REWARD_FILE: string = "reward_wechat.png";

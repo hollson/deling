@@ -39,6 +39,10 @@
     {
       "name": "CustomDialog_Warning_Button_radius",
       "value": "8.0"
+    },
+    {
+      "name": "Navigation_BackIcon_size",
+      "value": "26.0"
     }
   ]
 }

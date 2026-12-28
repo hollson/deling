@@ -15,10 +15,9 @@
  */
 
 import { JumpToApp, Logger, UpdateChecker, UpdateInfo, getStringSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
-import { WarningDialog } from "ui";
+import { WarningDialog, BackButton } from "ui";
 import { Constants } from "../common/Constants";
 import { bundleManager, common } from "@kit.AbilityKit";
-import { BackButton } from "../components/BackButton";
 
 const TAG: string = "About";
 @Component

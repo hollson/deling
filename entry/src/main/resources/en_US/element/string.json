@@ -109,24 +109,12 @@
       "value": "Manual input"
     },
     {
-      "name": "EntryDialog_add_title",
-      "value": "Add account"
-    },
-    {
       "name": "EntryDialog_note_title",
       "value": "Note"
     },
     {
-      "name": "EntryDialog_note_optional",
-      "value": "Note (optional)"
-    },
-    {
       "name": "EntryDialog_note_content",
       "value": "Notes are only used for local identification and may be left empty; the issuer will be shown if empty."
-    },
-    {
-      "name": "EntryDialog_secret_hint",
-      "value": "Enter secret key"
     },
     {
       "name": "EntryToast_existing",
@@ -151,6 +139,18 @@
     {
       "name": "UserAuthView_tapHint",
       "value": "Tap anywhere on the page to continue"
+    },
+    {
+      "name": "EntryDialog_remark_hint",
+      "value": "Note: password hints, etc. (optional)"
+    },
+    {
+      "name": "EntryDialog_issuer_hint",
+      "value": "Service (optional)"
+    },
+    {
+      "name": "EntryDialog_account_hint",
+      "value": "Account (optional)"
     }
   ]
 }

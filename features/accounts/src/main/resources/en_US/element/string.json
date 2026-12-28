@@ -59,6 +59,166 @@
     {
       "name": "AccountDetail_copied",
       "value": "Code copied"
+    },
+    {
+      "name": "AccountDetail_title",
+      "value": "Account details"
+    },
+    {
+      "name": "AccountDetail_issuer",
+      "value": "Service"
+    },
+    {
+      "name": "AccountDetail_account",
+      "value": "Account"
+    },
+    {
+      "name": "AccountDetail_note",
+      "value": "Title"
+    },
+    {
+      "name": "AccountDetail_periodUnit",
+      "value": "s"
+    },
+    {
+      "name": "AccountDetail_algorithm",
+      "value": "Algorithm"
+    },
+    {
+      "name": "AccountDetail_createdAt",
+      "value": "Added on"
+    },
+    {
+      "name": "AccountDetail_valueEmpty",
+      "value": "Not recorded"
+    },
+    {
+      "name": "AccountDetail_qrcode",
+      "value": "Transfer QR code"
+    },
+    {
+      "name": "AccountDetail_qrcode_tip",
+      "value": "Scan this code on a new device to add the account"
+    },
+    {
+      "name": "AccountDetail_qrcode_failed",
+      "value": "Failed to generate QR code"
+    },
+    {
+      "name": "AccountDetail_qrcode_unsupported",
+      "value": "QR code generation is not supported on this device"
+    },
+    {
+      "name": "AccountDetail_authTitle",
+      "value": "Verify your identity"
+    },
+    {
+      "name": "AccountDetail_remark",
+      "value": "Note"
+    },
+    {
+      "name": "AccountDetail_delete",
+      "value": "Delete account"
+    },
+    {
+      "name": "AccountDialog_remark_content",
+      "value": "Note: password hints, etc. (optional)"
+    },
+    {
+      "name": "AccountDialog_issuer_content",
+      "value": "Service (optional)"
+    },
+    {
+      "name": "AccountDialog_account_content",
+      "value": "Account (optional)"
+    },
+    {
+      "name": "ManualAdd_title",
+      "value": "Add Authenticator"
+    },
+    {
+      "name": "ManualAdd_note",
+      "value": "Title"
+    },
+    {
+      "name": "ManualAdd_noteHint",
+      "value": "Required"
+    },
+    {
+      "name": "ManualAdd_issuer",
+      "value": "Service"
+    },
+    {
+      "name": "ManualAdd_issuerHint",
+      "value": "Optional, e.g. GitHub"
+    },
+    {
+      "name": "ManualAdd_account",
+      "value": "Account"
+    },
+    {
+      "name": "ManualAdd_accountHint",
+      "value": "Optional, e.g. name@example.com"
+    },
+    {
+      "name": "ManualAdd_secret",
+      "value": "Secret key"
+    },
+    {
+      "name": "ManualAdd_secretHint",
+      "value": "Paste the secret or an otpauth link"
+    },
+    {
+      "name": "ManualAdd_advanced",
+      "value": "Advanced"
+    },
+    {
+      "name": "ManualAdd_digits",
+      "value": "Digits"
+    },
+    {
+      "name": "ManualAdd_period",
+      "value": "Period"
+    },
+    {
+      "name": "ManualAdd_algorithm",
+      "value": "Algorithm"
+    },
+    {
+      "name": "ManualAdd_digitUnit",
+      "value": "digits"
+    },
+    {
+      "name": "ManualAdd_secondUnit",
+      "value": "seconds"
+    },
+    {
+      "name": "ManualAdd_remark",
+      "value": "Note"
+    },
+    {
+      "name": "ManualAdd_remarkHint",
+      "value": "Optional, e.g. password hint"
+    },
+    {
+      "name": "ManualAdd_save",
+      "value": "Save"
+    },
+    {
+      "name": "ManualAdd_noteRequired",
+      "value": "Please enter a title"
+    },
+    {
+      "name": "ManualAdd_secretInvalid",
+      "value": "Invalid secret key"
+    },
+    {
+      "name": "ManualAdd_secretExists",
+      "value": "This key already exists"
+    },
+    {
+      "name": "AccountDetail_qrcode_warning",
+      "value": "This code is the key itself. Anyone who scans it can generate your codes from now on. Never screenshot, forward or share it. If leaked, reset the 2FA key on the service website."
     }
   ]
 }

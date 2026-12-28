@@ -9,12 +9,8 @@
       "value": "Cancel"
     },
     {
-      "name": "Dialog_secretExists",
-      "value": "This account already exists. Please do not add it again."
-    },
-    {
-      "name": "Dialog_secretInvalid",
-      "value": "Please enter a valid secret key"
+      "name": "Dialog_noteRequired",
+      "value": "Please enter a title"
     }
   ]
 }

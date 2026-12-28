@@ -15,7 +15,6 @@
  */
 
 import { common } from '@kit.AbilityKit';
-import { SymbolGlyphModifier } from '@kit.ArkUI';
 import { preferences } from '@kit.ArkData';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { OnboardingView } from '../components/OnboardingView'
@@ -52,6 +51,7 @@ struct Index {
   private devGroupStartTime: number = 0;
   @State CustomDialog_editTOTPItemIsClosed: boolean = false;
   @State note: string = "";
+  @State remark: string = "";
   @State issuer: string = "";
   @State account: string = "";
   @State secret: string = "";
@@ -59,7 +59,6 @@ struct Index {
   @State timeStep: number = 30;
   @State algorithm: string = "SHA1";
   @State rawSecretParam: string = "";
-  @State useDefault: boolean = false;
   @State currentIndex: number = 0;
   @State onForeground: boolean = false;
   @State isConfirm: boolean = false;
@@ -98,9 +97,13 @@ struct Index {
         content: $r('app.string.EntryDialog_note_content'),
         confirmButtonFontColor: $r("sys.color.warning"),
         cancelButtonFontColor: $r("sys.color.brand_font"),
-        mode: "edit",
+        source: "scan",
+        contentRemark: $r('app.string.EntryDialog_remark_hint'),
 
-        note: $note
+        note: $note,
+        remark: $remark,
+        issuer: $issuer,
+        account: $account
       }),
 
     customStyle: true,
@@ -110,40 +113,6 @@ struct Index {
     }
   });
 
-  newTOTPItem: CustomDialogController = new CustomDialogController({
-    builder: EditSecretDialog(
-      {
-        cancel: () => {
-          this.refresh = false;
-        },
-
-        confirm: async () => {
-          this.hasKey = true
-          this.refresh = true
-        },
-
-        symbol: $r('sys.symbol.plus_square_on_square'),
-        symbolColor: $r('sys.color.font_primary'),
-        title: $r('app.string.EntryDialog_add_title'),
-        content: $r('app.string.EntryDialog_note_optional'),
-        confirmButtonFontColor: $r("sys.color.warning"),
-        cancelButtonFontColor: $r("sys.color.brand_font"),
-        mode: "new",
-
-        contentSecret: $r('app.string.EntryDialog_secret_hint'),
-
-        note: $note
-      }),
-
-    customStyle: true,
-
-    onWillDismiss:(dismissDialogAction: DismissDialogAction)=> {
-      hilog.debug(Constants.DOMAIN, TAG, "newTOTPItem: User try to exit. Action: %{public}s", dismissDialogAction.reason.toString())
-    }
-  });
-
-  // 系统图标
-  private plus: SymbolGlyphModifier = new SymbolGlyphModifier($r('sys.symbol.plus'));
 
   // 初始化必要数据
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -281,10 +250,7 @@ struct Index {
   private tabsController: TabsController = new TabsController()
 
   private addTOTPKeyByInput(): void {
-    this.note = "";
-    this.issuer = "";
-    this.account = "";
-    this.newTOTPItem.open();
+    this.pathStack.pushPath({ name: "ManualAdd" });
   }
 
   private async addTOTPKeyByScan(): Promise<void> {
@@ -335,7 +301,9 @@ struct Index {
               digit: this.digit,
               timeStep: this.timeStep,
               algorithm: this.algorithm,
-              raw: this.rawSecretParam
+              raw: this.rawSecretParam,
+              remark: this.remark,
+              source: "scan"
             });
             hilog.debug(Constants.DOMAIN, TAG, "WriteToJson completed, note: %{public}s", this.note);
 

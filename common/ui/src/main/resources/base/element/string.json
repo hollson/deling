@@ -9,12 +9,8 @@
       "value": "取消"
     },
     {
-      "name": "Dialog_secretExists",
-      "value": "该账号已存在，请勿重复添加"
-    },
-    {
-      "name": "Dialog_secretInvalid",
-      "value": "请输入正确的密钥"
+      "name": "Dialog_noteRequired",
+      "value": "请填写标题"
     }
   ]
 }

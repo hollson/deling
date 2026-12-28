@@ -22,7 +22,7 @@ import { common } from '@kit.AbilityKit';
 import { Constants } from "../common/Constants";
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
-import { BackButton } from "../components/BackButton";
+import { BackButton } from "ui";
 
 const TAG: string = "ImportAndExport"
 

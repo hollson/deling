@@ -67,10 +67,6 @@
     {
       "name": "NavTitle_fontSize",
       "value": "17.0"
-    },
-    {
-      "name": "BackButton_Icon_size",
-      "value": "26.0"
     }
   ]
 }
