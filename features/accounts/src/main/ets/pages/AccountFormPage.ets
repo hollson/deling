@@ -58,37 +58,51 @@ export interface AccountFormParam {
 @Component
 struct FormLabel {
   label: ResourceStr = '';
+  required: boolean = false;
 
   build() {
-    Text(this.label)
-      .fontSize(12)
-      .fontColor('#8A8A8E')
-      .width("100%")
+    Row() {
+      Text(this.label)
+        .fontSize(12)
+        .fontColor($r('app.color.secondaryText'))
+
+      if (this.required) {
+        Text(' *')
+          .fontSize(12)
+          .fontColor('#E84026')
+      }
+    }
+    .width("100%")
+    .alignItems(VerticalAlign.Center)
   }
 }
 
+/** 单行输入：字段标签 + 输入框，全站同一规格（高 44、圆角 12、填充底） */
 @Component
 struct FormField {
   label: ResourceStr = '';
   placeholder: ResourceStr = '';
   @Prop value: string = '';
+  required: boolean = false;
+  enterKey: EnterKeyType = EnterKeyType.Next;
   onChange: (input: string) => void = () => {
   };
 
   build() {
-    Column({ space: 6 }) {
-      FormLabel({ label: this.label })
+    Column({ space: 8 }) {
+      FormLabel({ label: this.label, required: this.required })
 
       TextInput({ text: this.value, placeholder: this.placeholder })
         .width("100%")
-        .height(40)
-        .padding({ left: 10, right: 10 })
-        .fontSize(15)
-        .backgroundColor('#F5F6F8')
-        .borderRadius(8)
+        .height(44)
+        .padding({ left: 14, right: 14 })
+        .fontSize(14)
+        .fontColor($r('app.color.primaryText'))
+        .backgroundColor($r('app.color.fieldBackground'))
+        .borderRadius(12)
         .caretColor($r('app.color.brandPrimary'))
-        .placeholderColor('#B0B0B5')
-        .enterKeyType(EnterKeyType.Next)
+        .placeholderColor('#BFBFBF')
+        .enterKeyType(this.enterKey)
         .onChange((input: string) => {
           this.onChange(input);
         })
@@ -98,7 +112,7 @@ struct FormField {
   }
 }
 
-/** 分段单选：选中项跟随 current 刷新 */
+/** 分段单选：选中项跟随 current 刷新，未选项加一圈浅边，避免在填充底上糊成一片 */
 @Component
 struct FormOptionGroup {
   label: ResourceStr = '';
@@ -108,19 +122,20 @@ struct FormOptionGroup {
   };
 
   build() {
-    Column({ space: 8 }) {
+    Column({ space: 10 }) {
       FormLabel({ label: this.label })
 
       Flex({ wrap: FlexWrap.Wrap }) {
         ForEach(this.options, (option: string) => {
           Text(option)
             .fontSize(14)
-            .height(32)
+            .height(34)
             .padding({ left: 16, right: 16 })
             .margin({ right: 8, bottom: 8 })
-            .borderRadius(16)
-            .backgroundColor(option === this.current ? $r('app.color.brandPrimary') : '#F2F3F5')
-            .fontColor(option === this.current ? Color.White : '#182431')
+            .borderRadius(17)
+            .backgroundColor(option === this.current ? $r('app.color.brandPrimary') : $r('app.color.fieldBackground'))
+            .fontColor(option === this.current ? Color.White : $r('app.color.primaryText'))
+            .border({ width: 1, color: option === this.current ? $r('app.color.brandPrimary') : '#E3E9F0' })
             .onClick(() => {
               this.onPick(option);
             })
@@ -334,7 +349,7 @@ export struct AccountFormPage {
   @Styles
   cardStyle() {
     .width("100%")
-    .padding(16)
+    .padding(14)
     .borderRadius($r('app.float.BorderRadius'))
     .backgroundColor(Color.White)
   }
@@ -345,21 +360,22 @@ export struct AccountFormPage {
     Column({ space: 4 }) {
       Text(this.issuer.length > 0 ? this.issuer : "—")
         .fontSize(15)
-        .fontColor('#182431')
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.primaryText'))
         .width("100%")
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
       Text(this.account.length > 0 ? this.account : "—")
-        .fontSize(13)
-        .fontColor('#8A8A8E')
+        .fontSize(14)
+        .fontColor($r('app.color.secondaryText'))
         .width("100%")
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
       Text($r('app.string.AccountForm_identityHint'))
         .fontSize(12)
-        .fontColor('#8A8A8E')
+        .fontColor($r('app.color.secondaryText'))
         .width("100%")
     }
     .width("100%")
@@ -387,189 +403,175 @@ export struct AccountFormPage {
 
   build() {
     NavDestination() {
-      Column() {
-        Scroll() {
-          Column({ space: 12 }) {
-            // 账号信息
-            Column({ space: 14 }) {
-              if (!this.isManual()) {
-                this.ReadonlyIdentity()
-                Divider().strokeWidth(0.5).color('#F0F0F0')
-              }
+      Scroll() {
+        Column({ space: 16 }) {
+          // 身份：扫码来源只读展示，手动来源可填
+          Column({ space: 16 }) {
+            if (!this.isManual()) {
+              this.ReadonlyIdentity()
+              Divider().strokeWidth(0.5).color('#E3E9F0')
+            }
 
+            FormField({
+              label: $r('app.string.ManualAdd_note'),
+              placeholder: $r('app.string.ManualAdd_noteHint'),
+              value: this.note,
+              onChange: (input: string) => {
+                this.note = sanitizeText(input, NAME_MAX);
+              }
+            })
+
+            if (this.isManual()) {
               FormField({
-                label: $r('app.string.ManualAdd_note'),
-                placeholder: $r('app.string.ManualAdd_noteHint'),
-                value: this.note,
+                label: $r('app.string.ManualAdd_issuer'),
+                placeholder: $r('app.string.ManualAdd_issuerHint'),
+                value: this.issuer,
                 onChange: (input: string) => {
-                  this.note = sanitizeText(input, NAME_MAX);
+                  this.issuer = sanitizeName(input, NAME_MAX);
                 }
               })
 
-              if (this.isManual()) {
-                FormField({
-                  label: $r('app.string.ManualAdd_issuer'),
-                  placeholder: $r('app.string.ManualAdd_issuerHint'),
-                  value: this.issuer,
-                  onChange: (input: string) => {
-                    this.issuer = sanitizeName(input, NAME_MAX);
-                  }
-                })
-
-                FormField({
-                  label: $r('app.string.ManualAdd_account'),
-                  placeholder: $r('app.string.ManualAdd_accountHint'),
-                  value: this.account,
-                  onChange: (input: string) => {
-                    this.account = sanitizeAccount(input, ACCOUNT_MAX);
-                  }
-                })
-              }
+              FormField({
+                label: $r('app.string.ManualAdd_account'),
+                placeholder: $r('app.string.ManualAdd_accountHint'),
+                value: this.account,
+                enterKey: EnterKeyType.Done,
+                onChange: (input: string) => {
+                  this.account = sanitizeAccount(input, ACCOUNT_MAX);
+                }
+              })
             }
-            .cardStyle()
+          }
+          .cardStyle()
 
-            // 密钥与高级参数：仅手动新建时录入，编辑与扫码添加都不出现
-            if (!this.isEdit() && this.isManual()) {
-              Column({ space: 14 }) {
-                Column({ space: 6 }) {
-                  Text() {
-                    Span($r('app.string.ManualAdd_secret'))
-                    Span(' *')
-                      .fontColor('#E84026')
+          // 密钥与高级参数：仅手动新建时录入，编辑与扫码添加都不出现
+          if (!this.isEdit() && this.isManual()) {
+            Column({ space: 16 }) {
+              Column({ space: 6 }) {
+                FormField({
+                  label: $r('app.string.ManualAdd_secret'),
+                  placeholder: $r('app.string.ManualAdd_secretHint'),
+                  value: this.secretText,
+                  required: true,
+                  enterKey: EnterKeyType.Done,
+                  onChange: (input: string) => {
+                    this.onSecretChange(input);
                   }
-                  .fontSize(12)
-                  .fontColor('#8A8A8E')
-                  .width("100%")
+                })
 
-                  TextInput({ text: this.secretText, placeholder: $r('app.string.ManualAdd_secretHint') })
+                if (this.secretError.length > 0) {
+                  Text(this.secretError)
+                    .fontSize(12)
+                    .fontColor('#E84026')
                     .width("100%")
-                    .height(40)
-                    .padding({ left: 10, right: 10 })
-                    .fontSize(15)
-                    .backgroundColor('#F5F6F8')
-                    .borderRadius(8)
-                    .caretColor($r('app.color.brandPrimary'))
-                    .placeholderColor('#B0B0B5')
-                    .onChange((input: string) => {
-                      this.onSecretChange(input);
-                    })
-
-                  if (this.secretError.length > 0) {
-                    Text(this.secretError)
-                      .fontSize(12)
-                      .fontColor('#E84026')
-                      .width("100%")
-                  }
-                }
-                .width("100%")
-                .alignItems(HorizontalAlign.Start)
-
-                Row() {
-                  Text($r('app.string.ManualAdd_advanced'))
-                    .fontSize(15)
-                    .fontColor('#182431')
-
-                  Blank()
-
-                  Text(`${this.digit} ${this.digitUnit} · ${this.timeStep} ${this.secondUnit} · ${this.algorithm}`)
-                    .fontSize(13)
-                    .fontColor('#8A8A8E')
-
-                  SymbolGlyph($r('sys.symbol.chevron_right'))
-                    .fontSize(14)
-                    .fontColor(['#C0C0C5'])
-                    .rotate({ angle: this.advancedOpen ? 90 : 0 })
-                    .margin({ left: 4 })
-                }
-                .width("100%")
-                .height(28)
-                .alignItems(VerticalAlign.Center)
-                .onClick(() => {
-                  this.advancedOpen = !this.advancedOpen;
-                })
-
-                if (this.advancedOpen) {
-                  FormOptionGroup({
-                    label: $r('app.string.ManualAdd_digits'),
-                    options: ['6', '8'],
-                    current: `${this.digit}`,
-                    onPick: (value: string) => {
-                      this.digit = Number(value);
-                    }
-                  })
-
-                  FormOptionGroup({
-                    label: $r('app.string.ManualAdd_period'),
-                    options: ['30', '60'],
-                    current: `${this.timeStep}`,
-                    onPick: (value: string) => {
-                      this.timeStep = Number(value);
-                    }
-                  })
-
-                  FormOptionGroup({
-                    label: $r('app.string.ManualAdd_algorithm'),
-                    options: ['SHA1', 'SHA256', 'SHA512'],
-                    current: this.algorithm,
-                    onPick: (value: string) => {
-                      this.algorithm = value;
-                    }
-                  })
+                    .padding({ left: 2 })
                 }
               }
-              .cardStyle()
-            }
+              .width("100%")
+              .alignItems(HorizontalAlign.Start)
 
-            // 备注
-            Column({ space: 6 }) {
-              FormLabel({ label: $r('app.string.ManualAdd_remark') })
+              Divider().strokeWidth(0.5).color('#E3E9F0')
 
-              TextArea({ text: this.remark, placeholder: $r('app.string.ManualAdd_remarkHint') })
-                .width("100%")
-                .height(88)
-                .padding(10)
-                .fontSize(15)
-                .backgroundColor('#F5F6F8')
-                .borderRadius(8)
-                .caretColor($r('app.color.brandPrimary'))
-                .placeholderColor('#B0B0B5')
-                .onChange((input: string) => {
-                  this.remark = sanitizeText(input, REMARK_MAX, true);
+              Row() {
+                Text($r('app.string.ManualAdd_advanced'))
+                  .fontSize(15)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.primaryText'))
+
+                Blank()
+
+                Text(`${this.digit} ${this.digitUnit} · ${this.timeStep} ${this.secondUnit} · ${this.algorithm}`)
+                  .fontSize(12)
+                  .fontColor($r('app.color.secondaryText'))
+
+                SymbolGlyph($r('sys.symbol.chevron_right'))
+                  .fontSize(14)
+                  .fontColor(['#BFC6D0'])
+                  .rotate({ angle: this.advancedOpen ? 90 : 0 })
+                  .margin({ left: 4 })
+              }
+              .width("100%")
+              .height(44)
+              .alignItems(VerticalAlign.Center)
+              .onClick(() => {
+                this.advancedOpen = !this.advancedOpen;
+              })
+
+              if (this.advancedOpen) {
+                FormOptionGroup({
+                  label: $r('app.string.ManualAdd_digits'),
+                  options: ['6', '8'],
+                  current: `${this.digit}`,
+                  onPick: (value: string) => {
+                    this.digit = Number(value);
+                  }
                 })
+
+                FormOptionGroup({
+                  label: $r('app.string.ManualAdd_period'),
+                  options: ['30', '60'],
+                  current: `${this.timeStep}`,
+                  onPick: (value: string) => {
+                    this.timeStep = Number(value);
+                  }
+                })
+
+                FormOptionGroup({
+                  label: $r('app.string.ManualAdd_algorithm'),
+                  options: ['SHA1', 'SHA256', 'SHA512'],
+                  current: this.algorithm,
+                  onPick: (value: string) => {
+                    this.algorithm = value;
+                  }
+                })
+              }
             }
             .cardStyle()
           }
-          .width("100%")
-          .padding({ left: 16, right: 16, top: 12, bottom: 24 })
-        }
-        .width("100%")
-        .layoutWeight(1)
-        .scrollBar(BarState.Off)
-        .align(Alignment.Top)
 
-        // 保存
-        Row() {
+          // 备注
+          Column({ space: 8 }) {
+            FormLabel({ label: $r('app.string.ManualAdd_remark') })
+
+            TextArea({ text: this.remark, placeholder: $r('app.string.ManualAdd_remarkHint') })
+              .width("100%")
+              .height(96)
+              .padding(12)
+              .fontSize(14)
+              .fontColor($r('app.color.primaryText'))
+              .backgroundColor($r('app.color.fieldBackground'))
+              .borderRadius(12)
+              .caretColor($r('app.color.brandPrimary'))
+              .placeholderColor('#BFBFBF')
+              .onChange((input: string) => {
+                this.remark = sanitizeText(input, REMARK_MAX, true);
+              })
+          }
+          .cardStyle()
+
+          // 保存跟随内容走，不再吸在屏幕底部：内容短时按钮就在下面，不悬空
           AppButton({
             label: $r('app.string.ManualAdd_save'),
             variant: 'primary',
+            buttonSize: 'XL',
             usable: !this.saving,
             onTap: () => {
               this.onSave();
             }
           })
-            .width("100%")
+            .margin({ top: 8, bottom: 8 })
         }
         .width("100%")
-        .padding({ left: 16, right: 16, top: 10, bottom: 10 })
-        .backgroundColor(Color.White)
-        .border({ width: { top: 0.5 }, color: '#E5E5E7' })
+        .padding({ left: 16, right: 16, top: 16, bottom: 24 })
       }
       .width("100%")
       .height("100%")
+      .scrollBar(BarState.Off)
+      .align(Alignment.Top)
     }
     .title(this.NavTitle(this.formTitle()), { backgroundColor: $r('app.color.brandPrimary') })
     .hideBackButton(true)
-    .backgroundColor('#F7F8FA')
+    .backgroundColor($r('app.color.pageBackground'))
     .onBackPressed(() => {
       this.popPage();
       return true;

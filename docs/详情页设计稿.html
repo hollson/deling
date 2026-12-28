@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Authenticator · 账号详情页设计稿 v1</title>
+<style>
+  :root{
+    --brand:#0067C0;
+    --brand-soft:#E8F2FC;
+    --ink:#1F2329;
+    --sub:#6B7280;
+    --line:#E3E9F0;
+    --fill:#F1F3F5;
+    --page:#F7F8FA;
+    --ph:#BFBFBF;
+    --danger:#E84026;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:#EDF1F6;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+  }
+  .page{max-width:1200px;margin:0 auto;padding:0 24px 88px}
+
+  .masthead{
+    position:relative;margin:0 -24px 60px;padding:52px 48px 44px;
+    border-radius:0 0 30px 30px;overflow:hidden;color:#fff;
+    background:radial-gradient(115% 130% at 88% -10%,#2A93E6 0%,#0067C0 40%,#082F58 100%);
+    box-shadow:0 24px 48px -28px rgba(8,47,88,.55);
+  }
+  .masthead::after{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+    background-size:30px 30px;
+    -webkit-mask-image:radial-gradient(circle at 78% 8%,#000 0%,transparent 72%);
+    mask-image:radial-gradient(circle at 78% 8%,#000 0%,transparent 72%);
+    pointer-events:none;
+  }
+  .mh-inner{position:relative;z-index:1}
+  .mh-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+  .pill{
+    font-size:11px;letter-spacing:.08em;color:#fff;padding:5px 13px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.08);
+  }
+  h1{margin-top:26px;font-size:40px;line-height:1.1;font-weight:700;letter-spacing:.10em;text-shadow:0 6px 24px rgba(4,26,50,.35)}
+  .mh-sub{margin-top:12px;font-size:13.5px;letter-spacing:.02em;color:rgba(255,255,255,.74)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .tags span{
+    font-size:12px;letter-spacing:.02em;padding:6px 12px;border-radius:999px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.92);
+  }
+
+  .block{margin-top:64px}
+  .block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .block h2{font-size:20px;font-weight:700;letter-spacing:.03em}
+  .num-tag{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--brand);padding:2px 8px;border-radius:5px;background:var(--brand-soft)}
+  .lead{margin-top:10px;font-size:13.5px;line-height:1.75;color:var(--sub);max-width:840px}
+
+  /* 手机 */
+  .stage{display:flex;flex-wrap:wrap;gap:48px;justify-content:center;margin-top:38px}
+  .unit{width:390px}
+  .phone{
+    width:390px;height:844px;padding:9px;border-radius:48px;background:#0E1319;
+    box-shadow:0 44px 80px -34px rgba(10,28,52,.5),0 10px 22px -12px rgba(10,28,52,.22),inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .inner{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+  .appbar{background:var(--brand);flex:0 0 auto;padding-top:6px}
+  .statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;color:#fff;font-size:13px;font-weight:600;letter-spacing:.02em}
+  .sb-icons{display:flex;align-items:center;gap:5px;opacity:.95}
+  .navbar{height:54px;display:flex;align-items:center;gap:6px;padding:0 12px}
+  .back{width:32px;height:32px;display:grid;place-items:center;color:#fff;font-size:24px;line-height:1;font-weight:300;flex:0 0 32px}
+  .navtitle{font-size:17px;font-weight:500;letter-spacing:.02em;color:#fff;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .navaction{font-size:15px;color:#fff;padding:0 8px;flex:0 0 auto;letter-spacing:.02em}
+
+  .screen{flex:1;min-height:0;overflow:hidden;background:var(--page);padding:14px 16px 0}
+  .scrim{
+    position:absolute;left:0;right:0;bottom:0;height:96px;
+    background:linear-gradient(180deg,rgba(247,248,250,0) 0%,#F7F8FA 80%);
+    pointer-events:none;
+  }
+  .scrim i{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;color:#9AA5B4;letter-spacing:.06em}
+
+  .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+
+  /* hero */
+  .hero{
+    background:#fff;border-radius:16px;margin-bottom:14px;
+    padding:20px 16px;display:flex;flex-direction:column;align-items:center;
+    box-shadow:0 1px 3px rgba(16,30,50,.05);
+  }
+  .avatar-l{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800}
+  .g-logo{
+    position:relative;border-radius:50%!important;
+    background:conic-gradient(#4285F4 0 25%,#34A853 0 50%,#FBBC05 0 75%,#EA4335 0);
+  }
+  .g-logo::after{
+    content:"G";position:absolute;inset:4.4px;border-radius:50%;background:#fff;
+    display:grid;place-items:center;font-size:23px;font-weight:900;color:#4285F4;
+  }
+  .ring{
+    position:relative;width:184px;height:184px;border-radius:50%;margin-top:16px;
+  }
+  .ring-in{
+    position:absolute;inset:3px;border-radius:50%;background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  }
+  .code{font-size:31px;font-weight:600;color:var(--brand);letter-spacing:.055em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .code.eight{font-size:26px;letter-spacing:.03em}
+  .remain{font-size:12px;color:var(--sub);letter-spacing:.02em}
+  .remain b{font-weight:600;color:var(--sub)}
+  .issuer-line{margin-top:14px;font-size:13px;color:var(--sub);letter-spacing:.02em;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .copy{
+    margin-top:14px;width:100%;height:48px;border-radius:24px;background:var(--brand);
+    color:#fff;font-size:15px;font-weight:500;letter-spacing:.05em;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    box-shadow:0 10px 22px -10px rgba(0,103,192,.62);
+  }
+
+  /* info rows */
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;align-items:flex-start;gap:12px;padding:13px 0;min-height:46px}
+  .row+.row{border-top:.5px solid var(--line)}
+  .row .k{font-size:14px;color:var(--sub);flex:0 0 76px;line-height:1.45}
+  .row .v{font-size:15px;color:var(--ink);flex:1;min-width:0;word-break:break-word;line-height:1.45}
+  .row .v.dim{color:var(--sub);font-size:14px}
+
+  /* 备注卡 */
+  .cardhead{display:flex;align-items:center;gap:8px}
+  .cardhead .t{font-size:14px;color:var(--sub)}
+  .note-body{margin-top:10px;font-size:14px;line-height:1.72;color:var(--ink)}
+  .note-more{margin-top:8px;font-size:13px;color:var(--brand);letter-spacing:.01em}
+  .note-empty{margin-top:10px;font-size:14px;color:var(--ph)}
+
+  /* 行内入口 */
+  .link-row{
+    background:#fff;border-radius:16px;height:52px;padding:0 16px;
+    display:flex;align-items:center;gap:10px;margin-bottom:14px;
+    box-shadow:0 1px 3px rgba(16,30,50,.05);
+  }
+  .link-row .ic{width:20px;height:20px;color:#8A94A3;display:grid;place-items:center;flex:0 0 20px}
+  .link-row .tx{font-size:15px;color:var(--ink)}
+  .link-row .chev{margin-left:auto;color:#C2CAD4;font-size:15px}
+
+  .del{
+    height:48px;border-radius:24px;background:#fff;border:1px solid #F2D7D3;
+    color:var(--danger);font-size:15px;font-weight:500;letter-spacing:.04em;
+    display:grid;place-items:center;
+  }
+
+  /* 二维码弹层 */
+  .overlay{position:absolute;inset:0;background:rgba(14,19,25,.52);display:grid;place-items:center;padding:24px}
+  .qrcard{width:300px;background:#fff;border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .qrcard h4{font-size:17px;font-weight:500;letter-spacing:.02em}
+  .qrbox{width:220px;height:220px;border-radius:10px;background:#fff;display:grid;place-items:center;border:1px solid #EEF2F6}
+  .qrgrid{
+    width:196px;height:196px;
+    background-image:
+      linear-gradient(90deg,#12212E 12%,transparent 12% 24%,#12212E 24% 36%,transparent 36% 48%,#12212E 48% 60%,transparent 60% 72%,#12212E 72% 84%,transparent 84%),
+      linear-gradient(#12212E 12%,transparent 12% 24%,#12212E 24% 36%,transparent 36% 48%,#12212E 48% 60%,transparent 60% 72%,#12212E 72% 84%,transparent 84%);
+    background-size:28px 28px;
+    opacity:.86;
+  }
+  .qrtip{font-size:12px;color:var(--sub);text-align:center;line-height:1.6}
+  .qrwarn{font-size:12px;color:var(--danger);text-align:center;line-height:1.6}
+
+  /* 说明 */
+  .cap{margin-top:26px}
+  .cap h3{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;letter-spacing:.01em}
+  .badge{width:21px;height:21px;flex:0 0 21px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800;display:grid;place-items:center}
+  .cap ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
+  .cap li{position:relative;padding-left:15px;font-size:13px;line-height:1.68;color:#48505E}
+  .cap li::before{content:"";position:absolute;left:0;top:8.5px;width:4px;height:4px;border-radius:50%;background:#B7C2D0}
+  .cap li em{font-style:normal;color:var(--brand);font-weight:600}
+
+  .detail{display:flex;flex-wrap:wrap;gap:18px;margin-top:34px}
+  .dcard{flex:1;min-width:300px;background:#fff;border-radius:18px;padding:24px;border:1px solid #E7EDF4;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+  .dtitle{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase}
+  .dbody{margin-top:18px;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+  .dmeta{margin-top:18px;font-size:12.5px;line-height:1.8;color:var(--sub)}
+  .spec{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#3C4553;background:#F5F7FA;padding:1px 6px;border-radius:5px}
+
+  .table-wrap{margin-top:30px;border-radius:18px;overflow:hidden;border:1px solid #E7EDF4;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+  table{width:100%;border-collapse:collapse;background:#fff}
+  th{background:#F7F9FC;text-align:left;padding:13px 20px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#5A6474;text-transform:uppercase}
+  td{padding:13px 20px;font-size:13px;border-top:1px solid #EFF2F6;color:#2A3240;vertical-align:top}
+  td.k{color:#1F2329;font-weight:500;white-space:nowrap}
+  .sw{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .swi{width:86px}
+  .swi i{display:block;height:46px;border-radius:11px;border:1px solid rgba(16,30,50,.06)}
+  .swi span{display:block;margin-top:7px;font-size:10.5px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
+
+  .notes{margin-top:26px;display:flex;flex-direction:column;gap:14px}
+  .note{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:16px;padding:18px 20px;border:1px solid #E7EDF4}
+  .note .n{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+  .note h4{font-size:14px;font-weight:600;letter-spacing:.01em}
+  .note p{margin-top:5px;font-size:13px;line-height:1.72;color:#4A5261}
+  .note p b{color:var(--ink);font-weight:600}
+
+  footer{margin-top:70px;padding-top:24px;border-top:1px solid #E0E7EF;font-size:11.5px;color:#96A0AE;letter-spacing:.05em;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media (max-width:860px){
+    .masthead{padding:38px 26px 34px}
+    h1{font-size:30px;letter-spacing:.06em}
+    .page{padding:0 16px 60px}
+    .stage{gap:36px}
+    .phone{width:100%;max-width:390px;height:auto;min-height:820px}
+    .unit{width:100%;max-width:390px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="mh-inner">
+      <div class="mh-top">
+        <span class="kicker">Open Authenticator · 界面设计稿</span>
+        <span class="pill">v1 · 2026-12</span>
+      </div>
+      <h1>账号详情</h1>
+      <p class="mh-sub">上半只留能用的，下半只留要查的</p>
+      <div class="tags">
+        <span>验证码进圆环</span>
+        <span>去重复字段</span>
+        <span>备注独立成卡</span>
+        <span>转发降为行内入口</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="stage">
+
+    <!-- ========== 屏 1：默认态 ========== -->
+    <div class="unit">
+      <div class="phone">
+        <div class="inner">
+          <div class="appbar">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="sb-icons">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+            <div class="navbar">
+              <div class="back">‹</div>
+              <div class="navtitle">工作邮箱</div>
+              <div class="navaction">编辑</div>
+            </div>
+          </div>
+
+          <div class="screen">
+            <!-- hero -->
+            <div class="hero">
+              <div class="avatar-l g-logo"></div>
+
+              <div class="ring" style="background:conic-gradient(#0067C0 0 76%, #E8F2FC 0)">
+                <div class="ring-in">
+                  <div class="code">416 902</div>
+                  <div class="remain">剩余 <b>23</b> 秒</div>
+                </div>
+              </div>
+
+              <div class="issuer-line">Google</div>
+
+              <div class="copy">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.6" stroke="#fff" stroke-width="1.9"/><path d="M6.5 15H5.4A1.4 1.4 0 0 1 4 13.6V5.4A1.4 1.4 0 0 1 5.4 4h8.2A1.4 1.4 0 0 1 15 5.4v1.1" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
+                复制验证码
+              </div>
+            </div>
+
+            <!-- 信息 -->
+            <div class="card">
+              <div class="rows">
+                <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
+                <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
+                <div class="row"><span class="k">参数</span><span class="v">TOTP · 6 位 · 30 秒 · SHA1</span></div>
+                <div class="row"><span class="k">添加时间</span><span class="v dim">2026-12-18 14:32</span></div>
+              </div>
+            </div>
+
+            <!-- 备注 -->
+            <div class="card">
+              <div class="cardhead"><span class="t">备注</span></div>
+              <div class="note-body">备用恢复码存在公司保险柜第二层。2026-12 换过手机，旧手机已解绑。</div>
+            </div>
+
+            <!-- 转发 -->
+            <div class="link-row">
+              <span class="ic">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><path d="M13.5 17h7M17 13.5v7" stroke="#8A94A3" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </span>
+              <span class="tx">转发二维码</span>
+              <span class="chev">›</span>
+            </div>
+
+            <div class="del">删除账号</div>
+          </div>
+          <div class="scrim"><i>· 向下滚动 ·</i></div>
+        </div>
+      </div>
+
+      <div class="cap">
+        <h3><span class="badge">1</span>默认态 · 上半只放能用得上的</h3>
+        <ul>
+          <li>品牌、<em>环里的验证码</em>、发行方、复制——五样东西，一眼到位。</li>
+          <li>账号、标题、备注不再在上半重复，名字挪进导航栏标题，屏幕第一屏就够干净。</li>
+          <li>信息卡重排成四条：账号 → 标题 → 参数 → 添加时间，把“核对我是谁”放第一条。</li>
+          <li>参数合并成一行 <em>TOTP · 6 位 · 30 秒 · SHA1</em>，与手动录入页改的参数能对得上。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== 屏 2：临近归零 ========== -->
+    <div class="unit">
+      <div class="phone">
+        <div class="inner">
+          <div class="appbar">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="sb-icons">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+            <div class="navbar">
+              <div class="back">‹</div>
+              <div class="navtitle">工作邮箱</div>
+              <div class="navaction">编辑</div>
+            </div>
+          </div>
+
+          <div class="screen">
+            <div class="hero">
+              <div class="avatar-l g-logo"></div>
+
+              <div class="ring" style="background:conic-gradient(#E84026 0 11%, #FBE3DF 0)">
+                <div class="ring-in">
+                  <div class="code">819 274</div>
+                  <div class="remain" style="color:#E84026">剩余 <b style="color:#E84026">3</b> 秒</div>
+                </div>
+              </div>
+
+              <div class="issuer-line">Google</div>
+
+              <div class="copy">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.6" stroke="#fff" stroke-width="1.9"/><path d="M6.5 15H5.4A1.4 1.4 0 0 1 4 13.6V5.4A1.4 1.4 0 0 1 5.4 4h8.2A1.4 1.4 0 0 1 15 5.4v1.1" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
+                复制验证码
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="rows">
+                <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
+                <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
+                <div class="row"><span class="k">参数</span><span class="v">TOTP · 6 位 · 30 秒 · SHA1</span></div>
+                <div class="row"><span class="k">添加时间</span><span class="v dim">2026-12-18 14:32</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="scrim"><i>· 向下滚动 ·</i></div>
+        </div>
+      </div>
+
+      <div class="cap">
+        <h3><span class="badge">2</span>尾段 · 最后 5 秒换色，不动验证码本身</h3>
+        <ul>
+          <li>环从品牌蓝切到危险红，只剩一截，秒数一起变红，<em>不需要额外提示文案</em>。</li>
+          <li>验证码始终是品牌蓝，不去降低它的对比度——那条数字还要被读、被抄。</li>
+          <li>环用真实时钟算剩余比例，不靠定时器累加，切后台再回来也不会错位。</li>
+          <li>归零瞬间环重新长满、数字整组替换，不做闪烁动画。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== 屏 3：转发二维码 ========== -->
+    <div class="unit">
+      <div class="phone">
+        <div class="inner">
+          <div class="appbar">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="sb-icons">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+            <div class="navbar">
+              <div class="back">‹</div>
+              <div class="navtitle">工作邮箱</div>
+              <div class="navaction">编辑</div>
+            </div>
+          </div>
+
+          <div class="screen" style="padding:0">
+            <div class="hero" style="margin:14px 16px">
+              <div class="avatar-l g-logo"></div>
+              <div class="ring" style="background:conic-gradient(#0067C0 0 55%, #E8F2FC 0)">
+                <div class="ring-in">
+                  <div class="code">558 031</div>
+                  <div class="remain">剩余 <b>17</b> 秒</div>
+                </div>
+              </div>
+              <div class="issuer-line">Google</div>
+            </div>
+          </div>
+
+          <div class="overlay">
+            <div class="qrcard">
+              <h4>转发二维码</h4>
+              <div class="qrbox"><div class="qrgrid"></div></div>
+              <div class="qrtip">在另一台设备上扫码即可添加同一账号</div>
+              <div class="qrwarn">二维码等同于密钥，任何人扫到都能生成验证码。用完请立即关闭。</div>
+              <div style="width:100%;height:44px;border-radius:22px;background:#fff;border:1px solid #DCE3EB;color:var(--brand);font-size:15px;font-weight:500;display:grid;place-items:center">关闭</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap">
+        <h3><span class="badge">3</span>转发二维码 · 保留风险提示，按钮降一档</h3>
+        <ul>
+          <li>入口从全宽按钮降成行内一行，和删除拉开权重——它不是主操作。</li>
+          <li>弹层沿用现状：需身份认证后才生成、展示期间临时禁截屏、关闭即释放。</li>
+          <li>风险提示保留一句红字，紧贴二维码下方，不用另开说明页。</li>
+        </ul>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ========== 特写 ========== -->
+  <section class="block">
+    <div class="block-head">
+      <h2>局部特写</h2>
+      <span class="num-tag">DETAIL</span>
+    </div>
+    <p class="lead">三个状态放在一起看：环的三段颜色、备注卡的收敛、行内入口的层级。</p>
+
+    <div class="detail">
+      <div class="dcard">
+        <div class="dtitle">Ring States</div>
+        <div class="dbody">
+          <div class="ring" style="width:112px;height:112px;margin-top:0;background:conic-gradient(#0067C0 0 76%,#E8F2FC 0)">
+            <div class="ring-in" style="inset:2.5px"><div class="code" style="font-size:19px">416 902</div></div>
+          </div>
+          <div class="ring" style="width:112px;height:112px;margin-top:0;background:conic-gradient(#E84026 0 11%,#FBE3DF 0)">
+            <div class="ring-in" style="inset:2.5px"><div class="code" style="font-size:19px">819 274</div></div>
+          </div>
+          <div class="ring" style="width:112px;height:112px;margin-top:0;background:conic-gradient(#0067C0 0 98%,#E8F2FC 0)">
+            <div class="ring-in" style="inset:2.5px"><div class="code" style="font-size:19px">204 771</div></div>
+          </div>
+        </div>
+        <div class="dmeta">
+          直径 <span class="spec">184</span> · 环宽 <span class="spec">3</span>（贴内沿 3px 白圈）<br>
+          轨道 <span class="spec">#E8F2FC</span> · 进度 <span class="spec">#0067C0</span> · 尾段 <span class="spec">#E84026</span><br>
+          6 位 <span class="spec">31</span> Semibold · 8 位 <span class="spec">26</span> · 字距 <span class="spec">.05em</span>
+        </div>
+      </div>
+
+      <div class="dcard">
+        <div class="dtitle">Note Card</div>
+        <div class="dbody" style="flex-direction:column;align-items:stretch;gap:0">
+          <div class="card" style="margin:0;box-shadow:none;border:1px solid #EEF2F6">
+            <div class="cardhead"><span class="t">备注</span></div>
+            <div class="note-body">备用恢复码存在公司保险柜第二层。2026-12 换过手机，旧手机已解绑。</div>
+          </div>
+        </div>
+        <div class="dmeta">
+          独立成卡，不并进信息行 · 正文 <span class="spec">14</span> / 行高 <span class="spec">1.72</span><br>
+          超过 4 行折叠，末尾给「展开全部」入口<br>
+          为空时显示占位 <span class="spec">#BFBFBF</span>，整卡不隐藏，避免布局跳变
+        </div>
+      </div>
+
+      <div class="dcard">
+        <div class="dtitle">Action Hierarchy</div>
+        <div class="dbody" style="flex-direction:column;align-items:stretch;gap:10px">
+          <div class="link-row" style="margin:0;box-shadow:none;border:1px solid #EEF2F6">
+            <span class="ic">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><path d="M13.5 17h7M17 13.5v7" stroke="#8A94A3" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span class="tx">转发二维码</span>
+            <span class="chev">›</span>
+          </div>
+          <div class="del">删除账号</div>
+        </div>
+        <div class="dmeta">
+          转发 = 行内入口 <span class="spec">52</span> 高，无底色，图标 <span class="spec">20</span> 灰<br>
+          删除 = 白底 + 1px 淡红边 + 红字，不用实心红<br>
+          复制 = 上半唯一蓝底按钮，页面只有它一个实心色块
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 规格 ========== -->
+  <section class="block">
+    <div class="block-head">
+      <h2>规格</h2>
+      <span class="num-tag">SPEC</span>
+    </div>
+    <p class="lead">字号仍走现有阶梯（17 / 15 / 14 / 13 / 12）；13 号只在这里用于发行方与行内说明，落地时可回落到 12 或 14。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:24%">位置</th><th style="width:30%">规格</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td class="k">导航标题</td><td>17 / Medium / 白字</td><td>显示别名，别名空则显示服务方，超长省略</td></tr>
+          <tr><td class="k">品牌 logo</td><td>52 · 圆角 15</td><td>与列表卡片同一套品牌素材</td></tr>
+          <tr><td class="k">验证码</td><td>31 / Semibold / 品牌色</td><td>6 位三三分段；8 位降 26 号四四分段</td></tr>
+          <tr><td class="k">倒计时环</td><td>直径 184 · 环宽 3</td><td>真实时钟算比例，尾段 5 秒转红</td></tr>
+          <tr><td class="k">剩余秒数</td><td>12 / 次级色</td><td>环内底部，尾段同环变红</td></tr>
+          <tr><td class="k">发行方</td><td>13 / 次级色</td><td>与导航标题相同则自动隐藏，避免重复</td></tr>
+          <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一蓝底，图标 17 与文字间距 7</td></tr>
+          <tr><td class="k">信息行</td><td>标签 14 次级 / 值 15 主色</td><td>行高 46 起，行间 .5px 分隔线</td></tr>
+          <tr><td class="k">备注卡</td><td>正文 14 / 行高 1.72</td><td>独立成卡，超 4 行折叠</td></tr>
+          <tr><td class="k">转发入口</td><td>高 52 · 图标 20 · 15 主色</td><td>行内，右侧 chevron</td></tr>
+          <tr><td class="k">删除按钮</td><td>高 48 · 圆角 24</td><td>白底 + 1px 淡红边 + 红字，确认后即时删除</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sw">
+      <div class="swi"><i style="background:#0067C0"></i><span>#0067C0 brand</span></div>
+      <div class="swi"><i style="background:#E8F2FC"></i><span>#E8F2FC track</span></div>
+      <div class="swi"><i style="background:#E84026"></i><span>#E84026 danger</span></div>
+      <div class="swi"><i style="background:#FBE3DF"></i><span>#FBE3DF track-tail</span></div>
+      <div class="swi"><i style="background:#1F2329"></i><span>#1F2329 ink</span></div>
+      <div class="swi"><i style="background:#6B7280"></i><span>#6B7280 sub</span></div>
+      <div class="swi"><i style="background:#F7F8FA"></i><span>#F7F8FA page</span></div>
+      <div class="swi"><i style="background:#E3E9F0"></i><span>#E3E9F0 line</span></div>
+    </div>
+  </section>
+
+  <!-- ========== 判断 ========== -->
+  <section class="block">
+    <div class="block-head">
+      <h2>几个判断</h2>
+      <span class="num-tag">RATIONALE</span>
+    </div>
+
+    <div class="notes">
+      <div class="note">
+        <span class="n">01</span>
+        <div>
+          <h4>去重比补内容重要</h4>
+          <p>现在上半有显示名、发行方、账号，下半又有标题、发行方、账号——<b>三个字段出现两遍</b>。上半只留“要用的东西”（码和复制），下半只留“要查的东西”，一屏能装下，读起来也快。</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="n">02</span>
+        <div>
+          <h4>验证码进环，是这次唯一“加”的东西</h4>
+          <p>倒计时现在只有一行灰字“剩余 23 秒”，而列表卡片是有环的，两处观感脱节。环不额外占地方——它把验证码圈住，剩余时间读起来有节奏，<b>环本身也成了“这码还有多久”的可视信号</b>。</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="n">03</span>
+        <div>
+          <h4>备注独立成卡，而不是子面板</h4>
+          <p>备注可能长到 200 字，塞进行高 46 的信息行会把整张卡撑变形。子面板要跳一次才看得到，<b>查看型页面多一跳不划算</b>——独立成卡 + 超 4 行折叠，既保住版式又不加操作。</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="n">04</span>
+        <div>
+          <h4>转发从按钮降成行内入口</h4>
+          <p>“转发二维码”原来和“删除”并排两个全宽按钮，视觉上像两个平级操作。它其实是个功能入口，不是操作，降成一行之后<b>页面只剩一个实心按钮（复制）和一个危险操作（删除）</b>，权重关系立刻清楚。</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="n">05</span>
+        <div>
+          <h4>发行方要跟导航标题比，不是跟备注比</h4>
+          <p>现有代码用 <b>issuer !== note</b> 判断是否重复，但导航标题显示的是“别名 → 服务方 → 账号”的回落结果。正确判据是<b>发行方与最终显示名比较</b>，否则别名留空时会多出一行重复的服务方。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>OPEN AUTHENTICATOR · 账号详情页设计稿 v1</span>
+    <span>2026-12 · 对应 features/accounts · AccountDetail.ets</span>
+  </footer>
+
+</div>
+</body>
+</html>
