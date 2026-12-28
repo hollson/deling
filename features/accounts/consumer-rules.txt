@@ -1,0 +1,7 @@
+# 混淆保留白名单（仅 HAR 模块提供）
+# 作用：本文件内容会传递给依赖本模块的一方，保证本模块对外接口在对方开启混淆时不被改名。
+# 现状：本模块无需额外保留项，保持为空即可。
+# 若对外暴露的属性名 / 全局名需要保持稳定，在此追加对应条目：
+# -keep-property-name
+# -keep-global-name
+# 文档：https://developer.huawei.com/consumer/cn/doc/HarmonyOS-guides/source-obfuscation-guide

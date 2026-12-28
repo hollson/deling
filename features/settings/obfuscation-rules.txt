@@ -1,23 +1,17 @@
-# Define project specific obfuscation rules here.
-# You can include the obfuscation configuration files in the current module's build-profile.json5.
-#
-# For more details, see
-#   https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/source-obfuscation-V5
+# 源码混淆规则（ArkGuard）
+# 说明：本工程为开源项目，release 模式不开启混淆
+#       （模块 build-profile.json5 → arkOptions.obfuscation.ruleOptions.enable = false），
+#       下列规则默认不生效，仅在将来开启混淆（enable = true）时取消注释使用。
+# 文档：https://developer.huawei.com/consumer/cn/doc/HarmonyOS-guides/source-obfuscation-guide
 
-# Obfuscation options:
-# -disable-obfuscation: disable all obfuscations
-# -enable-property-obfuscation: obfuscate the property names
-# -enable-toplevel-obfuscation: obfuscate the names in the global scope
-# -compact: remove unnecessary blank spaces and all line feeds
-# -remove-log: remove all console.* statements
-# -print-namecache: print the name cache that contains the mapping from the old names to new names
-# -apply-namecache: reuse the given cache file
+# ---- 启用类（开启混淆后按需取消注释，逐条评估兼容性）----
+# -enable-property-obfuscation    属性名混淆（可能影响按字符串访问的属性）
+# -enable-toplevel-obfuscation    顶层作用域名称混淆
+# -enable-filename-obfuscation    文件名混淆
+# -enable-export-obfuscation      导入导出名混淆
+# -compact                        删除多余空格与换行，减小包体
+# -remove-log                     移除 console.* 语句
 
-# Keep options:
-# -keep-property-name: specifies property names that you want to keep
-# -keep-global-name: specifies names that you want to keep in the global scope
-
--enable-property-obfuscation
--enable-toplevel-obfuscation
--enable-filename-obfuscation
--enable-export-obfuscation
+# ---- 保留类（开启混淆后按需补充）----
+# -keep-property-name             保留指定属性名，避免运行时找不到
+# -keep-global-name               保留指定全局名
