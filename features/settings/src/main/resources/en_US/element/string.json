@@ -2,11 +2,11 @@
   "string": [
     {
       "name": "ImportAndExport_explanation_1",
-      "value": "Your accounts are stored locally as a JSON file. You can export it for backup or restore from a backup file."
+      "value": "Backups are encrypted with your passphrase; restoring needs the same one."
     },
     {
       "name": "ImportAndExport_explanation_2",
-      "value": "The imported file must be a valid JSON. Duplicate keys will be skipped automatically."
+      "value": "Lost passphrase means no restore. Plain-text backups still import."
     },
     {
       "name": "ImportAndExport_Button_import",
@@ -14,11 +14,27 @@
     },
     {
       "name": "ImportAndExport_Button_export",
-      "value": "Export key file"
+      "value": "Export encrypted backup"
     },
     {
       "name": "ImportAndExport_title",
-      "value": "Import & Export"
+      "value": "Import / Export keys"
+    },
+    {
+      "name": "ImportAndExport_lastExport",
+      "value": "Last export"
+    },
+    {
+      "name": "ImportAndExport_neverExported",
+      "value": "No backup exported yet"
+    },
+    {
+      "name": "ImportAndExport_exportDone",
+      "value": "Encrypted backup exported"
+    },
+    {
+      "name": "ImportAndExport_unlockFail",
+      "value": "Wrong passphrase or damaged file"
     },
     {
       "name": "About_title",

@@ -30,6 +30,10 @@ export class SettingsKeys {
   static readonly DISCLAIMER_CONFIRMED: string = "disclaimerIsConfirm";
   /** 列表手动排列顺序（密钥序列） */
   static readonly CUSTOM_ORDER: string = "CustomOrder";
+  /** 上次导出备份的时间戳（毫秒），0 或缺失表示从未导出 */
+  static readonly LAST_EXPORT_AT: string = "lastExportAt";
+  /** 上次导出的文件名，仅用于页面提示 */
+  static readonly LAST_EXPORT_FILE: string = "lastExportFile";
 }
 
 /**
@@ -60,6 +64,32 @@ export class SettingsStore {
   }
 
   async putBool(key: string, value: boolean): Promise<void> {
+    await this.pref.put(key, value);
+  }
+
+  async getNumber(key: string, defaultValue: number): Promise<number> {
+    try {
+      const value = await this.pref.get(key, defaultValue);
+      return typeof value === "number" ? value : defaultValue;
+    } catch (e) {
+      return defaultValue;
+    }
+  }
+
+  async putNumber(key: string, value: number): Promise<void> {
+    await this.pref.put(key, value);
+  }
+
+  async getString(key: string, defaultValue: string): Promise<string> {
+    try {
+      const value = await this.pref.get(key, defaultValue);
+      return typeof value === "string" ? value : defaultValue;
+    } catch (e) {
+      return defaultValue;
+    }
+  }
+
+  async putString(key: string, value: string): Promise<void> {
     await this.pref.put(key, value);
   }
 

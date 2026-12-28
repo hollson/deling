@@ -3,424 +3,359 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Open Authenticator · 引导页设计稿</title>
+<title>Open Authenticator · 引导页设计稿 v4</title>
 <style>
   :root{
     --brand:#0067C0;
-    --brand-soft:rgba(0,103,192,.08);
+    --brand-deep:#004E93;
+    --brand-light:#3E93DC;
     --primaryText:#1F2329;
     --secondaryText:#6B7280;
     --line:#E3E9F0;
-    --stage:#EAF3FC;
-    --white:#fff;
-    --canvas:#0E1218;
-    --card:#161B23;
-    --cardLine:#242B36;
-    --muted:#8A94A6;
+    --canvas:#0D1117;
+    --card:#151A22;
+    --cardLine:#232A35;
+    --muted:#8892A2;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{
-    background:var(--canvas);
-    color:#E6EAF0;
+    background:var(--canvas);color:#E6EAF0;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    -webkit-font-smoothing:antialiased;
-    padding:64px 40px 96px;
+    -webkit-font-smoothing:antialiased;padding:64px 40px 100px;
   }
-  .wrap{max-width:1240px;margin:0 auto;}
+  .wrap{max-width:1260px;margin:0 auto;}
 
-  /* ---------- 页头 ---------- */
-  .head{margin-bottom:56px;}
-  .head .kicker{
-    font-size:12px;letter-spacing:3px;text-transform:uppercase;
-    color:#5D8FBF;font-weight:600;margin-bottom:14px;
-  }
+  .head{margin-bottom:58px;}
+  .head .kicker{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#5D8FBF;font-weight:600;margin-bottom:14px;}
   .head h1{font-size:38px;font-weight:600;letter-spacing:-.5px;line-height:1.25;}
-  .head p{margin-top:14px;font-size:15px;line-height:1.75;color:var(--muted);max-width:720px;}
+  .head p{margin-top:14px;font-size:15px;line-height:1.75;color:var(--muted);max-width:780px;}
   .head .tags{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;}
-  .tag{
-    font-size:12px;padding:6px 12px;border-radius:999px;
-    border:1px solid var(--cardLine);color:#9FB0C6;background:#12171F;
-  }
+  .tag{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--cardLine);color:#9FB0C6;background:#11161D;}
 
-  /* ---------- 分组 ---------- */
-  .section{margin-top:72px;}
-  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px;}
-  .section-head .idx{
-    font-size:12px;font-weight:700;letter-spacing:1px;color:var(--brand);
-    background:var(--brand-soft);border-radius:6px;padding:4px 8px;
-  }
+  .section{margin-top:74px;}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:30px;}
+  .section-head .idx{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--brand);background:rgba(0,103,192,.14);border-radius:6px;padding:4px 8px;}
   .section-head h2{font-size:21px;font-weight:600;}
   .section-head .note{font-size:13px;color:var(--muted);margin-left:auto;}
 
   .row{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;}
-
-  /* ---------- 手机框 ---------- */
   .phone-col{width:320px;}
   .phone{
-    position:relative;width:320px;height:692px;border-radius:38px;
-    background:#fff;overflow:hidden;
-    box-shadow:0 30px 60px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08);
+    position:relative;width:320px;height:692px;border-radius:38px;background:#fff;overflow:hidden;
+    box-shadow:0 30px 60px -22px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.07);
   }
   .screen{
     position:absolute;top:0;left:0;width:390px;height:844px;
     transform:scale(.82051);transform-origin:0 0;
-    background:#fff;display:flex;flex-direction:column;
-    font-size:14px;color:var(--primaryText);
+    background:#fff;display:flex;flex-direction:column;font-size:14px;color:var(--primaryText);
   }
-  .statusbar{
-    height:44px;display:flex;align-items:center;justify-content:space-between;
-    padding:0 26px;font-size:12.5px;font-weight:600;color:#1F2329;
-    position:relative;z-index:5;
-  }
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:12.5px;font-weight:600;position:relative;z-index:6;}
+  .statusbar.dark{color:#1F2329;}
+  .statusbar.light{color:#fff;}
   .statusbar .dots{display:flex;gap:5px;align-items:center;}
-  .statusbar .dots i{width:4px;height:4px;border-radius:2px;background:#1F2329;display:block;opacity:.75;}
-  .statusbar .bat{width:18px;height:9px;border:1px solid #1F2329;border-radius:2.5px;position:relative;opacity:.75;}
-  .statusbar .bat::after{content:"";position:absolute;inset:1.5px;right:5px;background:#1F2329;border-radius:1px;}
+  .statusbar .dots i{width:4px;height:4px;border-radius:2px;background:currentColor;opacity:.75;display:block;}
+  .statusbar .bat{width:18px;height:9px;border:1px solid currentColor;border-radius:2.5px;position:relative;opacity:.75;}
+  .statusbar .bat::after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px;}
 
   .caption{margin-top:18px;}
   .caption b{font-size:14px;font-weight:600;display:block;color:#DCE3EC;}
-  .caption span{font-size:12.5px;color:var(--muted);line-height:1.6;display:block;margin-top:4px;}
+  .caption span{font-size:12.5px;color:var(--muted);line-height:1.6;display:block;margin-top:5px;}
 
-  /* ---------- 舞台（页一） ---------- */
-  .stage{
-    position:relative;height:371px;overflow:hidden;flex:none;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .stage-offline{background:linear-gradient(160deg,#EAF3FC 0%,#F7FBFE 60%,#fff 100%);}
-  .stage-open{background:linear-gradient(200deg,#F2F8FE 0%,#fff 70%,#EFF6FD 100%);}
-  .blob{position:absolute;border-radius:50%;}
-  .blob.a{width:280px;height:280px;background:rgba(0,103,192,.05);left:50%;top:50%;transform:translate(-50%,-50%) translate(-86px,-104px);}
-  .blob.b{width:180px;height:180px;background:rgba(0,103,192,.04);left:50%;top:50%;transform:translate(-50%,-50%) translate(104px,96px);}
+  /* 舞台 */
+  .stage{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;}
+  .stage-dark{height:392px;background:linear-gradient(155deg,#0B5DA8 0%,#0067C0 46%,#3E93DC 100%);}
+  .stage-pale{height:392px;background:linear-gradient(180deg,#F5FAFF 0%,#FFFFFF 58%,#EFF6FD 100%);}
+  .skip{position:absolute;top:4px;right:26px;font-size:13px;z-index:7;}
+  .skip.on-dark{color:rgba(255,255,255,.72);}
+  .skip.on-light{color:#9AA4B2;}
 
-  .codecard{
-    position:relative;background:#fff;border:1px solid #E8F0F8;border-radius:20px;
-    padding:16px;box-shadow:0 14px 30px -8px rgba(0,103,192,.12);
-    transform:translate(-10px,6px);
-  }
-  .codecard .rowcells{display:flex;gap:7px;}
-  .codecard .rowcells + .rowcells{margin-top:8px;}
-  .cell{width:34px;height:40px;border-radius:9px;background:#F1F6FB;}
+  .glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 68%);}
+  .ring-w{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.11);}
+  .ring-b{position:absolute;border-radius:50%;border:1px solid rgba(0,103,192,.13);}
 
-  .badge{
-    position:absolute;width:52px;height:52px;border-radius:26px;background:#fff;
-    border:1px solid #E8F0F8;box-shadow:0 8px 18px -6px rgba(0,103,192,.18);
-    display:flex;align-items:center;justify-content:center;
-    transform:translate(88px,-68px);z-index:3;
+  /* 页一：玻璃代码窗 */
+  .glasswin{
+    position:relative;width:274px;border-radius:18px;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.28);
+    backdrop-filter:blur(10px);
+    box-shadow:0 26px 50px -22px rgba(0,0,0,.55);
+    overflow:hidden;z-index:2;
+  }
+  .glasswin .bar{display:flex;align-items:center;gap:6px;padding:13px 15px 11px;border-bottom:1px solid rgba(255,255,255,.14);}
+  .glasswin .bar i{width:7px;height:7px;border-radius:4px;display:block;background:rgba(255,255,255,.42);}
+  .glasswin .bar span{margin-left:auto;font-size:10px;color:rgba(255,255,255,.55);font-family:ui-monospace,Menlo,monospace;letter-spacing:.3px;}
+  .glasswin .code{padding:15px 16px 17px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:25px;}
+  .glasswin .code .k{color:#BBDEFA;}
+  .glasswin .code .f{color:#fff;}
+  .glasswin .code .op{color:rgba(255,255,255,.55);}
+  .glasswin .code .cm{color:rgba(255,255,255,.45);}
+  .osline{
+    position:relative;z-index:2;margin-top:20px;font-size:10.5px;letter-spacing:2px;
+    color:rgba(255,255,255,.55);font-family:ui-monospace,Menlo,monospace;
   }
 
-  /* ---------- 舞台（页二） ---------- */
-  .backcard{position:absolute;width:190px;height:96px;border-radius:18px;}
-  .backcard.one{background:rgba(0,103,192,.05);transform:translate(-8px,-58px) rotate(-9deg);}
-  .backcard.two{background:rgba(0,103,192,.07);transform:translate(12px,62px) rotate(7deg);}
-  .listcard{
-    position:relative;width:182px;background:#fff;border:1px solid #E8F0F8;border-radius:18px;
-    padding:12px 18px;box-shadow:0 14px 30px -8px rgba(0,103,192,.12);z-index:2;
+  /* 页二：同心环 + 圆盘价签 */
+  .diskwrap{position:relative;display:flex;flex-direction:column;align-items:center;z-index:2;}
+  .disk{
+    position:relative;width:150px;height:150px;border-radius:75px;background:#fff;
+    border:1px solid #E2EEF9;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 26px 46px -22px rgba(0,60,120,.42), inset 0 1px 0 rgba(255,255,255,.9);
   }
-  .chip{display:flex;align-items:center;gap:10px;padding:7px 0;}
-  .chip .tick{
-    width:18px;height:18px;border-radius:9px;background:rgba(0,103,192,.1);
-    display:flex;align-items:center;justify-content:center;flex:none;
-  }
-  .chip span{font-size:13px;color:var(--primaryText);}
+  .disk .cur{font-size:18px;color:var(--brand);font-weight:500;margin-bottom:-4px;}
+  .disk .num{font-size:64px;line-height:1;font-weight:600;color:var(--brand);letter-spacing:-3px;font-variant-numeric:tabular-nums;}
+  .disk .sub{margin-top:8px;font-size:10.5px;color:#96A1B0;letter-spacing:.6px;}
+  .chips{display:flex;gap:8px;margin-top:22px;}
+  .chip2{font-size:11.5px;color:#0B5DA8;background:#fff;border:1px solid #DAE8F6;padding:6px 12px;border-radius:999px;}
 
-  /* ---------- 文案区 ---------- */
-  .copy{flex:1;padding:24px 32px 0;display:flex;flex-direction:column;}
-  .copy .tagline{
-    font-size:12px;font-weight:600;color:var(--brand);letter-spacing:1.6px;
-    margin-bottom:12px;
+  /* 页三：盾 + 手机 */
+  .stage-safe{height:380px;background:linear-gradient(155deg,#0B5DA8 0%,#0067C0 46%,#3E93DC 100%);}
+  .shieldwrap{position:relative;width:214px;height:214px;display:flex;align-items:flex-end;justify-content:center;}
+  .shieldbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+  .dev{
+    position:relative;width:114px;height:186px;border-radius:22px;
+    border:2px solid rgba(255,255,255,.62);background:rgba(255,255,255,.10);
+    backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 20px 40px -18px rgba(0,0,0,.55);margin-bottom:14px;
   }
-  .copy h3{font-size:22px;font-weight:500;line-height:32px;letter-spacing:.2px;}
+  .dev .cells{display:flex;flex-direction:column;gap:6px;}
+  .dev .cells .r{display:flex;gap:6px;}
+  .dev .cells .c{width:25px;height:30px;border-radius:7px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.16);}
+  .lockbadge{
+    position:absolute;right:18px;bottom:36px;width:44px;height:44px;border-radius:22px;background:#fff;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px -8px rgba(0,0,0,.5);
+  }
+
+  /* 文案 */
+  .copy{padding:32px 32px 0;display:flex;flex-direction:column;flex:none;}
+  .copy .tagline{font-size:13px;font-weight:700;letter-spacing:3px;margin-bottom:14px;color:var(--brand);}
+  .copy h3{font-size:22px;font-weight:600;line-height:32px;letter-spacing:.2px;white-space:nowrap;}
   .copy p{font-size:14px;line-height:24px;color:var(--secondaryText);margin-top:12px;width:94%;}
 
-  /* ---------- 底部操作区 ---------- */
-  .bottombar{flex:none;padding:10px 24px 20px;}
-  .dotsline{display:flex;gap:6px;justify-content:center;height:10px;align-items:center;margin-bottom:14px;}
-  .dotsline i{height:6px;width:6px;border-radius:3px;background:#DCE1E8;display:block;transition:.2s;}
-  .dotsline i.on{width:20px;background:var(--brand);}
-  .btnrow{display:flex;align-items:center;justify-content:space-between;}
-  .btn{
-    height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;
-    font-size:15px;font-weight:400;border:none;cursor:default;
-  }
-  .btn.ghost{width:36%;color:var(--brand);background:transparent;}
-  .btn.primary{width:56%;background:var(--brand);color:#fff;}
-  .btn.muted{color:var(--secondaryText);}
-  .btn[disabled]{opacity:.6;}
+  /* 条款 */
+  .foot{flex:none;padding:0 26px 22px;}
+  .terms{text-align:center;font-size:12.5px;line-height:21px;color:#8A94A6;}
+  .terms a{color:var(--brand);text-decoration:none;border-bottom:1px solid rgba(0,103,192,.35);}
+  .terms .b{color:#5B6472;}
+  .btn{height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:15px;border:none;width:100%;background:var(--brand);color:#fff;margin-top:18px;}
+  .decline{margin-top:13px;text-align:center;font-size:12px;color:#AEB8C6;}
 
-  /* ---------- 页三：合规 ---------- */
-  .confirm{padding:56px 24px 0;display:flex;flex-direction:column;flex:1;}
-  .logo{
-    width:56px;height:56px;border-radius:14px;background:#fff;border:1px solid #EDF2F7;
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 6px 16px -8px rgba(0,103,192,.35);
-  }
-  .confirm h3{font-size:22px;font-weight:500;margin-top:16px;}
-  .confirm .lead{font-size:14px;line-height:23px;color:var(--secondaryText);margin-top:12px;}
-
-  .legalcard{
-    margin-top:24px;border:1px solid var(--line);border-radius:16px;background:#fff;
-    padding:0 16px;box-shadow:0 8px 20px -14px rgba(0,0,0,.35);
-  }
-  .legalrow{display:flex;align-items:center;gap:12px;padding:14px 0;}
-  .legalrow .ic{
-    width:36px;height:36px;border-radius:18px;background:rgba(0,103,192,.1);
-    display:flex;align-items:center;justify-content:center;flex:none;
-  }
-  .legalrow .txt{flex:1;display:flex;flex-direction:column;gap:2px;}
-  .legalrow .txt b{font-size:15px;font-weight:500;}
-  .legalrow .txt span{font-size:12px;color:var(--secondaryText);}
-  .legalcard hr{border:none;border-top:.5px solid var(--line);margin-left:48px;}
-
-  .agree{display:flex;gap:10px;align-items:flex-start;margin-top:20px;}
-  .agree .box{
-    width:21px;height:21px;border-radius:10.5px;border:1.5px solid #C7CDD6;flex:none;
-    display:flex;align-items:center;justify-content:center;background:transparent;
-  }
-  .agree .box.on{background:var(--brand);border-color:var(--brand);}
-  .agree span{font-size:13px;line-height:20px;color:var(--secondaryText);}
-
-  /* ---------- 上滑面板 ---------- */
+  /* 面板 */
   .sheet-demo{position:relative;}
-  .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:8;}
+  .backdrop{position:absolute;inset:0;background:rgba(10,20,35,.34);z-index:8;}
   .sheet{
-    position:absolute;left:0;right:0;bottom:0;height:calc(844px * .58);background:#fff;
+    position:absolute;left:0;right:0;bottom:0;height:calc(844px * .6);background:#fff;
     border-radius:28px 28px 0 0;z-index:9;display:flex;flex-direction:column;
-    box-shadow:0 -18px 50px -12px rgba(0,0,0,.35);
+    box-shadow:0 -18px 50px -14px rgba(0,0,0,.4);
   }
   .sheet .grab{width:36px;height:4px;border-radius:2px;background:#DDE2E9;margin:8px auto 0;flex:none;}
-  .sheet .bar{
-    display:flex;align-items:center;padding:14px 20px 8px;
-  }
+  .sheet .bar{display:flex;align-items:center;padding:14px 20px 8px;}
   .sheet .bar b{font-size:17px;font-weight:500;flex:1;}
-  .sheet .bar .x{
-    width:24px;height:24px;border-radius:12px;background:#F1F3F6;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .sheet .body{padding:8px 24px 0;overflow:hidden;}
+  .sheet .bar .x{width:24px;height:24px;border-radius:12px;background:#F1F3F6;display:flex;align-items:center;justify-content:center;}
+  .sheet .body{padding:8px 24px 0;}
   .sheet .body p{font-size:14px;line-height:24px;color:#1F2329;margin-bottom:14px;}
-  .sheet .foot{border-top:1px solid #E3E9F0;margin:6px 24px 0;padding-top:14px;font-size:13px;color:var(--secondaryText);}
+  .sheet .foot2{border-top:1px solid #E3E9F0;margin:4px 24px 0;padding-top:14px;font-size:13px;color:var(--secondaryText);}
 
-  /* ---------- 备选变体 ---------- */
-  .variant .stage{height:371px;}
-  .v-solid{background:var(--brand);}
-  .v-solid .ring{position:absolute;border:1px solid rgba(255,255,255,.18);border-radius:50%;}
-  .v-paper{background:#F7F5F0;}
-  .v-rings{background:linear-gradient(180deg,#F4F9FF 0%,#fff 100%);}
-  .v-rings .r{position:absolute;border:1px solid rgba(0,103,192,.14);border-radius:50%;}
-  .bignum{display:flex;gap:10px;position:relative;z-index:2;}
-  .bignum .d{
-    width:44px;height:54px;border-radius:10px;background:#fff;border:1px solid #E7E2D8;
-    display:flex;align-items:center;justify-content:center;
-    font-size:28px;font-weight:600;color:#2A2C2F;
-    font-variant-numeric:tabular-nums;
-    box-shadow:0 10px 24px -14px rgba(0,0,0,.35);
-  }
-  .bignum .gap{width:10px;display:flex;align-items:center;justify-content:center;color:#C9C3B8;font-size:18px;}
-
-  /* ---------- 规格区 ---------- */
   .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;}
   .speccard{background:var(--card);border:1px solid var(--cardLine);border-radius:16px;padding:24px;}
-  .speccard h4{font-size:13px;font-weight:600;color:#9FB0C6;letter-spacing:1px;margin-bottom:18px;text-transform:uppercase;}
-  .swatch{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
-  .swatch i{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.12);display:block;flex:none;}
-  .swatch .n{font-size:13px;color:#D6DEE9;}
-  .swatch .v{font-size:12px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-left:auto;}
-  .typespec{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px dashed #212833;}
+  .speccard h4{font-size:12.5px;font-weight:600;color:#9FB0C6;letter-spacing:1.2px;margin-bottom:18px;text-transform:uppercase;}
+  .swatch{display:flex;align-items:center;gap:12px;margin-bottom:11px;}
+  .swatch i{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.12);display:block;flex:none;}
+  .swatch .n{font-size:12.5px;color:#D6DEE9;}
+  .swatch .v{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;margin-left:auto;}
+  .typespec{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px dashed #212833;}
   .typespec:last-child{border-bottom:none;}
   .typespec .s{color:#E6EAF0;flex:none;}
-  .typespec .d{font-size:12px;color:var(--muted);margin-left:auto;text-align:right;}
-  .principles li{font-size:13.5px;line-height:1.9;color:#B9C4D2;margin-left:16px;margin-bottom:4px;}
+  .typespec .d{font-size:11.5px;color:var(--muted);margin-left:auto;text-align:right;}
+  .principles li{font-size:13px;line-height:1.85;color:#B9C4D2;margin-left:16px;margin-bottom:5px;}
   .principles b{color:#E6EAF0;font-weight:600;}
 
-  .footer{margin-top:80px;padding-top:28px;border-top:1px solid var(--cardLine);font-size:12.5px;color:#5E6878;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  .note-inline{margin-top:22px;font-size:13px;line-height:1.8;color:#8A94A6;background:#12171F;border-left:2px solid #2A3B52;padding:14px 18px;border-radius:0 8px 8px 0;}
+  .note-inline b{color:#D6DEE9;}
+
+  .footer{margin-top:84px;padding-top:28px;border-top:1px solid var(--cardLine);font-size:12.5px;color:#5E6878;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- ================= 页头 ================= -->
   <header class="head">
-    <div class="kicker">Open Authenticator · Onboarding</div>
-    <h1>首启引导页设计稿</h1>
-    <p>两页卖点 + 一页合规确认，全部用容器、圆角、渐变与矢量符号拼成，不依赖任何位图。图形直接取自产品自身元素——六格验证码卡片，比抽象风景更贴定位。</p>
+    <div class="kicker">Open Authenticator · Onboarding v4</div>
+    <h1>首启引导 · 三页一特性</h1>
+    <p>海报图重做为系列构图：统一同心环与光晕，开源页用蓝底玻璃代码窗，免费页用环心圆盘价签，安全页沿用盾与手机。文案改为书面语，去掉口语化表述。</p>
     <div class="tags">
-      <span class="tag">扁平化</span>
-      <span class="tag">纯代码图形</span>
-      <span class="tag">单色系</span>
-      <span class="tag">390 × 844</span>
-      <span class="tag">品牌色 #0067C0</span>
+      <span class="tag">三页 · 一页一特性</span>
+      <span class="tag">同心环系列构图</span>
+      <span class="tag">书面文案</span>
+      <span class="tag">纯矢量</span>
     </div>
   </header>
 
-  <!-- ================= 一、现行方案 ================= -->
+  <!-- ================= 一、三页 ================= -->
   <section class="section">
     <div class="section-head">
       <span class="idx">01</span>
-      <h2>现行方案 · 三页</h2>
-      <span class="note">已落地为 ArkUI 代码</span>
+      <h2>开源 / 免费 / 安全</h2>
+      <span class="note">左滑切换，"跳过"在右上角</span>
     </div>
 
     <div class="row">
 
-      <!-- 页一 -->
+      <!-- 页一：开源 -->
       <div class="phone-col">
         <div class="phone">
           <div class="screen">
-            <div class="statusbar"><span>9:41</span>
+            <div class="statusbar light"><span>9:41</span>
               <div class="dots"><i></i><i></i><i></i><div class="bat"></div></div>
             </div>
-            <div class="stage stage-offline">
-              <div class="blob a"></div>
-              <div class="blob b"></div>
-              <div class="codecard">
-                <div class="rowcells"><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
-                <div class="rowcells"><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
-              </div>
-              <div class="badge">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 2.6 4.6 5.4v6.1c0 4.6 3.1 8.5 7.4 9.9 4.3-1.4 7.4-5.3 7.4-9.9V5.4L12 2.6Z" stroke="#0067C0" stroke-width="1.7" stroke-linejoin="round"/>
-                  <path d="M9.2 11.8h5.6v4.4H9.2z" stroke="#0067C0" stroke-width="1.5"/>
-                  <path d="M10.4 11.8v-1.5a1.6 1.6 0 0 1 3.2 0v1.5" stroke="#0067C0" stroke-width="1.5"/>
-                </svg>
+            <div class="stage stage-dark">
+              <span class="skip on-dark">跳过</span>
+              <div class="glow" style="width:400px;height:400px;left:50%;top:50%;transform:translate(-50%,-52%)"></div>
+              <div class="ring-w" style="width:290px;height:290px;left:50%;top:50%;transform:translate(-50%,-52%)"></div>
+              <div class="ring-w" style="width:372px;height:372px;left:50%;top:50%;transform:translate(-50%,-52%)"></div>
+              <div style="display:flex;flex-direction:column;align-items:center;position:relative;z-index:2">
+                <div class="glasswin">
+                  <div class="bar"><i></i><i></i><i></i><span>totp.ts</span></div>
+                  <div class="code">
+                    <div><span class="k">export const</span> <span class="f">totp</span> <span class="op">=</span> <span class="op">(</span><span class="f">secret</span><span class="op">)</span> <span class="op">=&gt;</span></div>
+                    <div>&nbsp;&nbsp;<span class="f">hmac</span><span class="op">(</span><span class="f">secret</span><span class="op">,</span> <span class="f">step</span><span class="op">(</span><span class="f">now</span><span class="op">))</span></div>
+                    <div><span class="cm">// no network · no cloud</span></div>
+                  </div>
+                </div>
+                <div class="osline">APACHE-2.0　·　OPEN SOURCE</div>
               </div>
             </div>
             <div class="copy">
-              <div class="tagline">离线优先</div>
-              <h3>密钥只存在这台手机上</h3>
-              <p>不上传云端，不联网同步，也没有任何服务器。</p>
+              <div class="tagline">开　源</div>
+              <h3>代码开源，逐行可审</h3>
+              <p>全部源码随附发布，算法、加密与存储实现均可查证。</p>
             </div>
-            <div class="bottombar">
-              <div class="dotsline"><i class="on"></i><i></i><i></i></div>
-              <div class="btnrow">
-                <button class="btn ghost">跳过</button>
-                <button class="btn primary">下一步</button>
+            <div style="flex:1"></div>
+            <div style="flex:none;padding:0 26px 24px">
+              <div style="display:flex;gap:6px;justify-content:center;align-items:center;height:10px">
+                <i style="height:6px;width:20px;border-radius:3px;background:#0067C0;display:block"></i>
+                <i style="height:6px;width:6px;border-radius:3px;background:#D5DDE7;display:block"></i>
+                <i style="height:6px;width:6px;border-radius:3px;background:#D5DDE7;display:block"></i>
               </div>
             </div>
           </div>
         </div>
         <div class="caption">
-          <b>1 / 3　离线安全</b>
-          <span>验证码卡（三位两行）+ 错位锁徽章，图形即产品。</span>
+          <b>1 / 3　开源</b>
+          <span>蓝底 + 同心环 + 玻璃代码窗，窗下只留一行许可证字样。</span>
         </div>
       </div>
 
-      <!-- 页二 -->
+      <!-- 页二：免费 -->
       <div class="phone-col">
         <div class="phone">
           <div class="screen">
-            <div class="statusbar"><span>9:41</span>
+            <div class="statusbar dark"><span>9:41</span>
               <div class="dots"><i></i><i></i><i></i><div class="bat"></div></div>
             </div>
-            <div class="stage stage-open">
-              <div class="backcard one"></div>
-              <div class="backcard two"></div>
-              <div class="listcard">
-                <div class="chip">
-                  <div class="tick">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7.5" stroke="#0067C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  </div><span>无广告</span>
+            <div class="stage stage-pale">
+              <span class="skip on-light">跳过</span>
+              <div class="ring-b" style="width:290px;height:290px;left:50%;top:50%;transform:translate(-50%,-52%)"></div>
+              <div class="ring-b" style="width:372px;height:372px;left:50%;top:50%;transform:translate(-50%,-52%)"></div>
+              <div class="diskwrap">
+                <div class="disk">
+                  <div class="cur">¥</div>
+                  <div class="num">0</div>
+                  <div class="sub">永久免费 · Apache-2.0</div>
                 </div>
-                <div class="chip">
-                  <div class="tick">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7.5" stroke="#0067C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  </div><span>无内购</span>
-                </div>
-                <div class="chip">
-                  <div class="tick">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7.5" stroke="#0067C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  </div><span>无统计</span>
+                <div class="chips">
+                  <span class="chip2">无广告</span>
+                  <span class="chip2">无内购</span>
+                  <span class="chip2">无统计</span>
                 </div>
               </div>
             </div>
             <div class="copy">
-              <div class="tagline">开源免费</div>
-              <h3>代码公开，谁都能审</h3>
-              <p>没有内购，没有广告，也不做数据统计。</p>
+              <div class="tagline">免　费</div>
+              <h3>永久免费，无广告、无内购</h3>
+              <p>不设付费项，不投放广告，不采集使用统计。</p>
             </div>
-            <div class="bottombar">
-              <div class="dotsline"><i></i><i class="on"></i><i></i></div>
-              <div class="btnrow">
-                <button class="btn ghost">跳过</button>
-                <button class="btn primary">下一步</button>
+            <div style="flex:1"></div>
+            <div style="flex:none;padding:0 26px 24px">
+              <div style="display:flex;gap:6px;justify-content:center;align-items:center;height:10px">
+                <i style="height:6px;width:6px;border-radius:3px;background:#D5DDE7;display:block"></i>
+                <i style="height:6px;width:20px;border-radius:3px;background:#0067C0;display:block"></i>
+                <i style="height:6px;width:6px;border-radius:3px;background:#D5DDE7;display:block"></i>
               </div>
             </div>
           </div>
         </div>
         <div class="caption">
-          <b>2 / 3　开源免费</b>
-          <span>三张卡斜叠，前卡是一张"没有什么"的清单。</span>
+          <b>2 / 3　免费</b>
+          <span>环心白色圆盘托住 ¥0，下方三枚标签，浅底做呼吸。</span>
         </div>
       </div>
 
-      <!-- 页三 -->
+      <!-- 页三：安全 -->
       <div class="phone-col">
         <div class="phone">
-          <div class="screen confirm">
-            <div class="logo">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2.4 4.4 5.3v6.2c0 4.7 3.2 8.7 7.6 10.1 4.4-1.4 7.6-5.4 7.6-10.1V5.3L12 2.4Z" fill="#0067C0"/>
-                <path d="M10.2 11.5h3.6v3.4h-3.6z" fill="#fff"/>
-                <path d="M10.9 11.5v-1.2a1.1 1.1 0 0 1 2.2 0v1.2" stroke="#fff" stroke-width="1.2"/>
-                <path d="M10.1 13.2l.9.9 1.6-1.7" stroke="#0067C0" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+          <div class="screen">
+            <div class="statusbar light"><span>9:41</span>
+              <div class="dots"><i></i><i></i><i></i><div class="bat"></div></div>
             </div>
-            <h3>开始前，先确认两件事</h3>
-            <p class="lead">本应用不收集你的账号信息；卸载后，密钥会被删除且无法恢复。</p>
-
-            <div class="legalcard">
-              <div class="legalrow">
-                <div class="ic">
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 2.6 4.6 5.4v6.1c0 4.6 3.1 8.5 7.4 9.9 4.3-1.4 7.4-5.3 7.4-9.9V5.4L12 2.6Z" stroke="#0067C0" stroke-width="1.7" stroke-linejoin="round"/>
+            <div class="stage stage-safe">
+              <div class="glow" style="width:400px;height:400px;left:50%;top:50%;transform:translate(-50%,-54%)"></div>
+              <div class="ring-w" style="width:284px;height:284px;left:50%;top:50%;transform:translate(-50%,-54%)"></div>
+              <div class="ring-w" style="width:360px;height:360px;left:50%;top:50%;transform:translate(-50%,-54%)"></div>
+              <div class="shieldwrap">
+                <div class="shieldbg">
+                  <svg width="214" height="214" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 1.9 3.4 5v6.9c0 5.2 3.6 9.9 8.6 11.4 5-1.5 8.6-6.2 8.6-11.4V5L12 1.9Z"
+                          fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.34)" stroke-width=".58" stroke-linejoin="round"/>
                   </svg>
                 </div>
-                <div class="txt"><b>隐私政策</b><span>数据只留在你的手机上</span></div>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#BFBFBF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-              <hr>
-              <div class="legalrow">
-                <div class="ic">
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
-                    <path d="M7 3.5h7.5L18.5 7v13.5h-11.5z" stroke="#0067C0" stroke-width="1.7" stroke-linejoin="round"/>
-                    <path d="M14 3.8V7.5h3.7M9.4 11h6M9.4 14.5h6" stroke="#0067C0" stroke-width="1.5" stroke-linecap="round"/>
+                <div class="dev">
+                  <div class="cells">
+                    <div class="r"><div class="c"></div><div class="c"></div><div class="c"></div></div>
+                    <div class="r"><div class="c"></div><div class="c"></div><div class="c"></div></div>
+                  </div>
+                </div>
+                <div class="lockbadge">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2.6 4.6 5.4v6.1c0 4.6 3.1 8.5 7.4 9.9 4.3-1.4 7.4-5.3 7.4-9.9V5.4L12 2.6Z" fill="#0067C0"/>
+                    <path d="M10.3 11.7h3.4v3.3h-3.4z" fill="#fff"/>
+                    <path d="M11 11.7v-1.1a1 1 0 0 1 2 0v1.1" stroke="#fff" stroke-width="1.1"/>
                   </svg>
                 </div>
-                <div class="txt"><b>用户协议</b><span>使用条款与免责说明</span></div>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#BFBFBF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
             </div>
-
-            <div class="agree">
-              <div class="box on">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-              <span>我已阅读并同意《隐私政策》和《用户协议》</span>
+            <div class="copy">
+              <div class="tagline">安　全</div>
+              <h3>本地密钥，绝不上传</h3>
+              <p>数据不上传云端，不进行网络同步，服务端不持有任何副本。</p>
             </div>
 
             <div style="flex:1"></div>
-            <div style="padding-bottom:20px">
-              <div class="dotsline"><i></i><i></i><i class="on"></i></div>
-              <div class="btnrow">
-                <button class="btn ghost muted">不同意</button>
-                <button class="btn primary">同意并继续</button>
+
+            <div class="foot">
+              <div class="terms">
+                继续即表示你已阅读并同意 <a>《用户协议》</a> 与 <a>《隐私政策》</a><br>
+                <span class="b">本应用不收集、不上传任何账号信息</span>
               </div>
+              <button class="btn">同意并继续</button>
+              <div class="decline">不同意并退出</div>
             </div>
           </div>
         </div>
         <div class="caption">
-          <b>3 / 3　合规确认</b>
-          <span>未勾选时主按钮禁用（60% 不透明度、点不动）。</span>
+          <b>3 / 3　安全 + 条款</b>
+          <span>盾包手机，条款两行居中，链接点开半屏内容页。</span>
         </div>
       </div>
 
-      <!-- 上滑面板态 -->
+      <!-- 面板 -->
       <div class="phone-col">
         <div class="phone sheet-demo">
           <div class="screen">
-            <div class="statusbar"><span>9:41</span>
+            <div class="statusbar light"><span>9:41</span>
               <div class="dots"><i></i><i></i><i></i><div class="bat"></div></div>
             </div>
-            <div class="stage stage-offline" style="height:260px"></div>
+            <div class="stage stage-safe" style="height:200px"></div>
             <div class="backdrop"></div>
             <div class="sheet">
               <div class="grab"></div>
@@ -435,110 +370,79 @@
                 <p>仅当你手动点击"检查更新"时，才会向 GitHub 公开接口请求最新版本号，请求不携带账号或设备标识。</p>
                 <p>卸载应用后，本地保存的数据将随之删除。</p>
               </div>
-              <div class="foot">如有疑问，可发邮件至 hollson@qq.com</div>
+              <div class="foot2">如有疑问，可发邮件至 hollson@qq.com</div>
             </div>
           </div>
         </div>
         <div class="caption">
-          <b>条款上滑面板</b>
-          <span>半屏（MEDIUM）起，可上拉全屏，带拖拽条与关闭按钮。</span>
+          <b>点链接 → 半屏面板</b>
+          <span>不离开引导流程，可上拉全屏阅读。</span>
         </div>
       </div>
 
+    </div>
+
+    <div class="note-inline">
+      <b>海报构图统一：</b>三页共用"同心环 + 光晕 + 居中式立体卡片"一套骨架，页一与页三用品牌蓝渐变（重），页二用浅蓝白渐变（轻），形成重—轻—重的节奏；图形都放大到 150–274 宽，视觉重心居中，不再出现小图飘在中间的情况。
     </div>
   </section>
 
-  <!-- ================= 二、页一备选 ================= -->
+  <!-- ================= 二、文案对照 ================= -->
   <section class="section">
     <div class="section-head">
       <span class="idx">02</span>
-      <h2>页一 · 三个备选方向</h2>
-      <span class="note">同一主张，三种视觉重量</span>
+      <h2>文案定稿</h2>
+      <span class="note">书面语、一句话说清事实</span>
     </div>
 
     <div class="row">
+      <div style="flex:1;min-width:420px;background:#fff;border-radius:20px;padding:36px 34px;color:#1F2329;box-shadow:0 20px 50px -30px rgba(0,0,0,.9);font-family:-apple-system,'PingFang SC',sans-serif">
+        <div style="display:flex;flex-direction:column;gap:22px">
 
-      <!-- A 实色 -->
-      <div class="phone-col variant">
-        <div class="phone">
-          <div class="screen">
-            <div class="stage v-solid">
-              <div class="ring" style="width:360px;height:360px;transform:translate(-60px,-70px)"></div>
-              <div class="ring" style="width:260px;height:260px;transform:translate(70px,60px)"></div>
-              <svg width="86" height="86" viewBox="0 0 24 24" fill="none" style="position:relative;z-index:2">
-                <path d="M12 2.2 3.8 5.2v6.6c0 5 3.4 9.3 8.2 10.8 4.8-1.5 8.2-5.8 8.2-10.8V5.2L12 2.2Z" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>
-                <path d="M9.6 11.6h4.8v4H9.6z" stroke="#fff" stroke-width="1.3"/>
-                <path d="M10.7 11.6v-1.4a1.3 1.3 0 0 1 2.6 0v1.4" stroke="#fff" stroke-width="1.3"/>
-              </svg>
-            </div>
-            <div class="copy">
-              <div class="tagline">A · 实色海报</div>
-              <h3>密钥只存在这台手机上</h3>
-              <p>整版品牌蓝，只用一层级细线，主张最硬。</p>
-            </div>
-            <div class="bottombar">
-              <div class="dotsline"><i class="on"></i><i></i><i></i></div>
-              <div class="btnrow"><button class="btn ghost">跳过</button><button class="btn primary">下一步</button></div>
+          <div>
+            <div style="font-size:11px;letter-spacing:2px;color:#0067C0;font-weight:700;margin-bottom:6px">页 1　开　源</div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45">代码开源，逐行可审</div>
+            <div style="font-size:13.5px;color:#6B7280;margin-top:6px">全部源码随附发布，算法、加密与存储实现均可查证。</div>
+          </div>
+
+          <div style="height:1px;background:#EDF2F8"></div>
+
+          <div>
+            <div style="font-size:11px;letter-spacing:2px;color:#0067C0;font-weight:700;margin-bottom:6px">页 2　免　费</div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45">永久免费，无广告、无内购</div>
+            <div style="font-size:13.5px;color:#6B7280;margin-top:6px">不设付费项，不投放广告，不采集使用统计。</div>
+          </div>
+
+          <div style="height:1px;background:#EDF2F8"></div>
+
+          <div>
+            <div style="font-size:11px;letter-spacing:2px;color:#0067C0;font-weight:700;margin-bottom:6px">页 3　安　全</div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45">本地密钥，绝不上传</div>
+            <div style="font-size:13.5px;color:#6B7280;margin-top:6px">数据不上传云端，不进行网络同步，服务端不持有任何副本。</div>
+          </div>
+
+          <div style="height:1px;background:#EDF2F8"></div>
+
+          <div>
+            <div style="font-size:11px;letter-spacing:2px;color:#0067C0;font-weight:700;margin-bottom:6px">页 3　条款两行</div>
+            <div style="font-size:14px;line-height:1.8;color:#8A94A6">
+              继续即表示你已阅读并同意 <span style="color:#0067C0;border-bottom:1px solid rgba(0,103,192,.35)">《用户协议》</span> 与 <span style="color:#0067C0;border-bottom:1px solid rgba(0,103,192,.35)">《隐私政策》</span><br>
+              <span style="color:#5B6472">本应用不收集、不上传任何账号信息</span>
             </div>
           </div>
+
         </div>
-        <div class="caption"><b>A　实色海报</b><span>视觉最强，代价是整屏都是品牌色，长期看略重。</span></div>
       </div>
 
-      <!-- B 大数字 -->
-      <div class="phone-col variant">
-        <div class="phone">
-          <div class="screen">
-            <div class="stage v-paper">
-              <div class="bignum">
-                <div class="d">4</div><div class="d">2</div><div class="d">8</div>
-                <div class="gap">·</div>
-                <div class="d">3</div><div class="d">9</div><div class="d">1</div>
-              </div>
-            </div>
-            <div class="copy">
-              <div class="tagline">B · 大号数字</div>
-              <h3>密钥只存在这台手机上</h3>
-              <p>把验证码放大成主角，一眼明白这产品是干嘛的。</p>
-            </div>
-            <div class="bottombar">
-              <div class="dotsline"><i class="on"></i><i></i><i></i></div>
-              <div class="btnrow"><button class="btn ghost">跳过</button><button class="btn primary">下一步</button></div>
-            </div>
-          </div>
-        </div>
-        <div class="caption"><b>B　大号数字</b><span>最直观；但数字会过期心智，且偏暖色，与工具理性气质略冲突。</span></div>
+      <div class="speccard" style="flex:0 0 320px">
+        <h4>写作原则</h4>
+        <ul class="principles">
+          <li><b>用书面语</b>：不说"一分钱不收""谁都能审"，改为"永久免费""可逐行审计"。</li>
+          <li><b>主语明确</b>：以"本应用 / 密钥 / 代码"为陈述对象，不用"你的"堆砌。</li>
+          <li><b>一条一句</b>：每句只陈述一个事实，用顿号并列，不写感叹与口语。</li>
+          <li><b>承诺不越界</b>：条款第二行只重复隐私政策已有内容，不新增承诺。</li>
+        </ul>
       </div>
-
-      <!-- C 同心环 -->
-      <div class="phone-col variant">
-        <div class="phone">
-          <div class="screen">
-            <div class="stage v-rings">
-              <div class="r" style="width:120px;height:120px"></div>
-              <div class="r" style="width:200px;height:200px"></div>
-              <div class="r" style="width:290px;height:290px"></div>
-              <div style="position:relative;width:72px;height:72px;border-radius:36px;background:#fff;border:1px solid #E8F0F8;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -12px rgba(0,103,192,.3)">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 2.6 4.6 5.4v6.1c0 4.6 3.1 8.5 7.4 9.9 4.3-1.4 7.4-5.3 7.4-9.9V5.4L12 2.6Z" fill="#0067C0"/>
-                  <path d="M10.3 11.6h3.4v3.2h-3.4z" fill="#fff"/>
-                </svg>
-              </div>
-            </div>
-            <div class="copy">
-              <div class="tagline">C · 同心环</div>
-              <h3>密钥只存在这台手机上</h3>
-              <p>同心环暗示"封闭、不外扩"，抽象但克制。</p>
-            </div>
-            <div class="bottombar">
-              <div class="dotsline"><i class="on"></i><i></i><i></i></div>
-              <div class="btnrow"><button class="btn ghost">跳过</button><button class="btn primary">下一步</button></div>
-            </div>
-          </div>
-        </div>
-        <div class="caption"><b>C　同心环</b><span>最抽象、最轻；图形与产品功能的关联弱，需要文案兜。</span></div>
-      </div>
-
     </div>
   </section>
 
@@ -551,50 +455,50 @@
     </div>
 
     <div class="specs">
-
       <div class="speccard">
         <h4>色板</h4>
         <div class="swatch"><i style="background:#0067C0"></i><span class="n">品牌蓝</span><span class="v">#0067C0</span></div>
+        <div class="swatch"><i style="background:#0B5DA8"></i><span class="n">渐变起点</span><span class="v">#0B5DA8</span></div>
+        <div class="swatch"><i style="background:#3E93DC"></i><span class="n">渐变终点</span><span class="v">#3E93DC</span></div>
         <div class="swatch"><i style="background:#1F2329"></i><span class="n">主文字</span><span class="v">#1F2329</span></div>
         <div class="swatch"><i style="background:#6B7280"></i><span class="n">次级文字</span><span class="v">#6B7280</span></div>
-        <div class="swatch"><i style="background:#E3E9F0"></i><span class="n">分隔线</span><span class="v">#E3E9F0</span></div>
-        <div class="swatch"><i style="background:#EAF3FC"></i><span class="n">舞台底</span><span class="v">#EAF3FC</span></div>
+        <div class="swatch"><i style="background:#F5FAFF"></i><span class="n">浅底起点</span><span class="v">#F5FAFF</span></div>
       </div>
 
       <div class="speccard">
         <h4>字号</h4>
-        <div class="typespec"><span class="s" style="font-size:22px;font-weight:500">22</span><span class="d">页标题 / Medium / 行高 32</span></div>
-        <div class="typespec"><span class="s" style="font-size:15px">15</span><span class="d">按钮文字 / 条款标题</span></div>
-        <div class="typespec"><span class="s" style="font-size:14px">14</span><span class="d">正文 / 行高 24</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">13</span><span class="d">勾选说明 / 邮箱</span></div>
-        <div class="typespec"><span class="s" style="font-size:12px;letter-spacing:1.6px;color:#5D8FBF">12</span><span class="d">标签（字距 1.6）/ 副描述</span></div>
+        <div class="typespec"><span class="s" style="font-size:22px;font-weight:600">22</span><span class="d">页标题 / 600 / 行高 32 / 单行不折行</span></div>
+        <div class="typespec"><span class="s" style="font-size:15px">15</span><span class="d">按钮文字</span></div>
+        <div class="typespec"><span class="s" style="font-size:14px">14</span><span class="d">说明正文 / 行高 24</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px;font-weight:700;letter-spacing:3px;color:#0067C0">13</span><span class="d">标签（字距 3）/ 跳过</span></div>
+        <div class="typespec"><span class="s" style="font-size:12.5px">12.5</span><span class="d">条款两行 / 行高 21</span></div>
+        <div class="typespec"><span class="s" style="font-size:11px;font-family:monospace">11</span><span class="d">代码行 / 等宽 / 行高 25</span></div>
       </div>
 
       <div class="speccard">
         <h4>组件</h4>
-        <div class="typespec"><span class="s" style="font-size:13px">按钮</span><span class="d">高 48 · 圆角 24（=高度/2）</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">进度条</span><span class="d">高 6 · 当前 20 / 未选 6 · 圆角 3</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">验证码卡</span><span class="d">圆角 20 · 内边距 16 · 格 34×40 圆角 9</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">条款卡</span><span class="d">圆角 16 · 行内边距 14 · 图标 36</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">舞台高度</span><span class="d">屏高 44% · 渐变 160° / 200°</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">玻璃代码窗</span><span class="d">274 宽 · 圆角 18 · 白 10% 底 / 28% 描边</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">圆盘价签</span><span class="d">150 直径 · 白底 · 数字 64</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">同心环</span><span class="d">290 / 372 · 深底白 11% / 浅底蓝 13%</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">盾牌</span><span class="d">214 · 白 10% 填充 / 34% 描边</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">主按钮</span><span class="d">100% 宽 · 高 48 · 圆角 24</span></div>
       </div>
 
       <div class="speccard principles">
         <h4>设计原则</h4>
         <ul>
-          <li><b>图形取自产品本身</b>：验证码卡、锁、清单，不用抽象风景图。</li>
-          <li><b>不引位图</b>：容器 + 圆角 + 渐变 + 矢量符号，省体积、不糊边。</li>
-          <li><b>一页一个主张</b>：标签一句话，标题一句话，正文一句话。</li>
-          <li><b>说人话</b>：用"没有内购、没有广告、不做统计"，不写"可审计"。</li>
+          <li><b>一套骨架</b>：同心环 + 光晕 + 居中卡片，三页共用。</li>
+          <li><b>图形即证据</b>：代码窗证开源，圆盘 ¥0 证免费，盾证安全。</li>
+          <li><b>重轻相间</b>：蓝、白、蓝交替，滑动有节奏。</li>
+          <li><b>书面表达</b>：标题一行不折行，说明一句一个事实。</li>
         </ul>
       </div>
-
     </div>
   </section>
 
   <div class="footer">
-    <span>Open Authenticator · 首启引导设计稿 · v1</span>
-    <span>390 × 844 基准 · 品牌色 #0067C0 · 全部图形为矢量</span>
+    <span>Open Authenticator · 引导页设计稿 v4 · 历史版本 v1 / v2 同目录</span>
+    <span>390 × 844 · 全部图形为矢量，无位图</span>
   </div>
 
 </div>

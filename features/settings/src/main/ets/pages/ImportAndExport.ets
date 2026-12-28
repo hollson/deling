@@ -14,12 +14,26 @@
  * limitations under the License.
  */
 
-import  { picker } from '@kit.CoreFileKit';
-import { JumpToApp, Logger, SecretStore, ISecretItem, showErrorToast, ErrorCode } from "utils";
+import { picker } from '@kit.CoreFileKit';
+import {
+  JumpToApp,
+  Logger,
+  SecretStore,
+  ISecretItem,
+  SettingsStore,
+  SettingsKeys,
+  encryptBackup,
+  decryptBackup,
+  isEncryptedBackup,
+  getStringSafe,
+  showToastSafe,
+  showErrorToast,
+  ErrorCode
+} from "utils";
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
 import { Constants } from "../common/Constants";
-import { AppButton, BackButton } from "ui";
+import { AppButton, BackButton, PassphraseDialog } from "ui";
 
 const TAG: string = "ImportAndExport"
 
@@ -30,7 +44,48 @@ struct ImportAndExport {
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
   private store: SecretStore = SecretStore.get(this.context);
-  private jumpToApp = new JumpToApp(this.context)
+  private settings: SettingsStore = SettingsStore.get(this.context);
+  private jumpToApp: JumpToApp = new JumpToApp(this.context);
+  /** 已读到但尚未解密的备份文本，口令弹窗确认后消费 */
+  private pendingEncrypted: string = "";
+  /** 上次导出时间戳（毫秒），0 表示从未导出 */
+  @State lastExportAt: number = 0;
+  /** 上次导出的文件名，供用户在文件管理里按名查找 */
+  @State lastExportFile: string = "";
+
+  aboutToAppear(): void {
+    this.loadLastExport();
+  }
+
+  private async loadLastExport(): Promise<void> {
+    this.lastExportAt = await this.settings.getNumber(SettingsKeys.LAST_EXPORT_AT, 0);
+    this.lastExportFile = await this.settings.getString(SettingsKeys.LAST_EXPORT_FILE, "");
+  }
+
+  /** 导出前设置口令，确认后才拉起保存面板，避免两个弹层叠加 */
+  private setPassDialog: CustomDialogController = new CustomDialogController({
+    builder: PassphraseDialog({
+      mode: "set",
+      confirm: (passphrase: string) => {
+        this.onExport(passphrase);
+      }
+    }),
+    customStyle: true
+  });
+
+  /** 导入加密备份时输入口令 */
+  private unlockDialog: CustomDialogController = new CustomDialogController({
+    builder: PassphraseDialog({
+      mode: "unlock",
+      cancel: () => {
+        this.pendingEncrypted = "";
+      },
+      confirm: (passphrase: string) => {
+        this.onSubmitPassphrase(passphrase);
+      }
+    }),
+    customStyle: true
+  });
 
   @Builder
   NavTitle(title: Resource) {
@@ -51,7 +106,24 @@ struct ImportAndExport {
     .justifyContent(FlexAlign.Start)
   }
 
-  // 导入：整份读入后交给仓库，格式非法整份拒绝、同密钥跳过
+  private formatDate(ms: number): string {
+    const date: Date = new Date(ms);
+    return `${date.getFullYear()}-${this.pad2(date.getMonth() + 1)}-${this.pad2(date.getDate())}`;
+  }
+
+  private pad2(value: number): string {
+    return `${value}`.padStart(2, "0");
+  }
+
+  /** 文件名 = 应用名 + 导出时刻，脱离开应用也认得出是什么；精确到分钟，基本上不会重名 */
+  private backupFileName(): string {
+    const now: Date = new Date();
+    const day: string = `${now.getFullYear()}${this.pad2(now.getMonth() + 1)}${this.pad2(now.getDate())}`;
+    const time: string = `${this.pad2(now.getHours())}${this.pad2(now.getMinutes())}`;
+    return `OpenAuthenticator_${day}_${time}.json`;
+  }
+
+  // 导入：先判格式，加密备份走口令弹窗，明文备份直接整份校验入库
   private async onImport(): Promise<void> {
     const options: picker.DocumentSelectOptions = new picker.DocumentSelectOptions();
     options.maxSelectNumber = 1;
@@ -61,6 +133,9 @@ struct ImportAndExport {
     let content: string = "";
     try {
       const selected: string[] = await documentPicker.select(options);
+      if (selected.length === 0) {
+        return;
+      }
       const file: fs.File = await fs.open(selected[0], fs.OpenMode.READ_ONLY);
       try {
         content = await fs.readText(file.path);
@@ -73,34 +148,78 @@ struct ImportAndExport {
       return;
     }
 
+    const text: string = content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
+    if (isEncryptedBackup(text)) {
+      this.pendingEncrypted = text;
+      this.unlockDialog.open();
+      return;
+    }
+    await this.applyImport(text);
+  }
+
+  /** 口令确认后解密再入库；解密失败多为口令错误或文件损坏 */
+  private async onSubmitPassphrase(passphrase: string): Promise<void> {
+    const encrypted: string = this.pendingEncrypted;
+    this.pendingEncrypted = "";
+    let plain: string = "";
     try {
-      await this.store.importItems(content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim());
+      plain = await decryptBackup(encrypted, passphrase);
+    } catch (e) {
+      showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_unlockFail'));
+      this.logger.error(Constants.DOMAIN, TAG, "decrypt failed: %{public}s", String(e));
+      return;
+    }
+    await this.applyImport(plain.trim());
+  }
+
+  /** 整份校验入库：格式非法整份拒绝，同密钥跳过，成功即退页由 dataVersion 广播刷新列表 */
+  private async applyImport(text: string): Promise<void> {
+    try {
+      await this.store.importItems(text);
     } catch (e) {
       showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
       this.logger.error(Constants.DOMAIN, TAG, "import fatal: %{public}s", String(e));
       return;
     }
-    // 导入成功即退页，列表由 dataVersion 广播自行刷新
     this.pathStack.pop();
   }
 
-  // 导出：写内存里的权威数据，保证导出内容与列表所见的完全一致
-  private async onExport(): Promise<void> {
+  // 导出：读内存里的权威数据，用口令加密后落盘；文件名带时间，不暴露内容性质
+  private async onExport(passphrase: string): Promise<void> {
+    const fileName: string = this.backupFileName();
     const options: picker.DocumentSaveOptions = new picker.DocumentSaveOptions();
-    options.newFileNames = ["secret.json"];
+    options.newFileNames = [fileName];
     options.fileSuffixChoices = ['.json'];
     const documentPicker: picker.DocumentViewPicker = new picker.DocumentViewPicker(this.context);
 
+    let saved: string[] = [];
     try {
-      const saved: string[] = await documentPicker.save(options);
+      saved = await documentPicker.save(options);
+    } catch (e) {
+      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
+      this.logger.error(Constants.DOMAIN, TAG, "save panel fatal: %{public}s", String(e));
+      return;
+    }
+    if (saved.length === 0) {
+      return;
+    }
+
+    try {
       const items: ISecretItem[] = await this.store.list();
-      const file: fs.File = await fs.open(saved[0], fs.OpenMode.READ_WRITE);
+      const encrypted: string = await encryptBackup(JSON.stringify(items, null, 2), passphrase);
+      const file: fs.File = await fs.open(saved[0], fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
       try {
-        await fs.write(file.fd, JSON.stringify(items, null, 2));
+        await fs.write(file.fd, encrypted);
       } finally {
         fs.closeSync(file.fd);
       }
-      this.jumpToApp.app("com.huawei.hmos.files", "EntryAbility");
+      const now: number = Date.now();
+      await this.settings.putNumber(SettingsKeys.LAST_EXPORT_AT, now);
+      await this.settings.putString(SettingsKeys.LAST_EXPORT_FILE, fileName);
+      this.lastExportAt = now;
+      this.lastExportFile = fileName;
+      // 只提示不跳转：跳文件管理会吃掉 toast，也打断用户继续操作
+      showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_exportDone'));
     } catch (e) {
       showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "export fatal: %{public}s", String(e));
@@ -143,7 +262,7 @@ struct ImportAndExport {
             label: $r('app.string.ImportAndExport_Button_export'),
             variant: 'secondary',
             onTap: () => {
-              this.onExport();
+              this.setPassDialog.open();
             }
           })
             .width("100%")
@@ -151,6 +270,37 @@ struct ImportAndExport {
         }
         .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN })
         .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
+
+        // 上次导出：时间 + 文件名，点一下拉起文件管理，用户按名即可找到备份
+        if (this.lastExportAt > 0) {
+          Row({ space: 4 }) {
+            Text(`${getStringSafe(this.context, $r('app.string.ImportAndExport_lastExport'))} ${this.formatDate(this.lastExportAt)}${this.lastExportFile.length > 0 ? ' ·' : ''}`)
+              .fontSize(12)
+              .fontColor($r('app.color.secondaryText'))
+
+            if (this.lastExportFile.length > 0) {
+              Text(this.lastExportFile)
+                .fontSize(12)
+                .fontColor($r('app.color.brandPrimary'))
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .constraintSize({ maxWidth: '60%' })
+            }
+
+            SymbolGlyph($r('sys.symbol.chevron_right'))
+              .fontSize(12)
+              .fontColor([$r('app.color.secondaryText')])
+          }
+          .margin({ top: 24 })
+          .onClick(() => {
+            this.jumpToApp.app("com.huawei.hmos.files", "EntryAbility");
+          })
+        } else {
+          Text($r('app.string.ImportAndExport_neverExported'))
+            .fontSize(12)
+            .fontColor($r('app.color.secondaryText'))
+            .margin({ top: 24 })
+        }
       }
       .width(Constants.IMPORTANDEXPORT_SIZE)
       .height(Constants.IMPORTANDEXPORT_SIZE)

@@ -54,7 +54,7 @@ export struct AppButton {
     if (this.variant === 'text') {
       return Color.Transparent;
     }
-    return this.variant === 'subtle' ? '#F1F3F5' : Color.White;
+    return this.variant === 'subtle' ? $r('app.color.fieldBackground') : Color.White;
   }
 
   private fontColorValue(): ResourceColor {

@@ -26,3 +26,5 @@ export { TopBarIconButton } from './src/main/ets/components/TopBarIconButton'
 export { AddMethodDialog } from './src/main/ets/components/AddMethodDialog'
 
 export { BackButton } from './src/main/ets/components/BackButton'
+
+export { PassphraseDialog } from './src/main/ets/components/PassphraseDialog'

@@ -14,26 +14,53 @@
  * limitations under the License.
  */
 
+import { window } from '@kit.ArkUI';
 import { AppButton } from "ui";
 import { LegalDocView } from "settings";
 
 /**
- * 首启引导：两页卖点 + 一页合规确认，左右滑动切换，底部操作区常驻。
- * 图形全部用容器、圆角、渐变与系统符号拼成，不引位图——省体积，也不会在不同密度下糊边。
- * 隐私政策与用户协议在本页上滑面板中打开：本组件挂在 Navigation 之外，推路由没有容器承接。
+ * 首启引导：三页一特性（开源 / 免费 / 安全），左右滑动切换。
+ * 版面上下分区：上半是带渐变的海报区，只放图形；下半是白底信息区，放文案、进度点与操作。
+ * 前两页只有进度点与右上角「跳过」，末页才出条款与主按钮，避免一路按「下一步」。
+ * 图形全部用容器、圆角、渐变与 SVG 路径拼成，不引位图：省体积，换密度也不糊边。
+ * 隐私政策与用户协议在本页上滑面板打开——本组件挂在 Navigation 之外，推路由没有容器承接。
+ * 深色海报页需要浅色状态栏图标，翻到浅色页与进入应用后都要换回深色，否则状态栏看不清。
  */
 @Component
 export struct OnboardingView {
-  onConfirm: () => void = () => {};
-  onCancel: () => void = () => {};
+  onConfirm: () => void = () => {
+  };
+  onCancel: () => void = () => {
+  };
 
   @State current: number = 0;
-  @State agreed: boolean = false;
   @State showLegal: boolean = false;
   @State legalKind: string = "privacy";
 
   private swiperController: SwiperController = new SwiperController();
   private readonly pageCount: number = 3;
+  private readonly posterGradient: Array<[ResourceColor, number]> = [
+    ['#0B5DA8', 0.0], ['#0067C0', 0.46], ['#3E93DC', 1.0]
+  ];
+
+  aboutToAppear(): void {
+    this.setStatusBarLight(true);
+  }
+
+  private setStatusBarLight(light: boolean): void {
+    const hostContext = this.getUIContext().getHostContext();
+    if (!hostContext) {
+      return;
+    }
+    window.getLastWindow(hostContext).then((win: window.Window) => {
+      win.setWindowSystemBarProperties({
+        statusBarContentColor: light ? '#FFFFFF' : '#0A0A0A'
+      }).catch(() => {
+        // 状态栏配色失败只影响图标对比度，不阻断引导流程
+      });
+    }).catch(() => {
+    });
+  }
 
   private legalTitle(): Resource {
     return this.legalKind === "privacy"
@@ -46,303 +73,80 @@ export struct OnboardingView {
     this.showLegal = true;
   }
 
+  private finish(): void {
+    this.setStatusBarLight(false);
+    this.onConfirm();
+  }
+
   @Builder
-  private digitCell() {
+  private skipText() {
+    Text($r('app.string.Onboarding_skip'))
+      .fontSize(13)
+      .fontColor(this.current === 1 ? '#7A8798' : '#B8FFFFFF')
+      .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+      .margin({ top: 48, right: 12 })
+      // 跳过只翻到末页，不代替用户同意条款
+      .onClick(() => this.swiperController.changeIndex(this.pageCount - 1))
+  }
+
+  // 装饰环：固定直径的圆形边框，不做命中测试
+  @Builder
+  private ring(size: number, color: string) {
     Column()
-      .width(34)
-      .height(40)
-      .borderRadius(9)
-      .backgroundColor('#F1F6FB')
+      .width(size)
+      .height(size)
+      .borderRadius(size / 2)
+      .border({ width: 1, color: color })
+      .hitTestBehavior(HitTestMode.None)
   }
 
-  // 页一：一张验证码卡（两行三位一段）+ 一枚锁徽章，点出"验证码只在本地"
   @Builder
-  private offlinePage() {
+  private copyBlock(tag: Resource, title: Resource, content: Resource) {
     Column() {
-      Stack({ alignContent: Alignment.Center }) {
-        Column()
-          .width('100%')
-          .height('100%')
-          .linearGradient({
-            angle: 160,
-            colors: [['#EAF3FC', 0.0], ['#F7FBFE', 0.6], ['#FFFFFF', 1.0]]
-          })
-
-        Column()
-          .width(280)
-          .height(280)
-          .borderRadius(140)
-          .backgroundColor('#0D0067C0')
-          .offset({ x: -86, y: -104 })
-
-        Column()
-          .width(180)
-          .height(180)
-          .borderRadius(90)
-          .backgroundColor('#0A0067C0')
-          .offset({ x: 104, y: 96 })
-
-        Column({ space: 8 }) {
-          Row({ space: 7 }) {
-            this.digitCell()
-            this.digitCell()
-            this.digitCell()
-          }
-
-          Row({ space: 7 }) {
-            this.digitCell()
-            this.digitCell()
-            this.digitCell()
-          }
-        }
-        .padding(16)
-        .borderRadius(20)
-        .backgroundColor($r('app.color.background'))
-        .border({ width: 1, color: '#E8F0F8' })
-        .shadow({ radius: 28, color: '#1A0067C0', offsetY: 12 })
-        .offset({ x: -10, y: 6 })
-
-        Column() {
-          SymbolGlyph($r('sys.symbol.lock_shield'))
-            .fontSize(24)
-            .fontColor([$r('app.color.brandPrimary')])
-        }
-        .width(52)
-        .height(52)
-        .borderRadius(26)
-        .backgroundColor($r('app.color.background'))
-        .border({ width: 1, color: '#E8F0F8' })
-        .shadow({ radius: 18, color: '#1F0067C0', offsetY: 6 })
-        .offset({ x: 88, y: -68 })
-      }
-      .width('100%')
-      .height('44%')
-      .clip(true)
-
-      this.textBlock($r('app.string.Onboarding_safe_tag'), $r('app.string.Onboarding_safe_title'),
-        $r('app.string.Onboarding_safe_content'))
-    }
-    .width('100%')
-    .height('100%')
-  }
-
-  @Builder
-  private chipRow(label: Resource) {
-    Row({ space: 10 }) {
-      Stack({ alignContent: Alignment.Center }) {
-        Column()
-          .width(18)
-          .height(18)
-          .borderRadius(9)
-          .backgroundColor('#1A0067C0')
-        SymbolGlyph($r('sys.symbol.checkmark'))
-          .fontSize(11)
-          .fontColor([$r('app.color.brandPrimary')])
-      }
-
-      Text(label)
-        .fontSize(13)
-        .fontColor($r('app.color.primaryText'))
-    }
-    .width('100%')
-    .padding({ top: 7, bottom: 7 })
-  }
-
-  // 页二：三张卡叠放，前卡列三条"没有"，把开源免费说成人话
-  @Builder
-  private openPage() {
-    Column() {
-      Stack({ alignContent: Alignment.Center }) {
-        Column()
-          .width('100%')
-          .height('100%')
-          .linearGradient({
-            angle: 200,
-            colors: [['#F2F8FE', 0.0], ['#FFFFFF', 0.7], ['#EFF6FD', 1.0]]
-          })
-
-        Column()
-          .width(190)
-          .height(96)
-          .borderRadius(18)
-          .backgroundColor('#0D0067C0')
-          .rotate({ angle: -9 })
-          .offset({ x: -8, y: -58 })
-
-        Column()
-          .width(190)
-          .height(96)
-          .borderRadius(18)
-          .backgroundColor('#120067C0')
-          .rotate({ angle: 7 })
-          .offset({ x: 12, y: 62 })
-
-        Column({ space: 2 }) {
-          this.chipRow($r('app.string.Onboarding_chip_ad'))
-          this.chipRow($r('app.string.Onboarding_chip_iap'))
-          this.chipRow($r('app.string.Onboarding_chip_stats'))
-        }
-        .width(182)
-        .padding({ left: 18, right: 18, top: 12, bottom: 12 })
-        .borderRadius(18)
-        .backgroundColor($r('app.color.background'))
-        .border({ width: 1, color: '#E8F0F8' })
-        .shadow({ radius: 28, color: '#1A0067C0', offsetY: 12 })
-      }
-      .width('100%')
-      .height('44%')
-      .clip(true)
-
-      this.textBlock($r('app.string.Onboarding_open_tag'), $r('app.string.Onboarding_open_title'),
-        $r('app.string.Onboarding_open_content'))
-    }
-    .width('100%')
-    .height('100%')
-  }
-
-  @Builder
-  private textBlock(tag: Resource, title: Resource, content: Resource) {
-    Column({ space: 12 }) {
       Text(tag)
-        .fontSize(12)
-        .letterSpacing(1.6)
+        .fontSize(11)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('app.color.brandPrimary'))
+        .letterSpacing(3)
+        .fontColor('#6E8BB0')
+
       Text(title)
         .fontSize(22)
-        .fontWeight(FontWeight.Medium)
+        .fontWeight(600)
         .lineHeight(32)
-        .fontColor($r('app.color.primaryText'))
+        .maxLines(1)
+        .fontColor('#0B2B4B')
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .margin({ top: 12 })
+
       Text(content)
-        .fontSize(14)
-        .lineHeight(24)
-        .fontColor($r('app.color.secondaryText'))
-        .width('94%')
+        .fontSize(13)
+        .lineHeight(22)
+        .fontColor('#5B6472')
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .margin({ top: 10 })
+    }
+    .width('100%')
+    .padding({ left: 30, right: 30 })
+    .margin({ top: 28 })
+    .alignItems(HorizontalAlign.Center)
+  }
+
+  // 下半信息区：两页卖点共用白底 + 文案 + 进度点，末页结构不同另写
+  @Builder
+  private infoArea(tag: Resource, title: Resource, content: Resource) {
+    Column() {
+      this.copyBlock(tag, title, content)
+
       Blank()
+
+      this.indicator()
     }
     .width('100%')
     .layoutWeight(1)
-    .padding({ left: 32, right: 32, top: 24 })
-    .alignItems(HorizontalAlign.Start)
-    .justifyContent(FlexAlign.Start)
-  }
-
-  // 页三：合规确认
-  @Builder
-  private legalRow(icon: Resource, title: Resource, desc: Resource, kind: string) {
-    Row({ space: 12 }) {
-      Stack({ alignContent: Alignment.Center }) {
-        Column()
-          .width(36)
-          .height(36)
-          .borderRadius(18)
-          .backgroundColor('#1A0067C0')
-        SymbolGlyph(icon)
-          .fontSize(19)
-          .fontColor([$r('app.color.brandPrimary')])
-      }
-
-      Column({ space: 2 }) {
-        Text(title)
-          .fontSize(15)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.primaryText'))
-        Text(desc)
-          .fontSize(12)
-          .fontColor($r('app.color.secondaryText'))
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-      }
-      .layoutWeight(1)
-      .alignItems(HorizontalAlign.Start)
-
-      SymbolGlyph($r('sys.symbol.chevron_right'))
-        .fontSize(14)
-        .fontColor(['#BFBFBF'])
-    }
-    .width('100%')
-    .padding({ top: 14, bottom: 14 })
-    .onClick(() => this.openLegal(kind))
-  }
-
-  @Builder
-  private confirmPage() {
-    Column() {
-      Column({ space: 12 }) {
-        Image($r('app.media.app_icon'))
-          .width(56)
-          .height(56)
-          .borderRadius(14)
-
-        Text($r('app.string.Onboarding_confirm_title'))
-          .fontSize(22)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.primaryText'))
-          .margin({ top: 4 })
-
-        Text($r('app.string.Onboarding_confirm_content'))
-          .fontSize(14)
-          .lineHeight(23)
-          .fontColor($r('app.color.secondaryText'))
-          .width('100%')
-      }
-      .width('100%')
-      .alignItems(HorizontalAlign.Start)
-
-      Column() {
-        this.legalRow($r('sys.symbol.lock_shield'), $r('app.string.Onboarding_privacy'),
-          $r('app.string.Onboarding_privacy_desc'), "privacy")
-        Divider()
-          .strokeWidth(0.5)
-          .color('#E3E9F0')
-          .margin({ left: 48 })
-        this.legalRow($r('sys.symbol.doc_text'), $r('app.string.Onboarding_agreement'),
-          $r('app.string.Onboarding_agreement_desc'), "agreement")
-      }
-      .width('100%')
-      .margin({ top: 24 })
-      .padding({ left: 16, right: 16 })
-      .borderRadius(16)
-      .backgroundColor($r('app.color.background'))
-      .border({ width: 1, color: '#E3E9F0' })
-      .shadow({ radius: 12, color: '#0D000000', offsetY: 4 })
-
-      Row({ space: 10 }) {
-        Stack({ alignContent: Alignment.Center }) {
-          Column()
-            .width(21)
-            .height(21)
-            .borderRadius(10.5)
-            .backgroundColor(this.agreed ? $r('app.color.brandPrimary') : Color.Transparent)
-            .border({
-              width: 1.5,
-              color: this.agreed ? $r('app.color.brandPrimary') : '#C7CDD6'
-            })
-          if (this.agreed) {
-            SymbolGlyph($r('sys.symbol.checkmark'))
-              .fontSize(13)
-              .fontColor([Color.White])
-          }
-        }
-
-        Text($r('app.string.Onboarding_agree_text'))
-          .fontSize(13)
-          .lineHeight(20)
-          .fontColor($r('app.color.secondaryText'))
-          .layoutWeight(1)
-      }
-      .width('100%')
-      .margin({ top: 20 })
-      .onClick(() => {
-        this.agreed = !this.agreed;
-      })
-
-      Blank()
-    }
-    .width('100%')
-    .height('100%')
-    .padding({ left: 24, right: 24, top: 56 })
-    .alignItems(HorizontalAlign.Start)
+    .backgroundColor($r('app.color.background'))
+    .alignItems(HorizontalAlign.Center)
   }
 
   @Builder
@@ -359,6 +163,310 @@ export struct OnboardingView {
     .width('100%')
     .height(10)
     .justifyContent(FlexAlign.Center)
+    .margin({ bottom: 30 })
+  }
+
+  // 页一 海报：玻璃质感的代码窗，算法与存储实现摆在明面上
+  @Builder
+  private codeWindow() {
+    Column() {
+      Row({ space: 5 }) {
+        Column().width(7).height(7).borderRadius(3.5).backgroundColor('#4DFFFFFF')
+        Column().width(7).height(7).borderRadius(3.5).backgroundColor('#4DFFFFFF')
+        Column().width(7).height(7).borderRadius(3.5).backgroundColor('#4DFFFFFF')
+        Blank()
+        Text('totp.ts')
+          .fontSize(9.5)
+          .fontColor('#73FFFFFF')
+      }
+      .width('100%')
+      .padding({ left: 14, right: 14, top: 12, bottom: 10 })
+      .border({ width: { bottom: 1 }, color: '#24FFFFFF' })
+
+      Column() {
+        Text() {
+          Span('export const').fontColor('#A6D4F5')
+          Span(' totp ').fontColor(Color.White)
+          Span('= (secret) =>').fontColor('#80FFFFFF')
+        }
+        .fontSize(11)
+        .lineHeight(25)
+        .width('100%')
+
+        Text() {
+          Span('hmac').fontColor(Color.White)
+          Span('(secret, step(now))').fontColor('#80FFFFFF')
+        }
+        .fontSize(11)
+        .lineHeight(25)
+        .padding({ left: 10 })
+        .width('100%')
+
+        Text() {
+          Span('// no network · no cloud').fontColor('#66FFFFFF')
+        }
+        .fontSize(11)
+        .lineHeight(25)
+        .width('100%')
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 11, bottom: 14 })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width(274)
+    .borderRadius(18)
+    .backgroundColor('#1AFFFFFF')
+    .border({ width: 1, color: '#47FFFFFF' })
+  }
+
+  @Builder
+  private openPage() {
+    Column() {
+      Stack({ alignContent: Alignment.Center }) {
+        this.ring(372, '#1CFFFFFF')
+        this.ring(290, '#1CFFFFFF')
+
+        Column() {
+          this.codeWindow()
+
+          Text($r('app.string.Onboarding_source_tag'))
+            .fontSize(10.5)
+            .letterSpacing(2)
+            .fontColor('#8CFFFFFF')
+            .margin({ top: 14 })
+        }
+        .alignItems(HorizontalAlign.Center)
+      }
+      .width('100%')
+      .height('52%')
+      .padding({ top: 44 })
+      .linearGradient({ angle: 155, colors: this.posterGradient })
+      .clip(true)
+
+      this.infoArea($r('app.string.Onboarding_open_tag'), $r('app.string.Onboarding_open_title'),
+        $r('app.string.Onboarding_open_content'))
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
+  private chip(label: Resource) {
+    Text(label)
+      .fontSize(11.5)
+      .fontColor('#0B5DA8')
+      .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+      .backgroundColor(Color.White)
+      .border({ width: 1, color: '#DAE8F6' })
+      .borderRadius(999)
+  }
+
+  // 页二 海报：环心一枚价格盘，¥0 是这一页唯一要说的事
+  @Builder
+  private priceDisk() {
+    Column() {
+      Text('¥')
+        .fontSize(18)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.brandPrimary'))
+
+      Text('0')
+        .fontSize(64)
+        .fontWeight(600)
+        .letterSpacing(-3)
+        .fontColor($r('app.color.brandPrimary'))
+
+      Text($r('app.string.Onboarding_price_sub'))
+        .fontSize(10.5)
+        .fontColor('#96A1B0')
+    }
+    .width(150)
+    .height(150)
+    .borderRadius(75)
+    .backgroundColor(Color.White)
+    .border({ width: 1, color: '#E2EEF9' })
+    .shadow({ radius: 23, color: '#33003C78', offsetY: 13 })
+    .justifyContent(FlexAlign.Center)
+  }
+
+  @Builder
+  private freePage() {
+    Column() {
+      Stack({ alignContent: Alignment.Center }) {
+        this.ring(372, '#210067C0')
+        this.ring(290, '#210067C0')
+
+        Column() {
+          this.priceDisk()
+
+          Row({ space: 8 }) {
+            this.chip($r('app.string.Onboarding_chip_ad'))
+            this.chip($r('app.string.Onboarding_chip_iap'))
+            this.chip($r('app.string.Onboarding_chip_stats'))
+          }
+          .margin({ top: 22 })
+        }
+        .alignItems(HorizontalAlign.Center)
+      }
+      .width('100%')
+      .height('52%')
+      .padding({ top: 44 })
+      .linearGradient({
+        angle: 180,
+        colors: [['#F5FAFF', 0.0], ['#FFFFFF', 0.58], ['#EFF6FD', 1.0]]
+      })
+      .clip(true)
+
+      this.infoArea($r('app.string.Onboarding_free_tag'), $r('app.string.Onboarding_free_title'),
+        $r('app.string.Onboarding_free_content'))
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
+  private digitCell() {
+    Column()
+      .width(25)
+      .height(30)
+      .borderRadius(7)
+      .backgroundColor('#38FFFFFF')
+      .border({ width: 1, color: '#29FFFFFF' })
+  }
+
+  // 页三 海报：盾里一部手机，把"密钥留在本机"画成能看懂的形状
+  @Builder
+  private shieldPoster() {
+    Stack({ alignContent: Alignment.Center }) {
+      this.ring(360, '#1CFFFFFF')
+      this.ring(284, '#1CFFFFFF')
+
+      Shape() {
+        Path({
+          commands: 'M12 1.9 L3.4 5 L3.4 11.9 C3.4 17.1 7 21.8 12 23.3 C17 21.8 20.6 17.1 20.6 11.9 L20.6 5 Z'
+        })
+          .fill('#1AFFFFFF')
+          .stroke('#57FFFFFF')
+          .strokeWidth(0.6)
+      }
+      .width(214)
+      .height(214)
+      .viewPort({ x: 0, y: 0, width: 24, height: 24 })
+
+      Column() {
+        Column({ space: 6 }) {
+          Row({ space: 6 }) {
+            this.digitCell()
+            this.digitCell()
+            this.digitCell()
+          }
+
+          Row({ space: 6 }) {
+            this.digitCell()
+            this.digitCell()
+            this.digitCell()
+          }
+        }
+        .padding(9)
+      }
+      .width(114)
+      .height(186)
+      .borderRadius(22)
+      .backgroundColor('#0FFFFFFF')
+      .border({ width: 2, color: '#9EFFFFFF' })
+      .justifyContent(FlexAlign.Center)
+
+      Column() {
+        SymbolGlyph($r('sys.symbol.lock_shield'))
+          .fontSize(20)
+          .fontColor([$r('app.color.brandPrimary')])
+      }
+      .width(44)
+      .height(44)
+      .borderRadius(22)
+      .backgroundColor(Color.White)
+      .shadow({ radius: 14, color: '#33000000', offsetY: 5 })
+      .offset({ x: 62, y: 64 })
+    }
+    .width('100%')
+    .height('50%')
+    .padding({ top: 44 })
+    .linearGradient({
+      angle: 155,
+      colors: [['#0B5DA8', 0.0], ['#0067C0', 0.46], ['#3E93DC', 1.0]]
+    })
+    .clip(true)
+  }
+
+  @Builder
+  private termsBlock() {
+    Column() {
+      Text() {
+        Span($r('app.string.Onboarding_terms_prefix'))
+        Span($r('app.string.Onboarding_agreement_link'))
+          .fontColor($r('app.color.brandPrimary'))
+          .decoration({ type: TextDecorationType.Underline, color: '#590067C0' })
+          .onClick(() => this.openLegal('agreement'))
+        Span($r('app.string.Onboarding_terms_and'))
+        Span($r('app.string.Onboarding_privacy_link'))
+          .fontColor($r('app.color.brandPrimary'))
+          .decoration({ type: TextDecorationType.Underline, color: '#590067C0' })
+          .onClick(() => this.openLegal('privacy'))
+      }
+      .fontSize(12.5)
+      .lineHeight(21)
+      .fontColor('#8A94A6')
+      .textAlign(TextAlign.Center)
+      .width('100%')
+
+      Text($r('app.string.Onboarding_terms_promise'))
+        .fontSize(12.5)
+        .lineHeight(21)
+        .fontColor('#5B6472')
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .margin({ top: 2 })
+    }
+    .width('100%')
+    .margin({ bottom: 18 })
+    .alignItems(HorizontalAlign.Center)
+  }
+
+  @Builder
+  private safePage() {
+    Column() {
+      this.shieldPoster()
+
+      Column() {
+        this.copyBlock($r('app.string.Onboarding_safe_tag'), $r('app.string.Onboarding_safe_title'),
+          $r('app.string.Onboarding_safe_content'))
+
+        Blank()
+
+        this.termsBlock()
+
+        AppButton({
+          label: $r('app.string.Onboarding_accept'),
+          variant: 'primary',
+          buttonSize: 'XL',
+          onTap: () => this.finish()
+        })
+
+        Text($r('app.string.Onboarding_decline'))
+          .fontSize(12)
+          .fontColor('#9AA4B2')
+          .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+          .margin({ top: 8 })
+          .onClick(() => this.onCancel())
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .padding({ left: 24, right: 24, bottom: 22 })
+      .backgroundColor($r('app.color.background'))
+      .alignItems(HorizontalAlign.Center)
+    }
+    .width('100%')
+    .height('100%')
   }
 
   @Builder
@@ -371,75 +479,27 @@ export struct OnboardingView {
   }
 
   build() {
-    Column() {
+    Stack({ alignContent: Alignment.TopStart }) {
       Swiper(this.swiperController) {
-        this.offlinePage()
         this.openPage()
-        this.confirmPage()
+        this.freePage()
+        this.safePage()
       }
       .index(this.current)
       .loop(false)
       .indicator(false)
-      .layoutWeight(1)
+      .duration(280)
+      .width('100%')
+      .height('100%')
       .onChange((index: number) => {
         this.current = index;
+        // 只有第二页海报是浅色，状态栏图标随之换深
+        this.setStatusBarLight(index !== 1);
       })
 
-      Column({ space: 14 }) {
-        this.indicator()
-
-        Row() {
-          if (this.current < this.pageCount - 1) {
-            AppButton({
-              label: $r('app.string.Onboarding_skip'),
-              variant: 'text',
-              buttonSize: 'XL',
-              emphasized: false,
-              onTap: () => {
-                this.swiperController.changeIndex(this.pageCount - 1);
-              }
-            })
-              .width('36%')
-
-            Blank()
-
-            AppButton({
-              label: $r('app.string.Onboarding_next'),
-              variant: 'primary',
-              buttonSize: 'XL',
-              onTap: () => {
-                this.swiperController.changeIndex(this.current + 1);
-              }
-            })
-              .width('56%')
-          } else {
-            AppButton({
-              label: $r('app.string.Disclaimer_cancel'),
-              variant: 'text',
-              buttonSize: 'XL',
-              emphasized: false,
-              labelColor: $r('app.color.secondaryText'),
-              onTap: () => this.onCancel()
-            })
-              .width('36%')
-
-            Blank()
-
-            AppButton({
-              label: $r('app.string.Disclaimer_confirm'),
-              variant: 'primary',
-              buttonSize: 'XL',
-              usable: this.agreed,
-              onTap: () => this.onConfirm()
-            })
-              .width('56%')
-          }
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
+      if (this.current < this.pageCount - 1) {
+        this.skipText()
       }
-      .width('100%')
-      .padding({ left: 24, right: 24, top: 10, bottom: 20 })
     }
     .width('100%')
     .height('100%')

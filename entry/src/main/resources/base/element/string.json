@@ -21,44 +21,72 @@
       "value": "搜索账号"
     },
     {
-      "name": "Disclaimer_confirm",
-      "value": "同意并继续"
-    },
-    {
-      "name": "Disclaimer_cancel",
-      "value": "不同意"
-    },
-    {
       "name": "Onboarding_skip",
       "value": "跳过"
     },
     {
-      "name": "Onboarding_next",
-      "value": "下一步"
-    },
-    {
       "name": "Onboarding_safe_title",
-      "value": "密钥只存在这台手机上"
+      "value": "本地密钥，绝不上传"
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "不上传云端，不联网同步，也没有任何服务器。"
+      "value": "数据不上传云端，不进行网络同步，服务端不持有任何副本。"
     },
     {
       "name": "Onboarding_open_title",
-      "value": "代码公开，谁都能审"
+      "value": "代码开源，逐行可审"
     },
     {
       "name": "Onboarding_open_content",
-      "value": "没有内购，没有广告，也不做数据统计。"
+      "value": "全部源码随附发布，算法、加密与存储实现均可查证。"
     },
     {
-      "name": "Onboarding_confirm_title",
-      "value": "开始前，先确认两件事"
+      "name": "Onboarding_free_tag",
+      "value": "免　费"
     },
     {
-      "name": "Onboarding_confirm_content",
-      "value": "本应用不收集你的账号信息；卸载后，密钥会被删除且无法恢复。"
+      "name": "Onboarding_free_title",
+      "value": "永久免费，无广告、无内购"
+    },
+    {
+      "name": "Onboarding_free_content",
+      "value": "不设付费项，不投放广告，不采集使用统计。"
+    },
+    {
+      "name": "Onboarding_source_tag",
+      "value": "APACHE-2.0　·　OPEN SOURCE"
+    },
+    {
+      "name": "Onboarding_price_sub",
+      "value": "永久免费 · Apache-2.0"
+    },
+    {
+      "name": "Onboarding_terms_prefix",
+      "value": "继续即表示你已阅读并同意 "
+    },
+    {
+      "name": "Onboarding_agreement_link",
+      "value": "《用户协议》"
+    },
+    {
+      "name": "Onboarding_terms_and",
+      "value": " 与 "
+    },
+    {
+      "name": "Onboarding_privacy_link",
+      "value": "《隐私政策》"
+    },
+    {
+      "name": "Onboarding_terms_promise",
+      "value": "本应用不收集、不上传任何账号信息"
+    },
+    {
+      "name": "Onboarding_accept",
+      "value": "同意并继续"
+    },
+    {
+      "name": "Onboarding_decline",
+      "value": "不同意并退出"
     },
     {
       "name": "Onboarding_privacy",
@@ -134,11 +162,11 @@
     },
     {
       "name": "Onboarding_safe_tag",
-      "value": "离线优先"
+      "value": "安　全"
     },
     {
       "name": "Onboarding_open_tag",
-      "value": "开源透明"
+      "value": "开　源"
     },
     {
       "name": "Onboarding_chip_ad",
@@ -151,18 +179,6 @@
     {
       "name": "Onboarding_chip_stats",
       "value": "无统计"
-    },
-    {
-      "name": "Onboarding_privacy_desc",
-      "value": "数据只留在你的手机上"
-    },
-    {
-      "name": "Onboarding_agreement_desc",
-      "value": "使用条款与免责说明"
-    },
-    {
-      "name": "Onboarding_agree_text",
-      "value": "我已阅读并同意《隐私政策》和《用户协议》"
     }
   ]
 }

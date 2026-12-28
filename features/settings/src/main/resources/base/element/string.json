@@ -2,11 +2,11 @@
   "string": [
     {
       "name": "ImportAndExport_explanation_1",
-      "value": "账号数据以 JSON 文件保存在本机，可导出备份，也可从备份文件导入恢复。"
+      "value": "备份用你设置的口令加密，导回时要同一口令。"
     },
     {
       "name": "ImportAndExport_explanation_2",
-      "value": "导入文件需为合法 JSON，重复密钥将自动跳过。"
+      "value": "忘记口令将无法恢复；旧版明文备份仍可导入。"
     },
     {
       "name": "ImportAndExport_Button_import",
@@ -14,11 +14,27 @@
     },
     {
       "name": "ImportAndExport_Button_export",
-      "value": "导出密钥文件"
+      "value": "导出加密备份"
     },
     {
       "name": "ImportAndExport_title",
-      "value": "导入和导出"
+      "value": "导入 / 导出密钥文件"
+    },
+    {
+      "name": "ImportAndExport_lastExport",
+      "value": "上次导出"
+    },
+    {
+      "name": "ImportAndExport_neverExported",
+      "value": "尚未导出过备份"
+    },
+    {
+      "name": "ImportAndExport_exportDone",
+      "value": "已导出加密备份"
+    },
+    {
+      "name": "ImportAndExport_unlockFail",
+      "value": "口令错误或文件损坏"
     },
     {
       "name": "About_title",

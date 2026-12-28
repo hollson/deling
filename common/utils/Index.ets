@@ -39,6 +39,15 @@ export { SecretStore, ImportResult } from './src/main/ets/data/SecretStore'
 
 export { SettingsStore, SettingsKeys } from './src/main/ets/data/SettingsStore'
 
+export {
+  BackupFormat,
+  BackupFile,
+  encryptBackup,
+  decryptBackup,
+  isEncryptedBackup,
+  passphraseIssue
+} from './src/main/ets/data/BackupCipher'
+
 export { Logger } from './src/main/ets/utils/Logger'
 
 

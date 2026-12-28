@@ -21,44 +21,72 @@
       "value": "Search accounts"
     },
     {
-      "name": "Disclaimer_confirm",
-      "value": " Agree and Continue"
-    },
-    {
-      "name": "Disclaimer_cancel",
-      "value": "Disagree"
-    },
-    {
       "name": "Onboarding_skip",
       "value": "Skip"
     },
     {
-      "name": "Onboarding_next",
-      "value": "Next"
-    },
-    {
       "name": "Onboarding_safe_title",
-      "value": "Your secrets stay on this phone"
+      "value": "Keys stay local, never uploaded"
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "No cloud upload, no sync, no server at all."
+      "value": "No cloud upload, no network sync, no copy held on any server."
     },
     {
       "name": "Onboarding_open_title",
-      "value": "Open code, anyone can audit"
+      "value": "Open source, audited line by line"
     },
     {
       "name": "Onboarding_open_content",
-      "value": "No in-app purchases, no ads, no analytics."
+      "value": "All source ships with the app; algorithms, encryption and storage stay open to inspection."
     },
     {
-      "name": "Onboarding_confirm_title",
-      "value": "Two things before you start"
+      "name": "Onboarding_free_tag",
+      "value": "FREE"
     },
     {
-      "name": "Onboarding_confirm_content",
-      "value": "This app never collects your account info. Secrets are deleted when you uninstall, and cannot be recovered."
+      "name": "Onboarding_free_title",
+      "value": "Free forever, no ads or purchases"
+    },
+    {
+      "name": "Onboarding_free_content",
+      "value": "No paid tiers, no advertising, no usage analytics."
+    },
+    {
+      "name": "Onboarding_source_tag",
+      "value": "APACHE-2.0 · OPEN SOURCE"
+    },
+    {
+      "name": "Onboarding_price_sub",
+      "value": "Free forever · Apache-2.0"
+    },
+    {
+      "name": "Onboarding_terms_prefix",
+      "value": "By continuing you agree to our "
+    },
+    {
+      "name": "Onboarding_agreement_link",
+      "value": "Terms of Service"
+    },
+    {
+      "name": "Onboarding_terms_and",
+      "value": " and "
+    },
+    {
+      "name": "Onboarding_privacy_link",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "Onboarding_terms_promise",
+      "value": "This app never collects or uploads your account data"
+    },
+    {
+      "name": "Onboarding_accept",
+      "value": "Agree and continue"
+    },
+    {
+      "name": "Onboarding_decline",
+      "value": "Decline and exit"
     },
     {
       "name": "Onboarding_privacy",
@@ -134,7 +162,7 @@
     },
     {
       "name": "Onboarding_safe_tag",
-      "value": "OFFLINE FIRST"
+      "value": "PRIVATE"
     },
     {
       "name": "Onboarding_open_tag",
@@ -151,18 +179,6 @@
     {
       "name": "Onboarding_chip_stats",
       "value": "No tracking"
-    },
-    {
-      "name": "Onboarding_privacy_desc",
-      "value": "Your data stays on this device"
-    },
-    {
-      "name": "Onboarding_agreement_desc",
-      "value": "Terms of use and disclaimer"
-    },
-    {
-      "name": "Onboarding_agree_text",
-      "value": "I have read and agree to the Privacy Policy and User Agreement"
     }
   ]
 }

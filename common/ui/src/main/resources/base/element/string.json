@@ -7,6 +7,42 @@
     {
       "name": "Dialog_cancel",
       "value": "取消"
+    },
+    {
+      "name": "Passphrase_setTitle",
+      "value": "设置备份口令"
+    },
+    {
+      "name": "Passphrase_setHint",
+      "value": "忘记口令就无法恢复，请妥善保管。"
+    },
+    {
+      "name": "Passphrase_unlockTitle",
+      "value": "输入备份口令"
+    },
+    {
+      "name": "Passphrase_unlockHint",
+      "value": "输入导出时设置的口令。"
+    },
+    {
+      "name": "Passphrase_inputHint",
+      "value": "口令（建议 8 位以上）"
+    },
+    {
+      "name": "Passphrase_short",
+      "value": "口令偏短，建议 8 位以上"
+    },
+    {
+      "name": "Passphrase_digits",
+      "value": "纯数字太弱，建议混合字符"
+    },
+    {
+      "name": "Passphrase_repeat",
+      "value": "重复字符太弱，换个口令"
+    },
+    {
+      "name": "Passphrase_empty",
+      "value": "请输入口令"
     }
   ]
 }

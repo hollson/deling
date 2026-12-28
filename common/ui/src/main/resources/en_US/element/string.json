@@ -7,6 +7,42 @@
     {
       "name": "Dialog_cancel",
       "value": "Cancel"
+    },
+    {
+      "name": "Passphrase_setTitle",
+      "value": "Set backup passphrase"
+    },
+    {
+      "name": "Passphrase_setHint",
+      "value": "Lose it and the backup is gone. Keep it safe."
+    },
+    {
+      "name": "Passphrase_unlockTitle",
+      "value": "Enter backup passphrase"
+    },
+    {
+      "name": "Passphrase_unlockHint",
+      "value": "The passphrase set when exporting."
+    },
+    {
+      "name": "Passphrase_inputHint",
+      "value": "Passphrase (8+ characters)"
+    },
+    {
+      "name": "Passphrase_short",
+      "value": "Too short, use 8+ characters"
+    },
+    {
+      "name": "Passphrase_digits",
+      "value": "Digits only is weak, mix in letters"
+    },
+    {
+      "name": "Passphrase_repeat",
+      "value": "Repeated characters are weak"
+    },
+    {
+      "name": "Passphrase_empty",
+      "value": "Enter the passphrase"
     }
   ]
 }
