@@ -457,7 +457,7 @@ export struct OnboardingView {
         this.ring(284, '#1CFFFFFF', -14)
 
         Stack({ alignContent: Alignment.Center }) {
-          // 直接采用设计稿 SVG，按 viewBox 精确缩放到 214×214
+          // 直接采用设计稿 SVG，由 viewBox 等比缩放到 214×214
           Image($r('app.media.shield'))
             .width(214)
             .height(214)
@@ -483,7 +483,10 @@ export struct OnboardingView {
           .height(186)
           .borderRadius(22)
           .backgroundColor('#1AFFFFFF')
+          // 对应设计稿 backdrop-filter: blur(6px)，虚化透上来的大盾牌，拉开前后景
+          .backgroundEffect({ radius: 6 })
           .border({ width: 2, color: '#9EFFFFFF' })
+          .shadow({ radius: 40, color: '#8C000000', offsetY: 20 })
           .justifyContent(FlexAlign.Center)
 
           Column() {
