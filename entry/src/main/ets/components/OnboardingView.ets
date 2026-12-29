@@ -24,7 +24,7 @@ import { LegalDocView } from "settings";
  * 下半是白底信息区，放卖点、进度点与操作。
  * 页名三页同位置，收在海报下部居中：中文大字第二字半透明，下一行等宽英文。
  * 三页右上角统一「跳过」胶囊，前两页另有进度点，末页才出条款与主按钮，避免一路按「下一步」。
- * 图形全部用容器、圆角、渐变与 SVG 路径拼成，不引位图：省体积，换密度也不糊边。
+ * 图形全部用容器、圆角、渐变与路径拼成，不引位图：省体积，换密度也不糊边。
  * 隐私政策与用户协议在本页上滑面板打开——本组件挂在 Navigation 之外，推路由没有容器承接。
  * 三页海报均为蓝色底，状态栏图标始终浅色；进入应用后换回深色。
  */
@@ -468,17 +468,81 @@ export struct OnboardingView {
     .height('100%')
   }
 
+  // 页三 海报：主题蓝 6 位密码挂锁，一把锁讲完"密钥留在本机"
   @Builder
-  private digitCell() {
-    Column()
-      .width(25)
-      .height(30)
-      .borderRadius(7)
-      .backgroundColor('#38FFFFFF')
-      .border({ width: 1, color: '#29FFFFFF' })
+  private padlock() {
+    Stack({ alignContent: Alignment.TopStart }) {
+      // 锁梁：顶部圆角白弧，下端没入锁身
+      Column()
+        .width(96)
+        .height(92)
+        .border({
+          width: { left: 14, right: 14, top: 14, bottom: 0 },
+          color: '#E6F0FB',
+          radius: { topLeft: 48, topRight: 48, bottomLeft: 0, bottomRight: 0 }
+        })
+        .shadow({ radius: 10, color: '#73001E46', offsetY: 10 })
+        .position({ left: 33, top: 0 })
+
+      // 锁身：与 $0 概念卡同一套主题蓝渐变材质
+      Stack({ alignContent: Alignment.Center }) {
+        // 斜向高光
+        Column()
+          .width('100%')
+          .height('100%')
+          .linearGradient({
+            angle: 118,
+            colors: [['#33FFFFFF', 0.0], ['#0DFFFFFF', 0.36], ['#00FFFFFF', 0.58]]
+          })
+          .hitTestBehavior(HitTestMode.None)
+
+        Column({ space: 11 }) {
+          // 6 位遮罩码：每格一个白点，密钥不外露
+          Row({ space: 5 }) {
+            ForEach([0, 1, 2, 3, 4, 5], (index: number) => {
+              Column() {
+                Column()
+                  .width(4.5)
+                  .height(4.5)
+                  .borderRadius(2.25)
+                  .backgroundColor('#E0FFFFFF')
+              }
+              .width(18)
+              .height(24)
+              .borderRadius(5)
+              .backgroundColor('#33FFFFFF')
+              .border({ width: 1, color: '#2EFFFFFF' })
+              .justifyContent(FlexAlign.Center)
+              .alignItems(HorizontalAlign.Center)
+            }, (index: number) => String(index))
+          }
+
+          Text($r('app.string.Onboarding_safe_lock'))
+            .fontSize(9.5)
+            .fontWeight(600)
+            .letterSpacing(2.4)
+            .fontColor('#C2FFFFFF')
+            .fontFamily('monospace')
+        }
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+      }
+      .width(162)
+      .height(114)
+      .borderRadius(30)
+      .linearGradient({
+        angle: 150,
+        colors: [['#0B7FD6', 0.0], ['#0067C0', 0.55], ['#0B5DA8', 1.0]]
+      })
+      .border({ width: 1, color: '#8CFFFFFF' })
+      .shadow({ radius: 42, color: '#8C003064', offsetY: 24 })
+      .clip(true)
+      .position({ left: 0, top: 80 })
+    }
+    .width(162)
+    .height(194)
   }
 
-  // 页三 海报：盾里一部手机，把"密钥留在本机"画成能看懂的形状
   @Builder
   private safePage() {
     Column() {
@@ -487,57 +551,9 @@ export struct OnboardingView {
         this.ring(360, '#1CFFFFFF', -14)
         this.ring(284, '#1CFFFFFF', -14)
 
-        Stack({ alignContent: Alignment.Center }) {
-          // 直接采用设计稿 SVG，由 viewBox 等比缩放到 214×214
-          Image($r('app.media.shield'))
-            .width(214)
-            .height(214)
-            .objectFit(ImageFit.Contain)
-
-          Column() {
-            Column({ space: 6 }) {
-              Row({ space: 6 }) {
-                this.digitCell()
-                this.digitCell()
-                this.digitCell()
-              }
-
-              Row({ space: 6 }) {
-                this.digitCell()
-                this.digitCell()
-                this.digitCell()
-              }
-            }
-            .padding(9)
-          }
-          .width(114)
-          .height(186)
-          .borderRadius(22)
-          .backgroundColor('#1AFFFFFF')
-          // 对应设计稿 backdrop-filter: blur(6px)，虚化透上来的大盾牌，拉开前后景
-          .backgroundEffect({ radius: 6 })
-          .border({ width: 2, color: '#9EFFFFFF' })
-          .shadow({ radius: 40, color: '#8C000000', offsetY: 20 })
-          .justifyContent(FlexAlign.Center)
-
-          Column() {
-            // 直接采用设计稿 SVG 矢量资源，20×20 居中于白色圆盘
-            Image($r('app.media.lock_badge'))
-              .width(20)
-              .height(20)
-              .objectFit(ImageFit.Contain)
-          }
-          .width(44)
-          .height(44)
-          .borderRadius(22)
-          .backgroundColor(Color.White)
-          .justifyContent(FlexAlign.Center)
-          .alignItems(HorizontalAlign.Center)
-          .shadow({ radius: 14, color: '#33000000', offsetY: 5 })
-          .offset({ x: 67, y: 49 })
+        Column() {
+          this.padlock()
         }
-        .width(214)
-        .height(214)
         .margin({ bottom: 56 })
 
         this.pageName(

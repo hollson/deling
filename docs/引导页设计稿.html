@@ -160,22 +160,42 @@
   }
   .free-sub i{font-style:normal;opacity:.5;margin:0 10px;}
 
-  /* 页三：盾 + 手机 */
+  /* 页三：主题蓝 6 位密码挂锁 —— 一把锁讲完"密钥留在本机" */
   .stage-safe{height:380px;background:linear-gradient(155deg,#0B5DA8 0%,#0067C0 46%,#3E93DC 100%);}
-  .shieldwrap{position:relative;width:214px;height:214px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:56px;}
-  .shieldbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
-  .dev{
-    position:relative;width:114px;height:186px;border-radius:22px;
-    border:2px solid rgba(255,255,255,.62);background:rgba(255,255,255,.10);
-    backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;
-    box-shadow:0 20px 40px -18px rgba(0,0,0,.55);margin-bottom:14px;
+  .padlock{
+    position:relative;z-index:2;width:162px;height:194px;margin-bottom:56px;
   }
-  .dev .cells{display:flex;flex-direction:column;gap:6px;}
-  .dev .cells .r{display:flex;gap:6px;}
-  .dev .cells .c{width:25px;height:30px;border-radius:7px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.16);}
-  .lockbadge{
-    position:absolute;right:18px;bottom:36px;width:44px;height:44px;border-radius:22px;background:#fff;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px -8px rgba(0,0,0,.5);
+  .padlock .shackle{
+    position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:1;
+    box-sizing:border-box;width:96px;height:92px;
+    border:14px solid #E6F0FB;border-bottom:none;
+    border-radius:48px 48px 0 0;
+    box-shadow:0 10px 20px -10px rgba(0,30,70,.45);
+  }
+  .padlock .body{
+    position:absolute;left:0;top:80px;z-index:2;
+    width:162px;height:114px;border-radius:30px;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+    background:linear-gradient(150deg,#0B7FD6 0%,#0067C0 55%,#0B5DA8 100%);
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:0 24px 42px -18px rgba(0,48,100,.55), inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .padlock .body::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(118deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 36%,rgba(255,255,255,0) 58%);
+  }
+  .padlock .pl-code{
+    position:relative;z-index:2;display:flex;gap:5px;
+  }
+  .padlock .pl-code .c{
+    width:18px;height:24px;border-radius:5px;
+    background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .padlock .pl-code .c i{display:block;width:4.5px;height:4.5px;border-radius:2.25px;background:#fff;opacity:.88;}
+  .padlock .pl-label{
+    position:relative;z-index:2;font-size:9.5px;font-weight:600;letter-spacing:2.4px;
+    color:rgba(255,255,255,.76);font-family:ui-monospace,Menlo,monospace;
   }
 
   /* 文案 */
@@ -232,7 +252,7 @@
   <header class="head">
     <div class="kicker">Open Authenticator · Onboarding v5</div>
     <h1>首启引导 · 三页一特性</h1>
-    <p>系列构图：统一同心环与光晕，开源页用深色代码窗 + 彩色语法高亮，免费页用极简海报——一张深蓝 $0 概念卡托起超大白色 $0，安全页沿用盾与手机。页名「开源 / 免费 / 安全」统一居中收在海报下部，中文大字带淡影、下一行等宽英文；正文只留卖点与一句说明。</p>
+    <p>系列构图：统一同心环与光晕，开源页用深色代码窗 + 彩色语法高亮，免费页用极简海报——一张深蓝 $0 概念卡托起超大白色 $0，安全页用一把主题蓝 6 位密码挂锁（锁身嵌遮罩码与 LOCAL ONLY）。页名「开源 / 免费 / 安全」统一居中收在海报下部，中文大字带淡影、下一行等宽英文；正文只留卖点与一句说明。</p>
     <div class="tags">
       <span class="tag">三页 · 一页一特性</span>
       <span class="tag">同心环系列构图</span>
@@ -355,25 +375,14 @@
               <div class="glow" style="width:400px;height:400px;left:50%;top:50%;transform:translate(-50%,-54%)"></div>
               <div class="ring-w" style="width:284px;height:284px;left:50%;top:50%;transform:translate(-50%,-54%)"></div>
               <div class="ring-w" style="width:360px;height:360px;left:50%;top:50%;transform:translate(-50%,-54%)"></div>
-              <div class="shieldwrap">
-                <div class="shieldbg">
-                  <svg width="214" height="214" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 1.9 3.4 5v6.9c0 5.2 3.6 9.9 8.6 11.4 5-1.5 8.6-6.2 8.6-11.4V5L12 1.9Z"
-                          fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.34)" stroke-width=".58" stroke-linejoin="round"/>
-                  </svg>
-                </div>
-                <div class="dev">
-                  <div class="cells">
-                    <div class="r"><div class="c"></div><div class="c"></div><div class="c"></div></div>
-                    <div class="r"><div class="c"></div><div class="c"></div><div class="c"></div></div>
+              <div class="padlock">
+                <div class="shackle"></div>
+                <div class="body">
+                  <div class="pl-code">
+                    <span class="c"><i></i></span><span class="c"><i></i></span><span class="c"><i></i></span>
+                    <span class="c"><i></i></span><span class="c"><i></i></span><span class="c"><i></i></span>
                   </div>
-                </div>
-                <div class="lockbadge">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 2.6 4.6 5.4v6.1c0 4.6 3.1 8.5 7.4 9.9 4.3-1.4 7.4-5.3 7.4-9.9V5.4L12 2.6Z" fill="#0067C0"/>
-                    <path d="M10.3 11.7h3.4v3.3h-3.4z" fill="#fff"/>
-                    <path d="M11 11.7v-1.1a1 1 0 0 1 2 0v1.1" stroke="#fff" stroke-width="1.1"/>
-                  </svg>
+                  <span class="pl-label">LOCAL ONLY</span>
                 </div>
               </div>
             </div>
@@ -395,7 +404,7 @@
         </div>
         <div class="caption">
           <b>3 / 3　安全 + 条款</b>
-          <span>盾包手机，页名收在海报下部；条款一行居中，链接点开半屏内容页。</span>
+          <span>一把主题蓝 6 位密码挂锁居海报中央，锁身嵌 6 位遮罩码与 LOCAL ONLY 标签；页名收在海报下部，条款一行居中，链接点开半屏内容页。</span>
         </div>
       </div>
 
@@ -434,7 +443,7 @@
     </div>
 
     <div class="note-inline">
-      <b>海报构图统一：</b>三页统一明亮主题蓝、大字主视觉与下部居中的页名，不用黑色压暗；开源页用同心环 + 代码窗，免费页用深蓝 $0 概念卡，安全页用同心环 + 盾与手机。海报只保留大元素与清晰文字，不再堆细小装饰。
+      <b>海报构图统一：</b>三页统一明亮主题蓝、大字主视觉与下部居中的页名，不用黑色压暗；开源页用同心环 + 代码窗，免费页用深蓝 $0 概念卡，安全页用同心环 + 6 位密码挂锁。海报只保留大元素与清晰文字，不再堆细小装饰。
     </div>
   </section>
 
@@ -535,7 +544,7 @@
         <div class="typespec"><span class="s" style="font-size:13px">深色代码窗</span><span class="d">348 宽 · 圆角 22 · #0E1726 底 / #162236 标题栏</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">免费页海报</span><span class="d">单一纯净对角渐变 · 无白雾叠层 · 无碎装饰</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">$0 概念卡</span><span class="d">288×180 · 圆角 22 · -5° 斜放 · 深蓝渐变 · 白 55% 描边 · 白字</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">盾牌</span><span class="d">214 · 白 10% 填充 / 34% 描边</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">密码挂锁</span><span class="d">162×194 · 锁梁 96×92 白 14px · 锁身 162×114 圆角 30 深蓝渐变 · 6 位遮罩码 + LOCAL ONLY</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">主按钮</span><span class="d">100% 宽 · 高 48 · 圆角 24</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">跳过胶囊</span><span class="d">右上 14/24 · 圆角 15 · 半透明底</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">卖点一行</span><span class="d">13 字 · 34px 细线引出 · 无胶囊无图标</span></div>
@@ -545,7 +554,7 @@
         <h4>设计原则</h4>
         <ul>
           <li><b>一套骨架</b>：同心环 + 光晕 + 居中卡片，三页共用。</li>
-          <li><b>图形即证据</b>：代码窗证开源，概念卡 $0 证免费，盾证安全。</li>
+          <li><b>图形即证据</b>：代码窗证开源，概念卡 $0 证免费，挂锁证安全。</li>
           <li><b>页名入画</b>：三页页名同一位置居中收在海报下部，配一行等宽英文；正文区只留卖点与说明。</li>
           <li><b>明亮主题蓝</b>：三页统一明亮蓝，不用黑色；海报只放大元素、保证文字清晰可读。</li>
           <li><b>书面表达</b>：标题一行不折行，说明一句一个事实。</li>

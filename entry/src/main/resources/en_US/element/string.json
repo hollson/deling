@@ -199,6 +199,10 @@
     {
       "name": "Onboarding_free_card_note",
       "value": "No fees, ever"
+    },
+    {
+      "name": "Onboarding_safe_lock",
+      "value": "LOCAL ONLY"
     }
   ]
 }
