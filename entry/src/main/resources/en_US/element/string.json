@@ -102,7 +102,7 @@
     },
     {
       "name": "UserAuthView_button",
-      "value": "Authenticate to enter"
+      "value": "Verify identity to enter"
     },
     {
       "name": "Title_Settings",
@@ -147,10 +147,6 @@
     {
       "name": "UserAuthView_slogan",
       "value": "Open-source · Free · Secure"
-    },
-    {
-      "name": "UserAuthView_tapHint",
-      "value": "Tap anywhere on the page to continue"
     },
     {
       "name": "EntryDialog_issuer_hint",

@@ -102,7 +102,7 @@
     },
     {
       "name": "UserAuthView_button",
-      "value": "进行身份认证以进入"
+      "value": "验证身份并进入"
     },
     {
       "name": "Title_Settings",
@@ -147,10 +147,6 @@
     {
       "name": "UserAuthView_slogan",
       "value": "开源 · 免费 · 安全"
-    },
-    {
-      "name": "UserAuthView_tapHint",
-      "value": "轻触页面任意位置继续"
     },
     {
       "name": "EntryDialog_issuer_hint",

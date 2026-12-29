@@ -14,54 +14,69 @@
  * limitations under the License.
  */
 
+import { AppButton } from "ui";
 import { UserAuth, getStringSafe } from "utils"
+
 const CONTAINER_SIZE: string = '100%';
 const LOGO_SIZE: number = 120;
+const BUTTON_WIDTH: number = 280;
 
 @Component
 export struct UserAuthView {
   @LocalStorageLink("login") login: boolean = false;
   @LocalStorageLink("lastUnlock") lastUnlock: number = 0;
+  // 按钮与整页点击共用同一入口，防止冒泡导致重复拉起系统认证
+  private authenticating: boolean = false;
 
   private authenticate(): void {
+    if (this.authenticating) {
+      return;
+    }
+    this.authenticating = true;
     const hostContext = this.getUIContext().getHostContext() as Context;
     const authTitle: string = getStringSafe(hostContext, $r('app.string.UserAuth_title'));
     UserAuth(authTitle, hostContext).then((result) => {
+      this.authenticating = false;
       if (result === 12500000) {
         this.lastUnlock = Date.now();
         this.login = true
       }
+    }).catch(() => {
+      this.authenticating = false;
     })
   }
 
   build() {
-    Column({ space: 28 }) {
+    Column() {
+      // Logo 与标语沿用现有设计
       Image($r("app.media.app_icon_startwindow"))
         .width(LOGO_SIZE)
         .height(LOGO_SIZE)
         .borderRadius(24)
 
-      Column({ space: 10 }) {
-        Text($r('app.string.UserAuthView_button'))
-          .fontSize(16)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#333333')
+      Text($r('app.string.UserAuthView_slogan'))
+        .fontSize(13)
+        .fontColor('#9AA0A6')
+        .margin({ top: 28 })
 
-        Text($r('app.string.UserAuthView_slogan'))
-          .fontSize(13)
-          .fontColor('#9AA0A6')
-
-        Text($r('app.string.UserAuthView_tapHint'))
-          .fontSize(14)
-          .fontColor('#6B7280')
-          .margin({ top: 10 })
+      // 唯一主按钮：胶囊、定宽，不铺满
+      Column() {
+        AppButton({
+          label: $r('app.string.UserAuthView_button'),
+          variant: 'primary',
+          buttonSize: 'XL',
+          icon: $r('sys.symbol.lock'),
+          onTap: () => this.authenticate()
+        })
       }
-      .alignItems(HorizontalAlign.Center)
+      .width(BUTTON_WIDTH)
+      .margin({ top: 72 })
     }
     .width(CONTAINER_SIZE)
     .height(CONTAINER_SIZE)
     .backgroundColor($r('app.color.background'))
     .justifyContent(FlexAlign.Center)
+    .alignItems(HorizontalAlign.Center)
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .onClick(() => {
       this.authenticate()
