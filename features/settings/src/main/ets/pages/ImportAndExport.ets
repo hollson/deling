@@ -230,20 +230,14 @@ struct ImportAndExport {
     NavDestination() {
       Column() {
         SymbolGlyph($r('sys.symbol.doc_text'))
-          .fontSize($r('app.float.ImportAndExport_Symbol_size'))
+          .fontSize($r('app.float.iconHero'))
+          .fontWeight(FontWeight.Lighter)
           .fontColor([$r('app.color.brandPrimary')])
           .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN, bottom: 24 })
 
         Text($r('app.string.ImportAndExport_explanation_1'))
           .fontColor($r('app.color.secondaryText'))
           .textAlign(TextAlign.Center)
-          .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
-          .fontSize($r('app.float.ImportAndExport_Explanation_fontsize'))
-
-        Text($r('app.string.ImportAndExport_explanation_2'))
-          .fontColor($r('app.color.secondaryText'))
-          .textAlign(TextAlign.Center)
-          .margin({ top: 8 })
           .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
           .fontSize($r('app.float.ImportAndExport_Explanation_fontsize'))
 
@@ -275,12 +269,12 @@ struct ImportAndExport {
         if (this.lastExportAt > 0) {
           Row({ space: 4 }) {
             Text(`${getStringSafe(this.context, $r('app.string.ImportAndExport_lastExport'))} ${this.formatDate(this.lastExportAt)}${this.lastExportFile.length > 0 ? ' ·' : ''}`)
-              .fontSize(12)
+              .fontSize($r('app.float.fontCaption'))
               .fontColor($r('app.color.secondaryText'))
 
             if (this.lastExportFile.length > 0) {
               Text(this.lastExportFile)
-                .fontSize(12)
+                .fontSize($r('app.float.fontCaption'))
                 .fontColor($r('app.color.brandPrimary'))
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -288,7 +282,7 @@ struct ImportAndExport {
             }
 
             SymbolGlyph($r('sys.symbol.chevron_right'))
-              .fontSize(12)
+              .fontSize($r('app.float.fontCaption'))
               .fontColor([$r('app.color.secondaryText')])
           }
           .margin({ top: 24 })
@@ -297,7 +291,7 @@ struct ImportAndExport {
           })
         } else {
           Text($r('app.string.ImportAndExport_neverExported'))
-            .fontSize(12)
+            .fontSize($r('app.float.fontCaption'))
             .fontColor($r('app.color.secondaryText'))
             .margin({ top: 24 })
         }

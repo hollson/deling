@@ -43,7 +43,7 @@ export struct OnboardingView {
   private readonly pageCount: number = 3;
   private readonly statusBarHeight: number = 44;
   private readonly posterGradient: Array<[ResourceColor, number]> = [
-    ['#0B5DA8', 0.0], ['#0067C0', 0.46], ['#3E93DC', 1.0]
+    ['#0B5DA8', 0.0], [$r('app.color.brandPrimary'), 0.46], ['#3E93DC', 1.0]
   ];
   // 与一、三页同角度、同色系：仍是三页里最亮的一页，但去掉接近粉白的浅端，避免失衡
   private readonly freeGradient: Array<[ResourceColor, number]> = [
@@ -411,7 +411,7 @@ export struct OnboardingView {
     .borderRadius(22)
     .linearGradient({
       angle: 150,
-      colors: [['#0B7FD6', 0.0], ['#0067C0', 0.55], ['#0B5DA8', 1.0]]
+      colors: [['#0B7FD6', 0.0], [$r('app.color.brandPrimary'), 0.55], ['#0B5DA8', 1.0]]
     })
     .border({ width: 1, color: '#8CFFFFFF' })
     .shadow({ radius: 54, color: '#75003064', offsetY: 30 })
@@ -533,7 +533,7 @@ export struct OnboardingView {
       .borderRadius(30)
       .linearGradient({
         angle: 150,
-        colors: [['#0B7FD6', 0.0], ['#0067C0', 0.55], ['#0B5DA8', 1.0]]
+        colors: [['#0B7FD6', 0.0], [$r('app.color.brandPrimary'), 0.55], ['#0B5DA8', 1.0]]
       })
       .border({ width: 1, color: '#8CFFFFFF' })
       .shadow({ radius: 42, color: '#8C003064', offsetY: 24 })

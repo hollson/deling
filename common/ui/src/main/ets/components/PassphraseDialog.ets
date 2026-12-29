@@ -18,8 +18,8 @@ import { hideKeyboard, passphraseIssue } from "utils";
 import { AppButton } from "./AppButton";
 
 /**
- * 备份口令弹窗：set 填新口令（强度只提示不拦，空口令除外），unlock 填已有口令。
- * 口令只在内存中传递，不落盘、不回显。
+ * 备份口令弹窗：set 填新口令（空口令硬拦，弱口令点一次确定时告知、再点一次才提交），
+ * unlock 填已有口令。口令只在内存中传递，不落盘、不回显。
  */
 @CustomDialog
 export struct PassphraseDialog {
@@ -32,11 +32,14 @@ export struct PassphraseDialog {
   };
   @State inputText: string = "";
   @State emptyError: boolean = false;
+  // 弱口令已告知、等待二次点击：此时按钮文案变为“仍要使用”
+  @State weakWarned: boolean = false;
 
   // 弹窗实例可能被复用，每次打开都从空白开始
   aboutToAppear(): void {
     this.inputText = "";
     this.emptyError = false;
+    this.weakWarned = false;
   }
 
   /** 强度问题码；unlock 模式与空输入不评价 */
@@ -65,6 +68,11 @@ export struct PassphraseDialog {
       return;
     }
     this.emptyError = false;
+    // 弱口令只在提交时告知一次，用户再点一次即视为强制使用
+    if (this.strengthIssue() !== "" && !this.weakWarned) {
+      this.weakWarned = true;
+      return;
+    }
     hideKeyboard(this.getUIContext());
     this.controller.close();
     this.confirm(passphrase);
@@ -73,38 +81,40 @@ export struct PassphraseDialog {
   build() {
     Column({ space: 12 }) {
       Text(this.mode === "set" ? $r('app.string.Passphrase_setTitle') : $r('app.string.Passphrase_unlockTitle'))
-        .fontSize(17)
+        .fontSize($r('app.float.fontTitle'))
         .fontWeight(FontWeight.Medium)
 
       Text(this.mode === "set" ? $r('app.string.Passphrase_setHint') : $r('app.string.Passphrase_unlockHint'))
-        .fontSize(13)
+        .fontSize($r('app.float.fontLabel'))
         .fontWeight(this.mode === "set" ? FontWeight.Medium : FontWeight.Regular)
-        .fontColor(Color.Gray)
+        .fontColor($r('app.color.secondaryText'))
         .lineHeight(19)
         .width('100%')
 
       TextInput({ placeholder: $r('app.string.Passphrase_inputHint'), text: this.inputText })
         .type(InputType.Password)
         .height(44)
-        .fontSize(15)
+        .fontSize($r('app.float.fontEmphasis'))
         .backgroundColor($r('app.color.fieldBackground'))
-        .borderRadius(12)
+        .borderRadius($r('app.float.radiusInput'))
         .padding({ left: 12, right: 12 })
         .width('100%')
         .onChange((value: string) => {
           this.inputText = value;
           this.emptyError = false;
+          // 内容一变，上一次的弱口令确认就失效，重新走一次告知
+          this.weakWarned = false;
         })
 
       if (this.emptyError) {
         Text($r('app.string.Passphrase_empty'))
-          .fontSize(12)
-          .fontColor($r('sys.color.warning'))
+          .fontSize($r('app.float.fontCaption'))
+          .fontColor($r('app.color.warning'))
           .width('100%')
-      } else if (this.strengthIssue() !== "") {
+      } else if (this.weakWarned) {
         Text(this.strengthText())
-          .fontSize(12)
-          .fontColor($r('sys.color.warning'))
+          .fontSize($r('app.float.fontCaption'))
+          .fontColor($r('app.color.warning'))
           .width('100%')
       }
 
@@ -123,7 +133,7 @@ export struct PassphraseDialog {
           .layoutWeight(1)
 
         AppButton({
-          label: $r('app.string.Dialog_confirm'),
+          label: this.weakWarned ? $r('app.string.Passphrase_useAnyway') : $r('app.string.Dialog_confirm'),
           variant: 'subtle',
           buttonSize: 'M',
           onTap: () => {

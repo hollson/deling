@@ -23,6 +23,26 @@
     {
       "name": "fieldBackground",
       "value": "#F1F3F5"
+    },
+    {
+      "name": "divider",
+      "value": "#E8EAEE"
+    },
+    {
+      "name": "warning",
+      "value": "#E84026"
+    },
+    {
+      "name": "placeholder",
+      "value": "#BFBFBF"
+    },
+    {
+      "name": "tertiaryText",
+      "value": "#9AA0A6"
+    },
+    {
+      "name": "onBrandMuted",
+      "value": "#BFD9F2"
     }
   ]
 }

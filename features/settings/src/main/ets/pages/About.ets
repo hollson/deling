@@ -42,7 +42,7 @@ struct About {
         this.jumpToApp.browser(this.updateReleaseUrl);
       },
       symbol: $r("sys.symbol.arrow_right_up_and_square"),
-      symbolColor: $r("sys.color.brand_font"),
+      symbolColor: $r('app.color.brandPrimary'),
       title: $r('app.string.About_update_newTitle'),
       content: $r('app.string.About_update_newContent'),
     }),
@@ -120,13 +120,13 @@ struct About {
             .borderRadius(22)
 
           Text($r('app.string.About_appName'))
-            .fontSize(18)
+            .fontSize($r('app.float.fontHeadline'))
             .fontWeight(FontWeight.Medium)
             .margin({ top: 12 })
 
           Text($r('app.string.About_slogan'))
-            .fontSize(13)
-            .fontColor(Color.Gray)
+            .fontSize($r('app.float.fontLabel'))
+            .fontColor($r('app.color.secondaryText'))
             .margin({ top: 4 })
 
           AppButton({
@@ -168,32 +168,32 @@ struct About {
           InfoRow({
             label: $r('app.string.About_name'),
             value: $r('app.string.About_appName'),
-            labelColor: '#182431',
+            labelColor: $r('app.color.primaryText'),
             labelWeight: FontWeight.Medium,
-            valueColor: Color.Gray
+            valueColor: $r('app.color.secondaryText')
           })
 
-          Divider().strokeWidth(1).color('#F0F0F0')
+          Divider().strokeWidth(1).color($r('app.color.divider'))
 
           InfoRow({
             label: $r('app.string.About_version'),
             value: `v${this.versionName}`,
-            labelColor: '#182431',
+            labelColor: $r('app.color.primaryText'),
             labelWeight: FontWeight.Medium,
-            valueColor: Color.Gray
+            valueColor: $r('app.color.secondaryText')
           })
 
-          Divider().strokeWidth(1).color('#F0F0F0')
+          Divider().strokeWidth(1).color($r('app.color.divider'))
 
           Row() {
             Text($r('app.string.About_update_check'))
-              .fontSize(15)
+              .fontSize($r('app.float.fontEmphasis'))
               .fontWeight(FontWeight.Medium)
 
             Blank()
 
             SymbolGlyph($r('sys.symbol.chevron_right'))
-              .fontSize(18)
+              .fontSize($r('app.float.fontHeadline'))
           }
           .width("100%")
           .height(52)
@@ -203,17 +203,17 @@ struct About {
 
           // 开发者模式可见：系统分享入口
           if (this.developerModeOn) {
-            Divider().strokeWidth(1).color('#F0F0F0')
+            Divider().strokeWidth(1).color($r('app.color.divider'))
 
             Row() {
               Text($r('app.string.About_share'))
-                .fontSize(15)
+                .fontSize($r('app.float.fontEmphasis'))
                 .fontWeight(FontWeight.Medium)
 
               Blank()
 
               SymbolGlyph($r('sys.symbol.chevron_right'))
-                .fontSize(18)
+                .fontSize($r('app.float.fontHeadline'))
             }
             .width("100%")
             .height(52)
@@ -226,17 +226,17 @@ struct About {
             })
           }
 
-          Divider().strokeWidth(1).color('#F0F0F0')
+          Divider().strokeWidth(1).color($r('app.color.divider'))
 
           Row() {
             Text($r('app.string.About_repo'))
-              .fontSize(15)
+              .fontSize($r('app.float.fontEmphasis'))
               .fontWeight(FontWeight.Medium)
 
             Blank()
 
             SymbolGlyph($r('sys.symbol.arrow_right_up_and_square'))
-              .fontSize(18)
+              .fontSize($r('app.float.fontHeadline'))
           }
           .width("100%")
           .height(52)
@@ -247,17 +247,17 @@ struct About {
             this.jumpToApp.browser(url)
           })
 
-          Divider().strokeWidth(1).color('#F0F0F0')
+          Divider().strokeWidth(1).color($r('app.color.divider'))
 
           Row() {
             Text($r('app.string.About_changelog'))
-              .fontSize(15)
+              .fontSize($r('app.float.fontEmphasis'))
               .fontWeight(FontWeight.Medium)
 
             Blank()
 
             SymbolGlyph($r('sys.symbol.arrow_right_up_and_square'))
-              .fontSize(18)
+              .fontSize($r('app.float.fontHeadline'))
           }
           .width("100%")
           .height(52)
@@ -268,17 +268,17 @@ struct About {
             this.jumpToApp.browser(url)
           })
 
-          Divider().strokeWidth(1).color('#F0F0F0')
+          Divider().strokeWidth(1).color($r('app.color.divider'))
 
           Row() {
             Text($r('app.string.About_feedback'))
-              .fontSize(15)
+              .fontSize($r('app.float.fontEmphasis'))
               .fontWeight(FontWeight.Medium)
 
             Blank()
 
             Text("hollson@qq.com")
-              .fontColor(Color.Gray)
+              .fontColor($r('app.color.secondaryText'))
           }
           .width("100%")
           .height(52)
@@ -298,7 +298,7 @@ struct About {
         }
         .width("85%")
         .backgroundColor(Color.White)
-        .borderRadius(16)
+        .borderRadius($r('app.float.BorderRadius'))
         .clip(true)
         }
         .width("100%")

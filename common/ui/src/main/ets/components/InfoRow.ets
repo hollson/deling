@@ -24,21 +24,21 @@ export struct InfoRow {
   @Prop value: ResourceStr = '';
   maxLines: number = 2;
 
-  labelColor: ResourceColor = '#666666';
-  valueColor: ResourceColor = '#182431';
+  labelColor: ResourceColor = $r('app.color.secondaryText');
+  valueColor: ResourceColor = $r('app.color.primaryText');
   labelWeight: FontWeight = FontWeight.Normal;
 
   build() {
     Row() {
       Text(this.label)
-        .fontSize(15)
+        .fontSize($r('app.float.fontEmphasis'))
         .fontWeight(this.labelWeight)
         .fontColor(this.labelColor)
 
       Blank()
 
       Text(this.value)
-        .fontSize(15)
+        .fontSize($r('app.float.fontEmphasis'))
         .fontColor(this.valueColor)
         .maxLines(this.maxLines)
         .textAlign(TextAlign.End)

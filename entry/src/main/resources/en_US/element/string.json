@@ -26,15 +26,15 @@
     },
     {
       "name": "Onboarding_safe_title",
-      "value": "Keys stay local, never uploaded"
+      "value": "Keys stay local, never uploaded to a network"
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "No cloud upload, no copy held on any server."
+      "value": "Local storage, sandbox-isolated. No upload, no cloud sync."
     },
     {
       "name": "Onboarding_open_title",
-      "value": "Open source, audited line by line"
+      "value": "Open source, auditable line by line"
     },
     {
       "name": "Onboarding_open_content",
@@ -66,7 +66,7 @@
     },
     {
       "name": "Onboarding_terms_prefix",
-      "value": "By continuing, you agree to "
+      "value": "I have read and agree to "
     },
     {
       "name": "Onboarding_agreement_link",

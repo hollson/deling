@@ -65,13 +65,13 @@ struct FormLabel {
   build() {
     Row() {
       Text(this.label)
-        .fontSize(12)
+        .fontSize($r('app.float.fontCaption'))
         .fontColor($r('app.color.secondaryText'))
 
       if (this.required) {
         Text(' *')
-          .fontSize(12)
-          .fontColor('#E84026')
+          .fontSize($r('app.float.fontCaption'))
+          .fontColor($r('app.color.warning'))
       }
     }
     .width("100%")
@@ -98,12 +98,12 @@ struct FormField {
         .width("100%")
         .height(44)
         .padding({ left: 14, right: 14 })
-        .fontSize(14)
+        .fontSize($r('app.float.fontBody'))
         .fontColor($r('app.color.primaryText'))
         .backgroundColor($r('app.color.fieldBackground'))
-        .borderRadius(12)
+        .borderRadius($r('app.float.radiusInput'))
         .caretColor($r('app.color.brandPrimary'))
-        .placeholderColor('#BFBFBF')
+        .placeholderColor($r('app.color.placeholder'))
         .enterKeyType(this.enterKey)
         .onChange((input: string) => {
           this.onChange(input);
@@ -130,7 +130,7 @@ struct FormOptionGroup {
       Row() {
         ForEach(this.options, (option: string) => {
           Text(option)
-            .fontSize(14)
+            .fontSize($r('app.float.fontBody'))
             .fontWeight(option === this.current ? FontWeight.Medium : FontWeight.Regular)
             .fontColor(option === this.current ? Color.White : $r('app.color.secondaryText'))
             .textAlign(TextAlign.Center)
@@ -413,13 +413,13 @@ export struct AccountFormPage {
       if (this.issuer.length > 0) {
         Row() {
           Text($r('app.string.ManualAdd_issuerClear'))
-            .fontSize(14)
+            .fontSize($r('app.float.fontBody'))
             .fontColor($r('app.color.brandPrimary'))
         }
         .width("100%")
         .height(44)
         .padding({ left: 14 })
-        .border({ width: { bottom: 0.5 }, color: '#E3E9F0' })
+        .border({ width: { bottom: 0.5 }, color: $r('app.color.divider') })
         .onClick(() => {
           this.clearIssuer();
         })
@@ -432,14 +432,14 @@ export struct AccountFormPage {
               BrandAvatar({ label: brandDisplayName(entry), avatarSize: 24 })
 
               Text(brandDisplayName(entry))
-                .fontSize(15)
+                .fontSize($r('app.float.fontEmphasis'))
                 .fontColor($r('app.color.primaryText'))
                 .margin({ left: 10 })
             }
             .width("100%")
             .height(50)
             .padding({ left: 12, right: 12 })
-            .border({ width: { bottom: 0.5 }, color: '#E3E9F0' })
+            .border({ width: { bottom: 0.5 }, color: $r('app.color.divider') })
             .onClick(() => {
               this.pickBrand(entry);
             })
@@ -466,12 +466,12 @@ export struct AccountFormPage {
           .width("100%")
           .height(44)
           .padding({ left: 14, right: 44 })
-          .fontSize(14)
+          .fontSize($r('app.float.fontBody'))
           .fontColor($r('app.color.primaryText'))
           .backgroundColor($r('app.color.fieldBackground'))
-          .borderRadius(12)
+          .borderRadius($r('app.float.radiusInput'))
           .caretColor($r('app.color.brandPrimary'))
-          .placeholderColor('#BFBFBF')
+          .placeholderColor($r('app.color.placeholder'))
           .enterKeyType(EnterKeyType.Next)
           .onChange((input: string) => {
             this.issuer = sanitizeName(input, NAME_MAX);
@@ -480,8 +480,8 @@ export struct AccountFormPage {
 
         // 箭头方向跟展开态走，热区撑到 44 高
         SymbolGlyph($r('sys.symbol.chevron_right'))
-          .fontSize(14)
-          .fontColor(['#BFC6D0'])
+          .fontSize($r('app.float.fontBody'))
+          .fontColor([$r('app.color.placeholder')])
           .rotate({ angle: this.candidatesOpen ? 270 : 90 })
           .padding({ left: 12, right: 14 })
           .height(44)
@@ -517,7 +517,7 @@ export struct AccountFormPage {
   ReadonlyIdentity() {
     Column({ space: 4 }) {
       Text(this.issuer.length > 0 ? this.issuer : "—")
-        .fontSize(15)
+        .fontSize($r('app.float.fontEmphasis'))
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.primaryText'))
         .width("100%")
@@ -525,14 +525,14 @@ export struct AccountFormPage {
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
       Text(this.account.length > 0 ? this.account : "—")
-        .fontSize(14)
+        .fontSize($r('app.float.fontBody'))
         .fontColor($r('app.color.secondaryText'))
         .width("100%")
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
       Text($r('app.string.AccountForm_identityHint'))
-        .fontSize(12)
+        .fontSize($r('app.float.fontCaption'))
         .fontColor($r('app.color.secondaryText'))
         .width("100%")
     }
@@ -546,7 +546,7 @@ export struct AccountFormPage {
       BackButton({ onBack: () => this.popPage() })
 
       Text(title)
-        .fontSize(17)
+        .fontSize($r('app.float.fontTitle'))
         .fontWeight(FontWeight.Medium)
         .fontColor(Color.White)
         .maxLines(1)
@@ -568,7 +568,7 @@ export struct AccountFormPage {
             Column({ space: 16 }) {
               if (!this.isManual()) {
                 this.ReadonlyIdentity()
-                Divider().strokeWidth(0.5).color('#E3E9F0')
+                Divider().strokeWidth(0.5).color($r('app.color.divider'))
               }
 
               if (this.isManual()) {
@@ -616,8 +616,8 @@ export struct AccountFormPage {
 
                   if (this.secretError.length > 0) {
                     Text(this.secretError)
-                      .fontSize(12)
-                      .fontColor('#E84026')
+                      .fontSize($r('app.float.fontCaption'))
+                      .fontColor($r('app.color.warning'))
                       .width("100%")
                       .padding({ left: 2 })
                   }
@@ -625,23 +625,23 @@ export struct AccountFormPage {
                 .width("100%")
                 .alignItems(HorizontalAlign.Start)
 
-                Divider().strokeWidth(0.5).color('#E3E9F0')
+                Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
                 Row() {
                   Text($r('app.string.ManualAdd_advanced'))
-                    .fontSize(15)
+                    .fontSize($r('app.float.fontEmphasis'))
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.primaryText'))
 
                   Blank()
 
                   Text(`${this.digit} ${this.digitUnit} · ${this.timeStep} ${this.secondUnit} · ${this.algorithm}`)
-                    .fontSize(12)
+                    .fontSize($r('app.float.fontCaption'))
                     .fontColor($r('app.color.secondaryText'))
 
                   SymbolGlyph($r('sys.symbol.chevron_right'))
-                    .fontSize(14)
-                    .fontColor(['#BFC6D0'])
+                    .fontSize($r('app.float.fontBody'))
+                    .fontColor([$r('app.color.placeholder')])
                     .rotate({ angle: this.advancedOpen ? 90 : 0 })
                     .margin({ left: 4 })
                 }
@@ -656,7 +656,7 @@ export struct AccountFormPage {
                 if (this.advancedOpen) {
                   Column({ space: 14 }) {
                     Text($r('app.string.ManualAdd_protoNote'))
-                      .fontSize(12)
+                      .fontSize($r('app.float.fontCaption'))
                       .fontColor($r('app.color.secondaryText'))
                       .width("100%")
 
@@ -692,7 +692,7 @@ export struct AccountFormPage {
                         Blank()
 
                         Text($r('app.string.ManualAdd_resetParams'))
-                          .fontSize(13)
+                          .fontSize($r('app.float.fontLabel'))
                           .fontColor($r('app.color.brandPrimary'))
                           .padding({ left: 10, top: 2, bottom: 2 })
                           .onClick(() => {
@@ -704,7 +704,7 @@ export struct AccountFormPage {
                   }
                   .width("100%")
                   .padding(14)
-                  .borderRadius(12)
+                  .borderRadius($r('app.float.radiusInput'))
                   .backgroundColor($r('app.color.pageBackground'))
                   .alignItems(HorizontalAlign.Start)
                 }
@@ -720,12 +720,12 @@ export struct AccountFormPage {
                 .width("100%")
                 .height(96)
                 .padding(12)
-                .fontSize(14)
+                .fontSize($r('app.float.fontBody'))
                 .fontColor($r('app.color.primaryText'))
                 .backgroundColor($r('app.color.fieldBackground'))
-                .borderRadius(12)
+                .borderRadius($r('app.float.radiusInput'))
                 .caretColor($r('app.color.brandPrimary'))
-                .placeholderColor('#BFBFBF')
+                .placeholderColor($r('app.color.placeholder'))
                 .onChange((input: string) => {
                   this.remark = sanitizeText(input, REMARK_MAX, true);
                 })

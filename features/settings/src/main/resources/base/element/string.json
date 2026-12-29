@@ -2,11 +2,7 @@
   "string": [
     {
       "name": "ImportAndExport_explanation_1",
-      "value": "备份用你设置的口令加密，导回时要同一口令。"
-    },
-    {
-      "name": "ImportAndExport_explanation_2",
-      "value": "忘记口令将无法恢复；旧版明文备份仍可导入。"
+      "value": "导出与导入使用同一口令，请妥善保管。"
     },
     {
       "name": "ImportAndExport_Button_import",

@@ -102,7 +102,7 @@ export struct SettingsItemView {
       },
       confirm: () => this.resetApp(),
       symbol: $r("sys.symbol.exclamationmark_triangle_fill"),
-      symbolColor: "#FF4D4F",
+      symbolColor: $r('app.color.warning'),
       title: $r('app.string.Settings_reset_confirmTitle'),
       content: $r('app.string.Settings_reset_confirmContent'),
       danger: true,
@@ -365,7 +365,7 @@ export struct SettingsItemView {
               if (idx < group.length - 1) {
                 Divider()
                   .strokeWidth(1)
-                  .color('#F0F0F0')
+                  .color($r('app.color.divider'))
                   .width(Constants.SETTINGSITEM_LIST_SIZE)
               }
             }, (item: SettingsItemClass) => item.key)
@@ -404,7 +404,7 @@ struct SettingsItem {
         this.confirmDisableAuth();
       },
       symbol: $r("sys.symbol.exclamationmark_triangle_fill"),
-      symbolColor: "#FF4D4F",
+      symbolColor: $r('app.color.warning'),
       title: $r('app.string.Settings_auth_offTitle'),
       content: $r('app.string.Settings_auth_offContent'),
       danger: true,
@@ -488,7 +488,7 @@ struct SettingsItem {
         Text(this.settingsItem.content)
           .width(Constants.SETTINGSITEMVIEW_LISTITEM_CONTENT_WIDTH)
           .fontSize($r('app.float.SettingsItemView_ListItem_Content_fontsize'))
-          .fontColor(Color.Gray)
+          .fontColor($r('app.color.secondaryText'))
           .textAlign(TextAlign.Start)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .maxLines(Constants.SETTINGSITEMVIEW_LISTITEM_MAXLINE)
@@ -562,7 +562,7 @@ struct SettingsItem {
     SymbolGlyph($r('sys.symbol.chevron_right'))
       .fontSize(20)
       .fontWeight(FontWeight.Normal)
-      .fontColor([Color.Gray])
+      .fontColor([$r('app.color.secondaryText')])
       .margin({ right: $r('app.float.SettingsItemView_ListItem_Control_margin') })
       .alignSelf(ItemAlign.Center)
   }

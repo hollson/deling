@@ -100,15 +100,15 @@ struct Reward {
             Image($r('app.media.app_icon'))
               .width(64)
               .height(64)
-              .borderRadius(16)
+              .borderRadius($r('app.float.BorderRadius'))
 
             Text($r('app.string.Reward_headline'))
-              .fontSize(18)
+              .fontSize($r('app.float.fontHeadline'))
               .fontWeight(FontWeight.Medium)
 
             Text($r('app.string.Reward_subhead'))
-              .fontSize(13)
-              .fontColor(Color.Gray)
+              .fontSize($r('app.float.fontLabel'))
+              .fontColor($r('app.color.secondaryText'))
               .textAlign(TextAlign.Center)
               .width("82%")
           }
@@ -120,12 +120,12 @@ struct Reward {
           Column({ space: 12 }) {
             Image($r('app.media.reward_wechat'))
               .width("86%")
-              .borderRadius(12)
+              .borderRadius($r('app.float.radiusInput'))
               .clip(true)
 
             Text($r('app.string.Reward_qrcodeHint'))
-              .fontSize(12)
-              .fontColor(Color.Gray)
+              .fontSize($r('app.float.fontCaption'))
+              .fontColor($r('app.color.secondaryText'))
           }
           .width("80%")
           .backgroundColor(Color.White)
@@ -135,8 +135,8 @@ struct Reward {
           .alignItems(HorizontalAlign.Center)
 
           Text($r('app.string.Reward_note'))
-            .fontSize(12)
-            .fontColor(Color.Gray)
+            .fontSize($r('app.float.fontCaption'))
+            .fontColor($r('app.color.secondaryText'))
             .textAlign(TextAlign.Center)
             .width("80%")
 
@@ -151,8 +151,8 @@ struct Reward {
             .width('70%')
 
           Text($r('app.string.Reward_thanks'))
-            .fontSize(13)
-            .fontColor('#9AA0A6')
+            .fontSize($r('app.float.fontLabel'))
+            .fontColor($r('app.color.tertiaryText'))
             .textAlign(TextAlign.Center)
             .width("80%")
             .margin({ top: 4 })

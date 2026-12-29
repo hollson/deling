@@ -30,7 +30,8 @@ export struct NoKeyInJSONView {
     Row() {
       Column() {
         SymbolGlyph($r('sys.symbol.lock_shield'))
-          .fontSize($r('app.float.NoKeyInJSON_Icon_size'))
+          .fontSize($r('app.float.iconHero'))
+          .fontWeight(FontWeight.Lighter)
           .fontColor([$r('app.color.brandPrimary')])
           .margin({ bottom: Constants.NOKEYINJSON_ICON_MARGIN })
 

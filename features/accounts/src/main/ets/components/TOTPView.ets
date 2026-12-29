@@ -240,8 +240,8 @@ struct TOTPItem {
         if (this.totpItem.account) {
           Text(this.totpItem.account)
             .width('100%')
-            .fontSize(13)
-            .fontColor(Color.Gray)
+            .fontSize($r('app.float.fontLabel'))
+            .fontColor($r('app.color.secondaryText'))
             .textAlign(TextAlign.Start)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .maxLines(Constants.TOTPVIEW_LISTITEM_MAXLINE)

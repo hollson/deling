@@ -2,11 +2,7 @@
   "string": [
     {
       "name": "ImportAndExport_explanation_1",
-      "value": "Backups are encrypted with your passphrase; restoring needs the same one."
-    },
-    {
-      "name": "ImportAndExport_explanation_2",
-      "value": "Lost passphrase means no restore. Plain-text backups still import."
+      "value": "Export and import use the same passphrase. Keep it safe."
     },
     {
       "name": "ImportAndExport_Button_import",

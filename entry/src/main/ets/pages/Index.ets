@@ -270,11 +270,11 @@ struct Index {
     Column() {
       SymbolGlyph(this.currentIndex === targetIndex ? selectedImg : normalImg)
         .fontSize($r("app.float.TabBar_Icon_size"))
-        .fontColor([this.currentIndex === targetIndex ? '#FFFFFF' : '#BFD9F2'])
+        .fontColor([this.currentIndex === targetIndex ? '#FFFFFF' : $r('app.color.onBrandMuted')])
       if (title) {
         Text(title)
           .fontSize($r("app.float.TabBar_Label_fontSize"))
-          .fontColor(this.currentIndex === targetIndex ? '#FFFFFF' : '#BFD9F2')
+          .fontColor(this.currentIndex === targetIndex ? '#FFFFFF' : $r('app.color.onBrandMuted'))
           .margin({ top: 2 })
       }
     }

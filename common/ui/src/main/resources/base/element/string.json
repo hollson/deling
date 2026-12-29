@@ -30,7 +30,11 @@
     },
     {
       "name": "Passphrase_short",
-      "value": "口令偏短，建议 8 位以上"
+      "value": "建议 8 位以上并混合字符"
+    },
+    {
+      "name": "Passphrase_useAnyway",
+      "value": "仍要使用"
     },
     {
       "name": "Passphrase_digits",

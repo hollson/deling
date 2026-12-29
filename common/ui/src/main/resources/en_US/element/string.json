@@ -30,7 +30,11 @@
     },
     {
       "name": "Passphrase_short",
-      "value": "Too short, use 8+ characters"
+      "value": "Use 8+ characters, mixing character types"
+    },
+    {
+      "name": "Passphrase_useAnyway",
+      "value": "Use anyway"
     },
     {
       "name": "Passphrase_digits",

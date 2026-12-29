@@ -48,8 +48,8 @@ export struct WarningDialog {
 
       // 正文说明
       Text(this.content)
-        .fontSize(14)
-        .fontColor(Color.Gray)
+        .fontSize($r('app.float.fontBody'))
+        .fontColor($r('app.color.secondaryText'))
         .lineHeight(20)
         .textAlign(TextAlign.Start)
         .width('100%')
@@ -73,7 +73,7 @@ export struct WarningDialog {
           label: $r('app.string.Dialog_confirm'),
           variant: 'subtle',
           buttonSize: 'M',
-          labelColor: this.danger ? $r('sys.color.warning') : undefined,
+          labelColor: this.danger ? $r('app.color.warning') : undefined,
           onTap: () => {
             this.controller.close();
             this.confirm();

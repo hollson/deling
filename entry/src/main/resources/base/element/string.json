@@ -26,15 +26,15 @@
     },
     {
       "name": "Onboarding_safe_title",
-      "value": "本地密钥，绝不上传"
+      "value": "本地密钥，不上传网络"
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "数据不上传云端，服务端不保存副本。"
+      "value": "本地存储，沙箱隔离，不上传，不同步云端。"
     },
     {
       "name": "Onboarding_open_title",
-      "value": "代码开源，逐行可审"
+      "value": "代码开源，逐行可审查"
     },
     {
       "name": "Onboarding_open_content",
@@ -66,7 +66,7 @@
     },
     {
       "name": "Onboarding_terms_prefix",
-      "value": "继续即表示你同意 "
+      "value": "我已经阅读并同意 "
     },
     {
       "name": "Onboarding_agreement_link",

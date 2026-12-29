@@ -20,6 +20,8 @@ import { UserAuth, getStringSafe } from "utils"
 const CONTAINER_SIZE: string = '100%';
 const LOGO_SIZE: number = 120;
 const BUTTON_WIDTH: number = 280;
+// 距底距离决定单手拇指可及性，改小会贴近手势条
+const BUTTON_BOTTOM: number = 128;
 
 @Component
 export struct UserAuthView {
@@ -56,8 +58,8 @@ export struct UserAuthView {
           .borderRadius(24)
 
         Text($r('app.string.UserAuthView_slogan'))
-          .fontSize(13)
-          .fontColor('#9AA0A6')
+          .fontSize($r('app.float.fontLabel'))
+          .fontColor($r('app.color.tertiaryText'))
           .margin({ top: 28 })
       }
       .layoutWeight(1)
@@ -75,7 +77,7 @@ export struct UserAuthView {
         })
       }
       .width(BUTTON_WIDTH)
-      .margin({ bottom: 128 })
+      .margin({ bottom: BUTTON_BOTTOM })
     }
     .width(CONTAINER_SIZE)
     .height(CONTAINER_SIZE)

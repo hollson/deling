@@ -96,7 +96,7 @@ export struct AccountDetail {
         this.onDelete();
       },
       symbol: $r("sys.symbol.exclamationmark_triangle_fill"),
-      symbolColor: "#FF4D4F",
+      symbolColor: $r('app.color.warning'),
       title: $r('app.string.AccountDialog_delete_title'),
       content: $r('app.string.AccountDialog_delete_content'),
       danger: true,
@@ -191,13 +191,13 @@ export struct AccountDetail {
 
   // 环与秒数共用同一颜色判据：尾段转红，其余走品牌色
   private ringColor(): ResourceColor {
-    return this.remainInt <= TAIL_SECONDS ? '#E84026' : $r('app.color.brandPrimary');
+    return this.remainInt <= TAIL_SECONDS ? $r('app.color.warning') : $r('app.color.brandPrimary');
   }
 
   // 环与列表卡共用同一条渐变；两态都返回 LinearGradient，避免颜色类型混用
   private ringGradient(): LinearGradient {
     return this.remainInt <= TAIL_SECONDS
-      ? new LinearGradient([{ color: '#F0A094', offset: 0.2 }, { color: '#E84026', offset: 1.0 }])
+      ? new LinearGradient([{ color: '#F0A094', offset: 0.2 }, { color: $r('app.color.warning'), offset: 1.0 }])
       : new LinearGradient([{ color: $r('app.color.TOTPView_ListItem_Progress_end'), offset: 0.2 },
         { color: $r('app.color.brandPrimary'), offset: 1.0 }]);
   }
@@ -358,7 +358,7 @@ export struct AccountDetail {
   @Builder
   NavMenus() {
     Text($r('app.string.AccountDetail_edit'))
-      .fontSize(15)
+      .fontSize($r('app.float.fontEmphasis'))
       .fontColor(Color.White)
       .height("100%")
       .padding({ left: 8, right: 16 })
@@ -373,7 +373,7 @@ export struct AccountDetail {
       BackButton({ onBack: () => this.pathStack.pop() })
 
       Text(this.displayName())
-        .fontSize(17)
+        .fontSize($r('app.float.fontTitle'))
         .fontWeight(FontWeight.Medium)
         .fontColor(Color.White)
         .maxLines(1)
@@ -427,7 +427,7 @@ export struct AccountDetail {
                       .height(RING_SIZE)
 
                     Text(`${this.remainInt}`)
-                      .fontSize(13)
+                      .fontSize($r('app.float.fontLabel'))
                       .fontWeight(FontWeight.Medium)
                       .fontColor(this.ringColor())
                   }
@@ -460,7 +460,7 @@ export struct AccountDetail {
               Column() {
                 Row() {
                   Text($r('app.string.AccountDetail_note'))
-                    .fontSize(14)
+                    .fontSize($r('app.float.fontBody'))
                     .fontColor($r('app.color.secondaryText'))
                     .width(76)
 
@@ -475,16 +475,16 @@ export struct AccountDetail {
                 .alignItems(VerticalAlign.Top)
                 .padding({ top: 13, bottom: 13 })
 
-                Divider().strokeWidth(0.5).color('#E3E9F0')
+                Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
                 Row() {
                   Text($r('app.string.AccountDetail_account'))
-                    .fontSize(14)
+                    .fontSize($r('app.float.fontBody'))
                     .fontColor($r('app.color.secondaryText'))
                     .width(76)
 
                   Text(this.valueOrEmpty(this.item.account))
-                    .fontSize(15)
+                    .fontSize($r('app.float.fontEmphasis'))
                     .fontColor($r('app.color.primaryText'))
                     .layoutWeight(1)
                     .maxLines(3)
@@ -494,16 +494,16 @@ export struct AccountDetail {
                 .alignItems(VerticalAlign.Top)
                 .padding({ top: 13, bottom: 13 })
 
-                Divider().strokeWidth(0.5).color('#E3E9F0')
+                Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
                 Row() {
                   Text($r('app.string.AccountDetail_param'))
-                    .fontSize(14)
+                    .fontSize($r('app.float.fontBody'))
                     .fontColor($r('app.color.secondaryText'))
                     .width(76)
 
                   Text(this.formatParams())
-                    .fontSize(15)
+                    .fontSize($r('app.float.fontEmphasis'))
                     .fontColor($r('app.color.primaryText'))
                     .layoutWeight(1)
                     .maxLines(3)
@@ -513,16 +513,16 @@ export struct AccountDetail {
                 .alignItems(VerticalAlign.Top)
                 .padding({ top: 13, bottom: 13 })
 
-                Divider().strokeWidth(0.5).color('#E3E9F0')
+                Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
                 Row() {
                   Text($r('app.string.AccountDetail_createdAt'))
-                    .fontSize(14)
+                    .fontSize($r('app.float.fontBody'))
                     .fontColor($r('app.color.secondaryText'))
                     .width(76)
 
                   Text(this.formatTime(this.item.createdAt))
-                    .fontSize(15)
+                    .fontSize($r('app.float.fontEmphasis'))
                     .fontColor($r('app.color.primaryText'))
                     .layoutWeight(1)
                     .maxLines(2)
@@ -540,11 +540,11 @@ export struct AccountDetail {
               // 备注：唯一可能很长的字段，独立成卡，不挤进信息行
               Column({ space: 8 }) {
                 Text($r('app.string.AccountDetail_remark'))
-                  .fontSize(14)
+                  .fontSize($r('app.float.fontBody'))
                   .fontColor($r('app.color.secondaryText'))
 
                 Text(this.valueOrEmpty(this.item.remark))
-                  .fontSize(14)
+                  .fontSize($r('app.float.fontBody'))
                   .fontColor($r('app.color.primaryText'))
                   .lineHeight(24)
                   .width("100%")
@@ -558,19 +558,19 @@ export struct AccountDetail {
               // 转发二维码是功能入口不是主操作，降为行内一行
               Row() {
                 SymbolGlyph($r('sys.symbol.qrcode'))
-                  .fontSize(18)
-                  .fontColor(['#8A94A3'])
+                  .fontSize($r('app.float.fontHeadline'))
+                  .fontColor([$r('app.color.tertiaryText')])
 
                 Text($r('app.string.AccountDetail_qrcode'))
-                  .fontSize(15)
+                  .fontSize($r('app.float.fontEmphasis'))
                   .fontColor($r('app.color.primaryText'))
                   .margin({ left: 10 })
 
                 Blank()
 
                 SymbolGlyph($r('sys.symbol.chevron_right'))
-                  .fontSize(14)
-                  .fontColor(['#C2CAD4'])
+                  .fontSize($r('app.float.fontBody'))
+                  .fontColor([$r('app.color.placeholder')])
               }
               .width("100%")
               .height(52)
@@ -608,7 +608,7 @@ export struct AccountDetail {
           Column() {
             Column({ space: 14 }) {
               Text($r('app.string.AccountDetail_qrcode'))
-                .fontSize(17)
+                .fontSize($r('app.float.fontTitle'))
                 .fontWeight(FontWeight.Medium)
 
               if (this.qrPixelMap) {
@@ -619,14 +619,14 @@ export struct AccountDetail {
               }
 
               Text($r('app.string.AccountDetail_qrcode_tip'))
-                .fontSize(12)
-                .fontColor(Color.Gray)
+                .fontSize($r('app.float.fontCaption'))
+                .fontColor($r('app.color.secondaryText'))
                 .textAlign(TextAlign.Center)
 
               // 二维码等同密钥，展示期间明确风险与处理方式
               Text($r('app.string.AccountDetail_qrcode_warning'))
-                .fontSize(12)
-                .fontColor('#E84026')
+                .fontSize($r('app.float.fontCaption'))
+                .fontColor($r('app.color.warning'))
                 .lineHeight(18)
                 .textAlign(TextAlign.Center)
 
@@ -642,7 +642,7 @@ export struct AccountDetail {
             }
             .width("84%")
             .padding(20)
-            .borderRadius(16)
+            .borderRadius($r('app.float.BorderRadius'))
             .backgroundColor(Color.White)
             .alignItems(HorizontalAlign.Center)
           }

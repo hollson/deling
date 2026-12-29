@@ -33,14 +33,14 @@ export struct AddMethodDialog {
       Text(label)
         .fontSize(16)
         .fontWeight(FontWeight.Medium)
-        .fontColor(Color.Black)
+        .fontColor($r('app.color.primaryText'))
         .margin({ left: 14 })
 
       Blank()
 
       SymbolGlyph($r('sys.symbol.chevron_right'))
-        .fontSize(18)
-        .fontColor(['#999999'])
+        .fontSize($r('app.float.fontHeadline'))
+        .fontColor([$r('app.color.secondaryText')])
     }
     .width('100%')
     .height(56)
@@ -55,22 +55,22 @@ export struct AddMethodDialog {
   build() {
     Column() {
       Text(this.title)
-        .fontSize(17)
+        .fontSize($r('app.float.fontTitle'))
         .fontWeight(FontWeight.Medium)
-        .fontColor(Color.Black)
+        .fontColor($r('app.color.primaryText'))
         .width('100%')
         .textAlign(TextAlign.Center)
         .margin({ bottom: 12 })
 
       this.OptionRow($r('sys.symbol.qrcode'), this.scanTitle, () => { this.scanAction(); })
 
-      Divider().strokeWidth(1).color('#F0F0F0').padding({ left: 20 })
+      Divider().strokeWidth(1).color($r('app.color.divider')).padding({ left: 20 })
 
       this.OptionRow($r('sys.symbol.square_and_pencil'), this.manualTitle, () => { this.manualAction(); })
     }
     .width('88%')
     .padding({ top: 20, bottom: 12 })
-    .borderRadius(16)
+    .borderRadius($r('app.float.BorderRadius'))
     .backgroundColor(Color.White)
   }
 }

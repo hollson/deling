@@ -45,7 +45,7 @@ export struct LegalDocView {
       Column({ space: 14 }) {
         ForEach(this.paragraphs, (paragraph: string, index: number) => {
           Text(paragraph)
-            .fontSize(14)
+            .fontSize($r('app.float.fontBody'))
             .lineHeight(24)
             .fontColor($r('app.color.primaryText'))
             .width('100%')
@@ -53,11 +53,11 @@ export struct LegalDocView {
 
         Divider()
           .strokeWidth(0.5)
-          .color('#E3E9F0')
+          .color($r('app.color.divider'))
           .margin({ top: 8 })
 
         Text($r('app.string.Legal_contact'))
-          .fontSize(13)
+          .fontSize($r('app.float.fontLabel'))
           .lineHeight(20)
           .fontColor($r('app.color.secondaryText'))
       }
