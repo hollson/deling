@@ -39,6 +39,14 @@
     {
       "name": "Passphrase_empty",
       "value": "请输入口令"
+    },
+    {
+      "name": "Passphrase_shareTitle",
+      "value": "设置发送口令"
+    },
+    {
+      "name": "Passphrase_shareHint",
+      "value": "与导出口令一致，收件人需用它导入。"
     }
   ]
 }

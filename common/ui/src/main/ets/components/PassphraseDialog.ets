@@ -26,6 +26,8 @@ export struct PassphraseDialog {
   controller: CustomDialogController = new CustomDialogController({ builder: "" });
   /** set：设置新口令；unlock：输入已备份的口令 */
   @Prop mode: string = "set";
+  /** set 的去向：export 存文件 / share 发到其他应用，口令同一套但用户在做不同的事 */
+  @Prop scene: string = "export";
   cancel: Function = () => {
   };
   confirm: (passphrase: string) => void = () => {
@@ -69,11 +71,15 @@ export struct PassphraseDialog {
 
   build() {
     Column({ space: 12 }) {
-      Text(this.mode === "set" ? $r('app.string.Passphrase_setTitle') : $r('app.string.Passphrase_unlockTitle'))
+      Text(this.mode === "set"
+        ? (this.scene === "share" ? $r('app.string.Passphrase_shareTitle') : $r('app.string.Passphrase_setTitle'))
+        : $r('app.string.Passphrase_unlockTitle'))
         .fontSize($r('app.float.fontTitle'))
         .fontWeight(FontWeight.Medium)
 
-      Text(this.mode === "set" ? $r('app.string.Passphrase_setHint') : $r('app.string.Passphrase_unlockHint'))
+      Text(this.mode === "set"
+        ? (this.scene === "share" ? $r('app.string.Passphrase_shareHint') : $r('app.string.Passphrase_setHint'))
+        : $r('app.string.Passphrase_unlockHint'))
         .fontSize($r('app.float.fontLabel'))
         .fontWeight(this.mode === "set" ? FontWeight.Medium : FontWeight.Regular)
         .fontColor($r('app.color.secondaryText'))

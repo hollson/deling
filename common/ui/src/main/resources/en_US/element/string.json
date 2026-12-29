@@ -39,6 +39,14 @@
     {
       "name": "Passphrase_empty",
       "value": "Enter the passphrase"
+    },
+    {
+      "name": "Passphrase_shareTitle",
+      "value": "Set a passphrase to send"
+    },
+    {
+      "name": "Passphrase_shareHint",
+      "value": "Same as export; the receiver needs it to import."
     }
   ]
 }

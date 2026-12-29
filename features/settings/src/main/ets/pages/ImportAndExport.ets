@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 
-import { picker } from '@kit.CoreFileKit';
+import { picker, fileUri } from '@kit.CoreFileKit';
+import { systemShare } from '@kit.ShareKit';
+import { uniformTypeDescriptor as utd } from '@kit.ArkData';
 import {
   JumpToApp,
   Logger,
@@ -64,10 +66,14 @@ struct ImportAndExport {
   }
 
   /** 零账号导出的是一份空备份，会让人误以为已备份，故在设口令前拦下 */
-  private async startExport(): Promise<void> {
+  private async startExport(share: boolean): Promise<void> {
     const items: ISecretItem[] = await this.store.list();
     if (items.length === 0) {
       showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_noExport'));
+      return;
+    }
+    if (share) {
+      this.sharePassDialog.open();
       return;
     }
     this.setPassDialog.open();
@@ -77,8 +83,21 @@ struct ImportAndExport {
   private setPassDialog: CustomDialogController = new CustomDialogController({
     builder: PassphraseDialog({
       mode: "set",
+      scene: "export",
       confirm: (passphrase: string) => {
         this.onExport(passphrase);
+      }
+    }),
+    customStyle: true
+  });
+
+  /** 发送前同样设口令，但标题与说明换成发送语境，否则用户以为自己在导出 */
+  private sharePassDialog: CustomDialogController = new CustomDialogController({
+    builder: PassphraseDialog({
+      mode: "set",
+      scene: "share",
+      confirm: (passphrase: string) => {
+        this.onShare(passphrase);
       }
     }),
     customStyle: true
@@ -266,75 +285,160 @@ struct ImportAndExport {
     }
   }
 
+  /** 分享：产物与保存到文件完全相同，先落缓存再由系统面板交给用户选中的应用 */
+  private async onShare(passphrase: string): Promise<void> {
+    const fileName: string = this.backupFileName();
+    const path: string = `${this.context.cacheDir}/${fileName}`;
+    try {
+      const items: ISecretItem[] = await this.store.list();
+      const encrypted: string = await encryptBackup(JSON.stringify(items, null, 2), passphrase);
+      const file: fs.File = await fs.open(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+      try {
+        await fs.write(file.fd, encrypted);
+      } finally {
+        fs.closeSync(file.fd);
+      }
+      const data: systemShare.SharedData = new systemShare.SharedData({
+        utd: utd.UniformDataType.FILE,
+        uri: fileUri.getUriFromPath(path),
+        title: fileName,
+        // 邮件等应用按 label 决定附件呈现方式，缺省时部分应用读不出附件
+        label: 'FILE'
+      });
+      await new systemShare.ShareController(data).show(this.context, {
+        previewMode: systemShare.SharePreviewMode.DETAIL,
+        selectionMode: systemShare.SelectionMode.SINGLE
+      });
+      this.scheduleClean(path);
+    } catch (e) {
+      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
+      this.logger.error(Constants.DOMAIN, TAG, "share fatal: %{public}s", String(e));
+      return;
+    }
+  }
+
+  /** 目标应用在面板关闭后才异步读取附件，缓存副本须延后清理，过早删除会让附件变空 */
+  private scheduleClean(filePath: string): void {
+    setTimeout(() => {
+      try {
+        fs.unlinkSync(filePath);
+      } catch (e) {
+        this.logger.error(Constants.DOMAIN, TAG, "clean cache fatal: %{public}s", String(e));
+      }
+    }, 120000);
+  }
+
   build() {
     NavDestination() {
       Column() {
-        SymbolGlyph($r('sys.symbol.doc_text'))
-          .fontSize($r('app.float.iconHero'))
-          .fontWeight(FontWeight.Lighter)
-          .fontColor([$r('app.color.brandPrimary')])
-          .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN, bottom: 24 })
-
-        Text($r('app.string.ImportAndExport_explanation_1'))
-          .fontColor($r('app.color.secondaryText'))
-          .textAlign(TextAlign.Center)
-          .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
-          .fontSize($r('app.float.ImportAndExport_Explanation_fontsize'))
-
+        // 主区：导入导出是这一页的本职，占满上方并与下方发送区分离
         Column() {
-          AppButton({
-            label: $r('app.string.ImportAndExport_Button_import'),
-            variant: 'primary',
-            onTap: () => {
-              this.onImport();
-            }
-          })
-            .width("100%")
+          SymbolGlyph($r('sys.symbol.doc_text'))
+            .fontSize($r('app.float.iconHero'))
+            .fontWeight(FontWeight.Lighter)
+            .fontColor([$r('app.color.brandPrimary')])
+            .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN, bottom: 24 })
 
-          // 导入在上、为页面主操作（会改动本地密钥）；导出只读，降为次操作减轻整屏色块重量
-          AppButton({
-            label: $r('app.string.ImportAndExport_Button_export'),
-            variant: 'secondary',
-            onTap: () => {
-              this.startExport();
-            }
-          })
-            .width("100%")
-            .margin({ top: 12 })
-        }
-        .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN })
-        .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
+          Text($r('app.string.ImportAndExport_explanation_1'))
+            .fontColor($r('app.color.secondaryText'))
+            .textAlign(TextAlign.Center)
+            .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
+            .fontSize($r('app.float.ImportAndExport_Explanation_fontsize'))
 
-        // 上次导出：时间 + 文件名，点一下拉起文件管理，用户按名即可找到备份
-        if (this.lastExportAt > 0) {
-          Row({ space: 4 }) {
-            Text(`${getStringSafe(this.context, $r('app.string.ImportAndExport_lastExport'))} ${this.formatDate(this.lastExportAt)}${this.lastExportFile.length > 0 ? ' ·' : ''}`)
+          Column() {
+            AppButton({
+              label: $r('app.string.ImportAndExport_Button_import'),
+              variant: 'primary',
+              onTap: () => {
+                this.onImport();
+              }
+            })
+              .width("100%")
+
+            // 导入在上、为页面主操作（会改动本地密钥）；导出只读，降为次操作减轻整屏色块重量
+            AppButton({
+              label: $r('app.string.ImportAndExport_Button_export'),
+              variant: 'secondary',
+              onTap: () => {
+                this.startExport(false);
+              }
+            })
+              .width("100%")
+              .margin({ top: 12 })
+          }
+          .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN })
+          .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
+
+          // 上次导出：时间 + 文件名，点一下拉起文件管理，用户按名即可找到备份
+          if (this.lastExportAt > 0) {
+            Row({ space: 4 }) {
+              Text(`${getStringSafe(this.context, $r('app.string.ImportAndExport_lastExport'))} ${this.formatDate(this.lastExportAt)}${this.lastExportFile.length > 0 ? ' ·' : ''}`)
+                .fontSize($r('app.float.fontCaption'))
+                .fontColor($r('app.color.secondaryText'))
+
+              if (this.lastExportFile.length > 0) {
+                Text(this.lastExportFile)
+                  .fontSize($r('app.float.fontCaption'))
+                  .fontColor($r('app.color.brandPrimary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .constraintSize({ maxWidth: '60%' })
+              }
+
+              SymbolGlyph($r('sys.symbol.chevron_right'))
+                .fontSize($r('app.float.fontCaption'))
+                .fontColor([$r('app.color.secondaryText')])
+            }
+            .margin({ top: 24 })
+            .onClick(() => {
+              this.jumpToApp.app("com.huawei.hmos.files", "EntryAbility");
+            })
+          } else {
+            Text($r('app.string.ImportAndExport_neverExported'))
               .fontSize($r('app.float.fontCaption'))
               .fontColor($r('app.color.secondaryText'))
-
-            if (this.lastExportFile.length > 0) {
-              Text(this.lastExportFile)
-                .fontSize($r('app.float.fontCaption'))
-                .fontColor($r('app.color.brandPrimary'))
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .constraintSize({ maxWidth: '60%' })
-            }
-
-            SymbolGlyph($r('sys.symbol.chevron_right'))
-              .fontSize($r('app.float.fontCaption'))
-              .fontColor([$r('app.color.secondaryText')])
+              .margin({ top: 24 })
           }
-          .margin({ top: 24 })
-          .onClick(() => {
-            this.jumpToApp.app("com.huawei.hmos.files", "EntryAbility");
-          })
-        } else {
-          Text($r('app.string.ImportAndExport_neverExported'))
+        }
+        .layoutWeight(1)
+        .width(Constants.IMPORTANDEXPORT_SIZE)
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+
+        // 发送是导出的另一种去向，独立成底部色块，不与上方的按钮抢主次
+        Column({ space: 8 }) {
+          Text($r('app.string.ImportAndExport_shareTitle'))
+            .fontSize($r('app.float.fontEmphasis'))
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.primaryText'))
+            .width('100%')
+
+          Text($r('app.string.ImportAndExport_shareHint'))
             .fontSize($r('app.float.fontCaption'))
             .fontColor($r('app.color.secondaryText'))
-            .margin({ top: 24 })
+            .lineHeight(18)
+            .width('100%')
+
+          Row({ space: 2 }) {
+            Text($r('app.string.ImportAndExport_shareEntry'))
+              .fontSize($r('app.float.fontBody'))
+              .fontColor($r('app.color.brandPrimary'))
+
+            SymbolGlyph($r('sys.symbol.chevron_right'))
+              .fontSize($r('app.float.fontBody'))
+              .fontColor([$r('app.color.brandPrimary')])
+          }
+          .margin({ top: 4 })
+          .onClick(() => {
+            this.startExport(true);
+          })
         }
+        .alignItems(HorizontalAlign.Start)
+        .padding(16)
+        .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
+        .backgroundColor($r('app.color.pageBackground'))
+        .borderRadius($r('app.float.BorderRadius'))
+        .margin({ top: 16, bottom: 24 })
       }
       .width(Constants.IMPORTANDEXPORT_SIZE)
       .height(Constants.IMPORTANDEXPORT_SIZE)

@@ -10,7 +10,7 @@
     },
     {
       "name": "ImportAndExport_Button_export",
-      "value": "导出加密备份"
+      "value": "导出到文件"
     },
     {
       "name": "ImportAndExport_title",
@@ -319,6 +319,18 @@
     {
       "name": "ImportAndExport_syncDone",
       "value": "导入成功，已同步 %d 条"
+    },
+    {
+      "name": "ImportAndExport_shareHint",
+      "value": "可通过邮件、微信、中转站等发送。附件已加密，请单独保管口令。"
+    },
+    {
+      "name": "ImportAndExport_shareEntry",
+      "value": "发送加密备份文件"
+    },
+    {
+      "name": "ImportAndExport_shareTitle",
+      "value": "发送加密备份"
     }
   ]
 }

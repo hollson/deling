@@ -65,6 +65,8 @@ export struct SettingsItemView {
   @Consume("pathStack") pathStack: NavPathStack;
   @State SettingsItemList: Array<SettingsItemClass> = [];
   @LocalStorageLink("developerMode") developerModeOn: boolean = false;
+  /** 语言偏好：缺省即跟随系统 */
+  @State languagePref: string = "default";
 
   // 卡片分组顺序：安全与显示 / 通用 / 数据 / 关于与法律（组名不展示）
   private GROUP_KEYS: string[][] = [
@@ -88,9 +90,9 @@ export struct SettingsItemView {
         action: () => {}
       },
       radioContent: [
+        { title: $r('app.string.Settings_language_system'), action: () => this.applyLanguage("default") },
         { title: $r('app.string.Settings_language_zh'), action: () => this.applyLanguage("zh-Hans") },
-        { title: $r('app.string.Settings_language_en'), action: () => this.applyLanguage("en-US") },
-        { title: $r('app.string.Settings_language_system'), action: () => this.applyLanguage("default") }
+        { title: $r('app.string.Settings_language_en'), action: () => this.applyLanguage("en-US") }
       ]
     })
   });
@@ -197,6 +199,7 @@ export struct SettingsItemView {
       }).catch((e: BusinessError) => {
         this.logger.error(Constants.DOMAIN, TAG, "read developerMode fatal: %{public}s", String(e));
       });
+      this.loadLanguagePref();
       this.GetSettingsItemFromJson();
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "GetSettingsItemFromJson fatal: %{public}s", String(e))
@@ -220,10 +223,7 @@ export struct SettingsItemView {
           }
           return item;
         });
-        const langItem = this.SettingsItemList.find((item) => item.key === "language");
-        if (langItem) {
-          langItem.content = this.currentLanguageName();
-        }
+        this.refreshLanguageItem();
       })
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "getRawFileContent fatal: %{public}s", String(e));
@@ -281,48 +281,82 @@ export struct SettingsItemView {
     }
   }
 
-  private currentLanguageName(): Resource {
-    let lang: string = "";
+  /** 偏好读取：没存过时按“实际语言是否等于系统语言”判定，避免老用户被当成跟随系统 */
+  private async loadLanguagePref(): Promise<void> {
     try {
-      lang = i18n.System.getAppPreferredLanguage() ?? "";
+      const saved: string = await this.settings.getString(SettingsKeys.LANGUAGE, "");
+      if (saved !== "") {
+        this.languagePref = saved;
+      } else {
+        const preferred: string = i18n.System.getAppPreferredLanguage() ?? "";
+        const sysLang: string = i18n.System.getSystemLanguage() ?? "";
+        const picked: boolean = preferred !== "" && !preferred.startsWith(sysLang.slice(0, 2)) &&
+          !sysLang.startsWith(preferred.slice(0, 2));
+        this.languagePref = picked ? preferred : "default";
+      }
+      this.refreshLanguageItem();
     } catch (e) {
-      lang = "";
+      this.logger.error(Constants.DOMAIN, TAG, "load language pref fatal: %{public}s", String(e));
     }
-    if (lang.startsWith("zh")) {
+  }
+
+  /** 语言项右侧文案跟着偏好走：跟随系统时显示“跟随系统”，不显示实际生效语言 */
+  private refreshLanguageItem(): void {
+    this.SettingsItemList = this.SettingsItemList.map((item: SettingsItemClass) => {
+      if (item.key === "language") {
+        item.content = this.currentLanguageName();
+      }
+      return item;
+    });
+  }
+
+  private currentLanguageName(): Resource {
+    if (this.languagePref === "zh-Hans") {
       return this.langNameMap.zh;
-    } else if (lang.startsWith("en")) {
+    } else if (this.languagePref === "en-US") {
       return this.langNameMap.en;
     }
     return this.langNameMap.system;
   }
 
-  // 当前语言在单选列表中的下标：0 中文 / 1 英文 / 2 跟随系统
+  // 当前语言在单选列表中的下标：0 跟随系统 / 1 简体中文 / 2 English
   private currentLanguageIndex(): number {
-    let lang: string = "";
-    try {
-      lang = i18n.System.getAppPreferredLanguage() ?? "";
-    } catch (e) {
-      lang = "";
-    }
-    if (lang.startsWith("zh")) {
-      return 0;
-    } else if (lang.startsWith("en")) {
+    if (this.languagePref === "zh-Hans") {
       return 1;
+    } else if (this.languagePref === "en-US") {
+      return 2;
     }
-    return 2;
+    return 0;
   }
 
   private showLanguageSheet(): void {
+    // 每次打开按当前偏好重建，保证选中项准确
+    this.languageDialog = new CustomDialogController({
+      builder: SelectDialog({
+        title: $r('app.string.Settings_language_sheetTitle'),
+        selectedIndex: this.currentLanguageIndex(),
+        confirm: {
+          value: $r('app.string.Settings_language_cancel'),
+          action: () => {}
+        },
+        radioContent: [
+          { title: $r('app.string.Settings_language_system'), action: () => this.applyLanguage("default") },
+          { title: $r('app.string.Settings_language_zh'), action: () => this.applyLanguage("zh-Hans") },
+          { title: $r('app.string.Settings_language_en'), action: () => this.applyLanguage("en-US") }
+        ]
+      })
+    });
     this.languageDialog.open();
   }
 
   private applyLanguage(code: string): void {
     try {
       i18n.System.setAppPreferredLanguage(code);
-      const item = this.SettingsItemList.find((it) => it.key === "language");
-      if (item) {
-        item.content = this.currentLanguageName();
-      }
+      this.languagePref = code;
+      this.settings.putString(SettingsKeys.LANGUAGE, code).catch((e: BusinessError) => {
+        this.logger.error(Constants.DOMAIN, TAG, "save language pref fatal: %{public}s", String(e));
+      });
+      this.refreshLanguageItem();
       showToastOptionsSafe(this.getUIContext(), { message: $r('app.string.Settings_language_toastDone'), duration: 2000 });
     } catch (e) {
       try {

@@ -24,6 +24,8 @@ export class SettingsKeys {
   static readonly SHOW_CODE: string = "showCode";
   /** 禁止截屏 */
   static readonly BLOCK_SCREENSHOT: string = "blockScreenshot";
+  /** 界面语言偏好："default" 跟随系统 / "zh-Hans" / "en-US"；缺省视为跟随系统 */
+  static readonly LANGUAGE: string = "language";
   /** 开发者入口与语言切换 */
   static readonly DEVELOPER_MODE: string = "developerMode";
   /** 首启合规确认 */

@@ -129,23 +129,23 @@ struct About {
             .fontColor($r('app.color.secondaryText'))
             .margin({ top: 4 })
 
-          AppButton({
-            label: $r('app.string.About_rate'),
-            variant: 'secondary',
-            buttonSize: 'M',
-            icon: $r('sys.symbol.heart_fill'),
-            onTap: () => {
-              showToastOptionsSafe(this.getUIContext(), {
-                message: $r('app.string.About_rate_placeholder'),
-                duration: 2000
-              });
-            }
-          })
-            .width('60%')
-            .margin({ top: 20 })
-
-          // 开发者模式可见：打赏作者入口
+          // 开发者模式可见：好评与打赏入口（上架后好评指向商店页）
           if (this.developerModeOn) {
+            AppButton({
+              label: $r('app.string.About_rate'),
+              variant: 'secondary',
+              buttonSize: 'M',
+              icon: $r('sys.symbol.heart_fill'),
+              onTap: () => {
+                showToastOptionsSafe(this.getUIContext(), {
+                  message: $r('app.string.About_rate_placeholder'),
+                  duration: 2000
+                });
+              }
+            })
+              .width('60%')
+              .margin({ top: 20 })
+
             AppButton({
               label: $r('app.string.About_reward'),
               variant: 'primary',

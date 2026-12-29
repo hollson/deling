@@ -10,7 +10,7 @@
     },
     {
       "name": "ImportAndExport_Button_export",
-      "value": "Export encrypted backup"
+      "value": "Export to file"
     },
     {
       "name": "ImportAndExport_title",
@@ -218,7 +218,7 @@
     },
     {
       "name": "Settings_language_system",
-      "value": "System"
+      "value": "Follow system"
     },
     {
       "name": "Settings_language_toastDone",
@@ -319,6 +319,18 @@
     {
       "name": "ImportAndExport_syncDone",
       "value": "Synced %d entries"
+    },
+    {
+      "name": "ImportAndExport_shareHint",
+      "value": "Send via mail, WeChat or relay apps. The file is encrypted, keep the passphrase apart."
+    },
+    {
+      "name": "ImportAndExport_shareEntry",
+      "value": "Send backup file"
+    },
+    {
+      "name": "ImportAndExport_shareTitle",
+      "value": "Send encrypted backup"
     }
   ]
 }
