@@ -43,10 +43,11 @@ export struct OnboardingView {
   private readonly pageCount: number = 3;
   private readonly statusBarHeight: number = 44;
   private readonly posterGradient: Array<[ResourceColor, number]> = [
-    ['#0B5DA8', 0.0], ['#0A6FD8', 0.46], ['#3E93DC', 1.0]
+    ['#0B5DA8', 0.0], ['#0067C0', 0.46], ['#3E93DC', 1.0]
   ];
+  // 与一、三页同角度、同色系：仍是三页里最亮的一页，但去掉接近粉白的浅端，避免失衡
   private readonly freeGradient: Array<[ResourceColor, number]> = [
-    ['#9FD6F7', 0.0], ['#56ADEA', 0.48], ['#1E8AD8', 1.0]
+    ['#6DBBF0', 0.0], ['#3692DF', 0.46], ['#1572C4', 1.0]
   ];
 
   aboutToAppear(): void {
@@ -459,7 +460,7 @@ export struct OnboardingView {
       .width('100%')
       .height(this.statusBarHeight + 392)
       .padding({ top: this.statusBarHeight })
-      .linearGradient({ angle: 142, colors: this.freeGradient })
+      .linearGradient({ angle: 155, colors: this.freeGradient })
       .clip(true)
 
       this.infoArea($r('app.string.Onboarding_free_title'), $r('app.string.Onboarding_free_content'))
@@ -573,45 +574,50 @@ export struct OnboardingView {
 
         Blank()
 
-        Text() {
-          Span($r('app.string.Onboarding_terms_prefix'))
-          Span($r('app.string.Onboarding_agreement_link'))
-            .fontColor($r('app.color.brandPrimary'))
-            .decoration({ type: TextDecorationType.Underline, color: '#590A6FD8' })
-            .onClick(() => this.openLegal('agreement'))
-          Span($r('app.string.Onboarding_terms_and'))
-          Span($r('app.string.Onboarding_privacy_link'))
-            .fontColor($r('app.color.brandPrimary'))
-            .decoration({ type: TextDecorationType.Underline, color: '#590A6FD8' })
-            .onClick(() => this.openLegal('privacy'))
-        }
-        .fontSize(12.5)
-        .lineHeight(21)
-        .fontColor('#8A94A6')
-        .textAlign(TextAlign.Center)
-        .width('100%')
-        .margin({ bottom: 18 })
-
-        // 主按钮不铺满信息区，留出左右呼吸空间
+        // 底部操作区自带 26 左右留白，避免与 copyBlock 的 32 内边距叠加导致标题偏右
         Column() {
-          AppButton({
-            label: $r('app.string.Onboarding_accept'),
-            variant: 'primary',
-            buttonSize: 'XL',
-            onTap: () => this.finish()
-          })
-        }
-        .width('76%')
+          Text() {
+            Span($r('app.string.Onboarding_terms_prefix'))
+            Span($r('app.string.Onboarding_agreement_link'))
+              .fontColor($r('app.color.brandPrimary'))
+              .decoration({ type: TextDecorationType.Underline, color: '#590A6FD8' })
+              .onClick(() => this.openLegal('agreement'))
+            Span($r('app.string.Onboarding_terms_and'))
+            Span($r('app.string.Onboarding_privacy_link'))
+              .fontColor($r('app.color.brandPrimary'))
+              .decoration({ type: TextDecorationType.Underline, color: '#590A6FD8' })
+              .onClick(() => this.openLegal('privacy'))
+          }
+          .fontSize(12.5)
+          .lineHeight(21)
+          .fontColor('#8A94A6')
+          .textAlign(TextAlign.Center)
+          .width('100%')
+          .margin({ bottom: 18 })
 
-        Text($r('app.string.Onboarding_decline'))
-          .fontSize(12)
-          .fontColor('#AEB8C6')
-          .margin({ top: 13 })
-          .onClick(() => this.onCancel())
+          // 主按钮不铺满信息区，留出左右呼吸空间
+          Column() {
+            AppButton({
+              label: $r('app.string.Onboarding_accept'),
+              variant: 'primary',
+              buttonSize: 'XL',
+              onTap: () => this.finish()
+            })
+          }
+          .width('76%')
+
+          Text($r('app.string.Onboarding_decline'))
+            .fontSize(12)
+            .fontColor('#AEB8C6')
+            .margin({ top: 13 })
+            .onClick(() => this.onCancel())
+        }
+        .width('100%')
+        .padding({ left: 26, right: 26, bottom: 22 })
+        .alignItems(HorizontalAlign.Center)
       }
       .width('100%')
       .layoutWeight(1)
-      .padding({ left: 26, right: 26, bottom: 22 })
       .backgroundColor($r('app.color.background'))
       .alignItems(HorizontalAlign.Center)
     }
