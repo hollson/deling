@@ -20,6 +20,7 @@ import {
   Logger,
   SecretStore,
   ISecretItem,
+  ImportResult,
   SettingsStore,
   SettingsKeys,
   encryptBackup,
@@ -33,7 +34,7 @@ import {
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
 import { Constants } from "../common/Constants";
-import { AppButton, BackButton, PassphraseDialog } from "ui";
+import { AppButton, BackButton, PassphraseDialog, WarningDialog } from "ui";
 
 const TAG: string = "ImportAndExport"
 
@@ -133,7 +134,7 @@ struct ImportAndExport {
     return `OpenAuthenticator_${day}_${time}.json`;
   }
 
-  // 导入：先判格式，加密备份走口令弹窗，明文备份直接整份校验入库
+  // 导入：选文件 → 读入待确认 → 确认后按加密与否分流（加密走口令弹窗）
   private async onImport(): Promise<void> {
     const options: picker.DocumentSelectOptions = new picker.DocumentSelectOptions();
     options.maxSelectNumber = 1;
@@ -158,7 +159,34 @@ struct ImportAndExport {
       return;
     }
 
-    const text: string = content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
+    this.pendingText = content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
+    this.importConfirm.open();
+  }
+
+  /** 已读入待入库的备份文本，确认弹窗关闭后消费 */
+  private pendingText: string = "";
+
+  // 导入会覆盖同密钥记录，写入前告知一次
+  private importConfirm: CustomDialogController = new CustomDialogController({
+    builder: WarningDialog({
+      cancel: () => {
+        this.pendingText = "";
+      },
+      confirm: () => {
+        this.confirmedImport();
+      },
+      symbol: $r("sys.symbol.arrow_down_to_line"),
+      symbolColor: $r('app.color.brandPrimary'),
+      title: $r('app.string.ImportAndExport_confirmTitle'),
+      content: $r('app.string.ImportAndExport_confirmBody'),
+      confirmLabel: $r('app.string.ImportAndExport_continue')
+    }),
+    customStyle: true
+  });
+
+  private async confirmedImport(): Promise<void> {
+    const text: string = this.pendingText;
+    this.pendingText = "";
     if (isEncryptedBackup(text)) {
       this.pendingEncrypted = text;
       this.unlockDialog.open();
@@ -182,15 +210,17 @@ struct ImportAndExport {
     await this.applyImport(plain.trim());
   }
 
-  /** 整份校验入库：格式非法整份拒绝，同密钥跳过，成功即退页由 dataVersion 广播刷新列表 */
+  /** 合并入库：格式非法整份拒绝，成功即报同步条数并退页，由 dataVersion 广播刷新列表 */
   private async applyImport(text: string): Promise<void> {
+    let result: ImportResult;
     try {
-      await this.store.importItems(text);
+      result = await this.store.importItems(text);
     } catch (e) {
       showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
       this.logger.error(Constants.DOMAIN, TAG, "import fatal: %{public}s", String(e));
       return;
     }
+    showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_syncDone', result.added + result.updated));
     this.pathStack.pop();
   }
 

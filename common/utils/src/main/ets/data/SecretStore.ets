@@ -22,10 +22,10 @@ import { cloneItem, ISecretItem, normalizeItem, normalizeSecret } from './Secret
 
 const TAG: string = "SecretStore";
 
-/** 导入结果：同密钥视为同一账号，跳过并计数 */
+/** 导入结果：同密钥视为同一账号，用导入版本更新参数 */
 export interface ImportResult {
   added: number;
-  skipped: number;
+  updated: number;
 }
 
 // 导入文件只接受应用能生成的参数取值，越界即整份拒绝
@@ -302,7 +302,7 @@ export class SecretStore {
     return this.items.some((it: ISecretItem) => normalizeSecret(it.secret) === target);
   }
 
-  /** 整份导入：格式非法整体拒绝；同密钥跳过并计数，不做覆盖 */
+  /** 合并导入：格式非法整份拒绝；同密钥用导入参数更新原位条目，保留本地创建时间与列表位置 */
   async importItems(rawJson: string): Promise<ImportResult> {
     const parsed = JSON.parse(rawJson);
     if (!Array.isArray(parsed)) {
@@ -312,13 +312,20 @@ export class SecretStore {
     if (rows.length === 0 || !rows.every(isValidImportItem)) {
       throw new Error("invalid import: missing or invalid fields");
     }
-    const result: ImportResult = { added: 0, skipped: 0 };
+    const result: ImportResult = { added: 0, updated: 0 };
     await this.mutate((draft: ISecretItem[]) => {
       rows.forEach((row: Record<string, Object>) => {
         const item: ISecretItem = normalizeItem(row);
         const target: string = normalizeSecret(item.secret);
-        if (draft.some((it: ISecretItem) => normalizeSecret(it.secret) === target)) {
-          result.skipped++;
+        const index: number = draft.findIndex((it: ISecretItem) => normalizeSecret(it.secret) === target);
+        if (index >= 0) {
+          // 本地时间与来源是设备侧事实，旧版备份可能缺 source，覆盖时保留
+          item.createdAt = draft[index].createdAt;
+          if (!item.source) {
+            item.source = draft[index].source ?? "";
+          }
+          draft[index] = item;
+          result.updated++;
           return;
         }
         draft.push(item);

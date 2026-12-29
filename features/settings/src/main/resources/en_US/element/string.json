@@ -303,6 +303,22 @@
     {
       "name": "ImportAndExport_noExport",
       "value": "No accounts to export"
+    },
+    {
+      "name": "ImportAndExport_confirmTitle",
+      "value": "Import backup"
+    },
+    {
+      "name": "ImportAndExport_confirmBody",
+      "value": "Importing adds new accounts and overwrites existing entries with the same key."
+    },
+    {
+      "name": "ImportAndExport_continue",
+      "value": "Continue"
+    },
+    {
+      "name": "ImportAndExport_syncDone",
+      "value": "Imported, %d entries synced"
     }
   ]
 }

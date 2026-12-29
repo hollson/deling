@@ -31,6 +31,7 @@ import { Constants } from "../common/Constants";
 import { hilog } from "@kit.PerformanceAnalysisKit";
 import { BrandAvatar } from "./BrandAvatar";
 import { extractIssuer } from "../common/BrandLogo";
+import { ringGradient, ringTextColor } from "../common/TotpRing";
 
 const TAG: string = "TOTPView";
 
@@ -165,9 +166,6 @@ struct TOTPItem {
   private timerId: number = -1;
   private logger: Logger = new Logger();
 
-  private gradientColor: LinearGradient = new LinearGradient([{ color: $r('app.color.TOTPView_ListItem_Progress_end'), offset: 0.2 },
-                                                              { color: $r('app.color.brandPrimary'), offset: 1.0 }])
-
   // 展示分段：6 位 3+3，8 位 4+4；复制仍使用原始纯数字
   private formatCode(code: string): string {
     if (code.length === 6) {
@@ -269,14 +267,14 @@ struct TOTPItem {
       if (this.showCode) {
         Stack({ alignContent: Alignment.Center }) {
           Progress({ value: this.remainValue, total: this.totalTime, type: ProgressType.Ring })
-            .color(this.gradientColor)
+            .color(ringGradient(this.currentRemain))
             .style({ strokeWidth: $r('app.float.TOTPView_ListItem_Progress_strokeWidth'), shadow: false, enableScanEffect: false })
             .width($r('app.float.TOTPView_ListItem_Progress_size'))
             .height($r('app.float.TOTPView_ListItem_Progress_size'))
 
           Text(`${this.currentRemain}`)
             .fontSize($r('app.float.TOTPView_ListItem_Progress_fontsize'))
-            .fontColor($r('app.color.brandPrimary'))
+            .fontColor(ringTextColor(this.currentRemain))
             .fontWeight(FontWeight.Medium)
         }
       }

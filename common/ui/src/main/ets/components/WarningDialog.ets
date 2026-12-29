@@ -28,6 +28,8 @@ export struct WarningDialog {
   @Prop content: ResourceStr;
   // 危险操作（删除、重置、关闭安全项）确认按钮用警示色，普通确认沿用主色
   @Prop danger: boolean = false;
+  // 确认动作不是"确定"时由调用方覆盖，如导入的"继续"
+  @Prop confirmLabel: ResourceStr = $r('app.string.Dialog_confirm');
 
   build() {
     Column() {
@@ -70,7 +72,7 @@ export struct WarningDialog {
           .layoutWeight(1)
 
         AppButton({
-          label: $r('app.string.Dialog_confirm'),
+          label: this.confirmLabel,
           variant: 'subtle',
           buttonSize: 'M',
           labelColor: this.danger ? $r('app.color.warning') : undefined,

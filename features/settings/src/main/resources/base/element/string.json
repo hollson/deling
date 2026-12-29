@@ -303,6 +303,22 @@
     {
       "name": "ImportAndExport_noExport",
       "value": "暂无可导出的账号"
+    },
+    {
+      "name": "ImportAndExport_confirmTitle",
+      "value": "导入备份"
+    },
+    {
+      "name": "ImportAndExport_confirmBody",
+      "value": "导入将新增账号，并覆盖同密钥记录。"
+    },
+    {
+      "name": "ImportAndExport_continue",
+      "value": "继续"
+    },
+    {
+      "name": "ImportAndExport_syncDone",
+      "value": "导入成功，已同步 %d 条"
     }
   ]
 }

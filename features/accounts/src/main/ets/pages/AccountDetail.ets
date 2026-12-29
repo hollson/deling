@@ -39,6 +39,7 @@ import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
 import { extractIssuer } from "../common/BrandLogo";
+import { ringGradient, ringTextColor } from "../common/TotpRing";
 
 const TAG: string = "AccountDetail";
 const AUTH_SUCCESS: number = 12500000;
@@ -47,7 +48,6 @@ const RING_SIZE: number = 56;
 // 详情页内容少，头像放大一档撑住版面
 const AVATAR_SIZE: number = 68;
 // 尾段剩余秒数进入该阈值时，环与秒数转警示色
-const TAIL_SECONDS: number = 5;
 
 @Builder
 export function AccountDetailBuilder(name: string, param: Object) {
@@ -190,18 +190,6 @@ export struct AccountDetail {
   }
 
   // 环与秒数共用同一颜色判据：尾段转红，其余走品牌色
-  private ringColor(): ResourceColor {
-    return this.remainInt <= TAIL_SECONDS ? $r('app.color.warning') : $r('app.color.brandPrimary');
-  }
-
-  // 环与列表卡共用同一条渐变；两态都返回 LinearGradient，避免颜色类型混用
-  private ringGradient(): LinearGradient {
-    return this.remainInt <= TAIL_SECONDS
-      ? new LinearGradient([{ color: '#F0A094', offset: 0.2 }, { color: $r('app.color.warning'), offset: 1.0 }])
-      : new LinearGradient([{ color: $r('app.color.TOTPView_ListItem_Progress_end'), offset: 0.2 },
-        { color: $r('app.color.brandPrimary'), offset: 1.0 }]);
-  }
-
   private generate(): void {
     GenerateTOTP(this.item.secret, this.item.digit, this.item.timeStep, this.item.algorithm)
       .then((result) => {
@@ -421,7 +409,7 @@ export struct AccountDetail {
 
                   Stack({ alignContent: Alignment.Center }) {
                     Progress({ value: this.remainValue, total: this.item.timeStep, type: ProgressType.Ring })
-                      .color(this.ringGradient())
+                      .color(ringGradient(this.remainInt))
                       .style({ strokeWidth: 4, shadow: false, enableScanEffect: false })
                       .width(RING_SIZE)
                       .height(RING_SIZE)
@@ -429,7 +417,7 @@ export struct AccountDetail {
                     Text(`${this.remainInt}`)
                       .fontSize($r('app.float.fontLabel'))
                       .fontWeight(FontWeight.Medium)
-                      .fontColor(this.ringColor())
+                      .fontColor(ringTextColor(this.remainInt))
                   }
                   .width(RING_SIZE)
                   .height(RING_SIZE)
