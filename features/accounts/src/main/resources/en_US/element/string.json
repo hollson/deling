@@ -18,7 +18,7 @@
     },
     {
       "name": "AccountDialog_delete_content",
-      "value": "Cannot be recovered after deletion; exported backups still can."
+      "value": "Permanent. An exported backup can restore it."
     },
     {
       "name": "AccountToast_deleted",
@@ -26,11 +26,11 @@
     },
     {
       "name": "AccountToast_error",
-      "value": "Something went wrong. Please try again later."
+      "value": "Something went wrong. Try again later."
     },
     {
       "name": "AccountToast_dragHint",
-      "value": "Long press an item to drag and reorder"
+      "value": "Long press to drag and reorder"
     },
     {
       "name": "AccountDetail_copy",
@@ -86,7 +86,7 @@
     },
     {
       "name": "AccountDetail_qrcode_tip",
-      "value": "Scan this code on a new device to add the account"
+      "value": "Scan on a new device to add this account"
     },
     {
       "name": "AccountDetail_qrcode_failed",
@@ -94,7 +94,7 @@
     },
     {
       "name": "AccountDetail_qrcode_unsupported",
-      "value": "QR code generation is not supported on this device"
+      "value": "QR code not supported on this device"
     },
     {
       "name": "AccountDetail_authTitle",
@@ -118,7 +118,7 @@
     },
     {
       "name": "ManualAdd_noteHint",
-      "value": "Leave empty to show the service name"
+      "value": "Empty to show the service name"
     },
     {
       "name": "ManualAdd_issuer",
@@ -142,7 +142,7 @@
     },
     {
       "name": "ManualAdd_secretHint",
-      "value": "Paste the secret or an otpauth link"
+      "value": "Paste secret or otpauth link"
     },
     {
       "name": "ManualAdd_advanced",
@@ -162,7 +162,7 @@
     },
     {
       "name": "ManualAdd_protoNote",
-      "value": "TOTP only · parameters show on the detail page"
+      "value": "TOTP only · parameters on detail page"
     },
     {
       "name": "ManualAdd_digitUnit",
@@ -194,7 +194,7 @@
     },
     {
       "name": "ManualAdd_noteRequired",
-      "value": "Enter at least a service or an account"
+      "value": "Enter a service or an account"
     },
     {
       "name": "ManualAdd_secretInvalid",
@@ -206,7 +206,7 @@
     },
     {
       "name": "AccountDetail_qrcode_warning",
-      "value": "QR code is the key: anyone who scans it can generate your codes. Do not screenshot or share."
+      "value": "The QR code is the key. Do not screenshot or share."
     },
     {
       "name": "AccountDetail_edit",
@@ -214,7 +214,7 @@
     },
     {
       "name": "AccountForm_identityHint",
-      "value": "Issuer and account come from the QR code and cannot be changed"
+      "value": "From the QR code, not editable"
     },
     {
       "name": "AccountForm_editTitle",

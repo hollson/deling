@@ -14,7 +14,7 @@
     },
     {
       "name": "Passphrase_setHint",
-      "value": "Confirm it and keep it safe. Without it the backup cannot be imported."
+      "value": "Keep it safe: without it the backup can't be imported."
     },
     {
       "name": "Passphrase_unlockTitle",
@@ -22,7 +22,7 @@
     },
     {
       "name": "Passphrase_unlockHint",
-      "value": "The passphrase set when exporting."
+      "value": "The passphrase set on export."
     },
     {
       "name": "Passphrase_inputHint",
@@ -30,7 +30,7 @@
     },
     {
       "name": "Passphrase_weak",
-      "value": "Weak passphrase. Use 8+ characters and mix character types"
+      "value": "Weak passphrase. Use 8+ characters, mixed types."
     },
     {
       "name": "Passphrase_useAnyway",

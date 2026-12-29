@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "ImportAndExport_explanation_1",
-      "value": "Export and import use the same passphrase. Keep it safe."
+      "value": "One passphrase for both. Keep it safe."
     },
     {
       "name": "ImportAndExport_Button_import",
@@ -54,7 +54,7 @@
     },
     {
       "name": "About_noMailApp",
-      "value": "No mail app found. Please email hollson@qq.com manually."
+      "value": "No mail app. Email hollson@qq.com manually."
     },
     {
       "name": "About_feedback",
@@ -74,7 +74,7 @@
     },
     {
       "name": "About_rate_placeholder",
-      "value": "Rate the app in the store after release"
+      "value": "Rate us in the store after release"
     },
     {
       "name": "About_update_check",
@@ -98,7 +98,7 @@
     },
     {
       "name": "About_update_newContent",
-      "value": "A new version is available. View it?"
+      "value": "A new version is available"
     },
     {
       "name": "Settings_reset_confirmTitle",
@@ -106,7 +106,7 @@
     },
     {
       "name": "Settings_reset_confirmContent",
-      "value": "All accounts, secrets and settings will be cleared permanently."
+      "value": "All data will be permanently cleared."
     },
     {
       "name": "Reward_title",
@@ -114,7 +114,7 @@
     },
     {
       "name": "Reward_note",
-      "value": "Voluntary support for open-source development, unrelated to app features."
+      "value": "Optional support for open-source development."
     },
     {
       "name": "PrivacyPolicy_title",
@@ -138,7 +138,7 @@
     },
     {
       "name": "Settings_auth_content",
-      "value": "Authenticate before entering the app when enabled"
+      "value": "Verify identity before entering"
     },
     {
       "name": "Settings_auth_offTitle",
@@ -146,11 +146,11 @@
     },
     {
       "name": "Settings_auth_offContent",
-      "value": "Anyone with the phone can view codes without authentication."
+      "value": "Anyone with the phone can view codes."
     },
     {
       "name": "Settings_auth_verifyFail",
-      "value": "Verification failed. Authentication stays on."
+      "value": "Verification failed. Auth remains on."
     },
     {
       "name": "Settings_importExport_title",
@@ -158,7 +158,7 @@
     },
     {
       "name": "Settings_importExport_content",
-      "value": "Back up to a file or restore from a backup"
+      "value": "Back up or restore from a file"
     },
     {
       "name": "Settings_language_title",
@@ -222,7 +222,7 @@
     },
     {
       "name": "Settings_language_toastDone",
-      "value": "Saved. Restart the app to take effect"
+      "value": "Saved. Restart to take effect"
     },
     {
       "name": "Settings_language_toastFail",
@@ -230,11 +230,11 @@
     },
     {
       "name": "Settings_toggle_restartOn",
-      "value": "Restart the app to enable this feature"
+      "value": "Restart to enable this feature"
     },
     {
       "name": "Settings_toggle_restartOff",
-      "value": "Restart the app to disable this feature"
+      "value": "Restart to disable this feature"
     },
     {
       "name": "Settings_showCode_title",
@@ -242,7 +242,7 @@
     },
     {
       "name": "Settings_showCode_content",
-      "value": "Display passcodes directly in the list when enabled"
+      "value": "Show codes directly in the list"
     },
     {
       "name": "Settings_blockScreenshot_title",
@@ -250,11 +250,11 @@
     },
     {
       "name": "Settings_blockScreenshot_content",
-      "value": "Prevent screenshots and screen recording when enabled"
+      "value": "Block screenshots and screen recording"
     },
     {
       "name": "SettingsToast_error",
-      "value": "Something went wrong. Please try again later."
+      "value": "Something went wrong. Try again later."
     },
     {
       "name": "SettingsToast_importInvalid",
@@ -266,11 +266,11 @@
     },
     {
       "name": "Reward_subhead",
-      "value": "Every bit of support keeps this open-source project going"
+      "value": "Your support keeps this project going."
     },
     {
       "name": "Reward_qrcodeHint",
-      "value": "Scan with WeChat · Any amount appreciated"
+      "value": "Scan with WeChat · Any amount"
     },
     {
       "name": "Reward_save",
@@ -278,7 +278,7 @@
     },
     {
       "name": "Reward_thanks",
-      "value": "May this little tool help you safeguard every account"
+      "value": "May it guard every account you have."
     },
     {
       "name": "Reward_saveSuccess",
@@ -294,7 +294,7 @@
     },
     {
       "name": "About_shareDesc",
-      "value": "Open-source, free and secure two-factor authenticator"
+      "value": "Open-source, free 2FA authenticator"
     },
     {
       "name": "Legal_contact",
@@ -310,7 +310,7 @@
     },
     {
       "name": "ImportAndExport_confirmBody",
-      "value": "Importing adds new accounts and overwrites existing entries with the same key."
+      "value": "Adds new accounts, overwrites same-key entries."
     },
     {
       "name": "ImportAndExport_continue",
@@ -318,7 +318,7 @@
     },
     {
       "name": "ImportAndExport_syncDone",
-      "value": "Imported, %d entries synced"
+      "value": "Synced %d entries"
     }
   ]
 }

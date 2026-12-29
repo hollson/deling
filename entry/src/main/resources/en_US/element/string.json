@@ -26,11 +26,11 @@
     },
     {
       "name": "Onboarding_safe_title",
-      "value": "Keys stay local, never uploaded to a network"
+      "value": "Keys stay local, never uploaded"
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "Local storage, sandbox-isolated. No upload, no cloud sync."
+      "value": "Local storage, sandboxed. No upload, no cloud sync."
     },
     {
       "name": "Onboarding_open_title",
@@ -38,7 +38,7 @@
     },
     {
       "name": "Onboarding_open_content",
-      "value": "All source ships with the app; algorithms, encryption and storage stay open to inspection."
+      "value": "All source code is included, open to review."
     },
     {
       "name": "Onboarding_free_tag_a",
@@ -58,7 +58,7 @@
     },
     {
       "name": "Onboarding_free_content",
-      "value": "No paid tiers, no advertising, no usage analytics."
+      "value": "No fees, no ads, no usage data."
     },
     {
       "name": "Onboarding_source_tag",
@@ -98,7 +98,7 @@
     },
     {
       "name": "UserAuth_title",
-      "value": "Please complete identity verification"
+      "value": "Complete identity verification"
     },
     {
       "name": "UserAuthView_button",
@@ -130,11 +130,11 @@
     },
     {
       "name": "EntryToast_existing",
-      "value": "This account already exists. Please do not add it again."
+      "value": "Account already exists."
     },
     {
       "name": "EntryToast_error",
-      "value": "Something went wrong. Please try again later."
+      "value": "Something went wrong. Try again later."
     },
     {
       "name": "Entry_developer_on",
