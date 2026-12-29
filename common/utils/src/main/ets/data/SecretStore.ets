@@ -74,7 +74,7 @@ export class SecretStore {
     this.tmpPath = this.filePath + ".tmp";
   }
 
-  /** 单例：路径固定为沙箱 files 目录下的密钥文件 */
+  /** 单例：路径固定为沙箱 files 目录下的账号数据文件 */
   static get(context: Context): SecretStore {
     if (!SecretStore.shared) {
       SecretStore.shared = new SecretStore(context.filesDir);

@@ -86,7 +86,7 @@ export struct OnboardingView {
   }
 
   // 右上角半透明胶囊：相对安全区顶部 14vp（外层已 expandSafeArea，不再叠加状态栏高度）
-  // 前两页跳到末页，末页等同退出且不视为同意条款
+  // 前两页跳到末页；末页不再给跳过，同意条款只能走「同意并继续」，两个出口并存会互相打架
   @Builder
   private skipText() {
     Text($r('app.string.Onboarding_skip'))
@@ -98,11 +98,7 @@ export struct OnboardingView {
       .border({ width: 1, color: '#38FFFFFF' })
       .position({ top: 14, right: 24 })
       .onClick(() => {
-        if (this.current < this.pageCount - 1) {
-          this.swiperController.changeIndex(this.pageCount - 1);
-        } else {
-          this.onCancel();
-        }
+        this.swiperController.changeIndex(this.pageCount - 1);
       })
   }
 
@@ -651,7 +647,9 @@ export struct OnboardingView {
         this.current = index;
       })
 
-      this.skipText()
+      if (this.current < this.pageCount - 1) {
+        this.skipText()
+      }
     }
     .width('100%')
     .height('100%')

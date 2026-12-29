@@ -4,7 +4,7 @@
 <a href="#"><img src="https://img.shields.io/badge/ArkTS-Stage-3178C6" /></a>
 <a href="#"><img src="https://img.shields.io/badge/Hvigor-6.26-00B48A" /></a>
 <a href="#"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgreen" /></a>
-<p>开源 · 免费 · 安全，原生鸿蒙双因素 (2FA) 验证器</p>
+<p>开源 · 免费 · 安全，原生鸿蒙双因素认证（2FA）身份验证器</p>
 </div>
 
 <br/>

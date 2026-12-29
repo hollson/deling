@@ -1,7 +1,4 @@
-Open Authenticator 用户协议
-
-更新日期：2026 年 12 月 30 日
-生效日期：2026 年 12 月 30 日
+《Open Authenticator 用户协议》
 
 一、协议主体与适用范围
 
@@ -71,4 +68,5 @@ Open Authenticator 用户协议
 十三、联系我们
 
 邮箱：hollson@qq.com
-问题反馈：https://github.com/hollson/open_authenticator/issues
+
+生效日期：2026 年 12 月 30 日

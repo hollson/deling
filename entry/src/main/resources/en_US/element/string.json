@@ -2,11 +2,11 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "module description"
+      "value": "Offline open-source authenticator"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "Offline open-source authenticator"
     },
     {
       "name": "EntryAbility_label",
@@ -110,7 +110,7 @@
     },
     {
       "name": "TabBar_Accounts",
-      "value": "Authenticator"
+      "value": "Accounts"
     },
     {
       "name": "TabBar_Settings",
@@ -118,7 +118,7 @@
     },
     {
       "name": "EntrySelect_title",
-      "value": "Add a code"
+      "value": "Add account"
     },
     {
       "name": "EntrySelect_scan",
@@ -154,7 +154,7 @@
     },
     {
       "name": "EntryDialog_account_hint",
-      "value": "Account (optional)"
+      "value": "Username (optional)"
     },
     {
       "name": "Onboarding_safe_tag_a",

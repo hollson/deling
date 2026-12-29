@@ -1,16 +1,16 @@
 {
   "string": [
     {
-      "name": "NoKeyInJSON_content",
-      "value": "No authenticator accounts yet"
+      "name": "NoAccount_content",
+      "value": "No accounts yet"
     },
     {
-      "name": "NoKeyInJSON_restore",
+      "name": "NoAccount_restore",
       "value": "Restore from backup file"
     },
     {
-      "name": "NoKeyInJSON_add",
-      "value": "Add code"
+      "name": "NoAccount_add",
+      "value": "Add account"
     },
     {
       "name": "AccountDialog_delete_title",
@@ -62,7 +62,7 @@
     },
     {
       "name": "AccountDetail_account",
-      "value": "Account"
+      "value": "Username"
     },
     {
       "name": "AccountDetail_note",
@@ -110,7 +110,7 @@
     },
     {
       "name": "ManualAdd_title",
-      "value": "Add Authenticator"
+      "value": "Add account"
     },
     {
       "name": "ManualAdd_note",
@@ -130,7 +130,7 @@
     },
     {
       "name": "ManualAdd_account",
-      "value": "Account"
+      "value": "Username"
     },
     {
       "name": "ManualAdd_accountHint",
@@ -194,7 +194,7 @@
     },
     {
       "name": "ManualAdd_noteRequired",
-      "value": "Enter a service or an account"
+      "value": "Enter a service or a username"
     },
     {
       "name": "ManualAdd_secretInvalid",

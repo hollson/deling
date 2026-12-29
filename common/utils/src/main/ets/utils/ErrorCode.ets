@@ -17,17 +17,17 @@
 /**
  * 错误码规范（仅开发者知晓，用户只需报出编号）
  * 1. 4 位纯数字，一号一因，编号不复用，只追加不修改；
- * 2. 分段：1xxx 数据读写（密钥文件/偏好/导入导出），2xxx 账号与验证码，3xxx 界面与设置；
+ * 2. 分段：1xxx 数据读写（账号数据文件/偏好/导入导出），2xxx 账号与验证码，3xxx 界面与设置；
  * 3. 只拼在兜底 toast 文案后，形如「操作出错（1003）」，界面不解释含义，不做反馈入口、不另写文档；
  * 4. 同一编号同时写入 hilog，格式「1003: xxx failed」，便于日后对日志；
  * 5. 新增编号只在本文件追加，注释写清触发场景；调用统一走 showErrorToast。
  */
 export class ErrorCode {
-  /** 1001 读密钥文件失败：列表读取 secret.json、导入时选文件或读内容失败 */
+  /** 1001 读账号数据文件失败：列表读取 secret.json、导入时选文件或读内容失败 */
   static readonly DATA_READ_FAILED: string = "1001";
   /** 1002 导入内容格式非法：整份拒绝，不做半导入 */
   static readonly IMPORT_FORMAT_INVALID: string = "1002";
-  /** 1003 写密钥文件失败：添加账号落盘失败 */
+  /** 1003 写账号数据文件失败：添加账号落盘失败 */
   static readonly DATA_WRITE_FAILED: string = "1003";
   /** 1004 偏好读写失败：拖拽顺序、开发者模式等本地偏好写入失败 */
   static readonly PREFERENCE_WRITE_FAILED: string = "1004";
@@ -35,7 +35,7 @@ export class ErrorCode {
   static readonly ACCOUNT_DELETE_FAILED: string = "1005";
   /** 1006 编辑账号失败 */
   static readonly ACCOUNT_EDIT_FAILED: string = "1006";
-  /** 1007 导出密钥文件失败：复制到用户所选文件失败 */
+  /** 1007 导出账号数据文件失败：复制到用户所选文件失败 */
   static readonly EXPORT_FAILED: string = "1007";
 
   /** 2001 验证码生成失败：HMAC/TOTP 计算异常（多为密钥非法） */

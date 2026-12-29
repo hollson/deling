@@ -2,11 +2,11 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "离线开源的双因素验证器"
+      "value": "离线开源的身份验证器"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "离线开源的双因素验证器"
+      "value": "离线开源的身份验证器"
     },
     {
       "name": "EntryAbility_label",
@@ -110,7 +110,7 @@
     },
     {
       "name": "TabBar_Accounts",
-      "value": "验证器"
+      "value": "账号"
     },
     {
       "name": "TabBar_Settings",
@@ -118,7 +118,7 @@
     },
     {
       "name": "EntrySelect_title",
-      "value": "添加验证码"
+      "value": "添加账号"
     },
     {
       "name": "EntrySelect_scan",
@@ -154,7 +154,7 @@
     },
     {
       "name": "EntryDialog_account_hint",
-      "value": "账号（可留空）"
+      "value": "用户名（可留空）"
     },
     {
       "name": "Onboarding_safe_tag_a",

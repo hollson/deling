@@ -22,7 +22,7 @@ import { Constants } from "../common/Constants";
  * 本组件通过回调上抛事件，不再维护重复的弹窗状态与写入流程。
  */
 @Component
-export struct NoKeyInJSONView {
+export struct NoAccountView {
   onAdd: () => void = () => {};
   onRestore: () => void = () => {};
 
@@ -35,14 +35,14 @@ export struct NoKeyInJSONView {
           .fontColor([$r('app.color.brandPrimary')])
           .margin({ bottom: Constants.NOKEYINJSON_ICON_MARGIN })
 
-        Text($r('app.string.NoKeyInJSON_content'))
-          .fontSize($r('app.float.NoKeyInJSON_fontsize'))
+        Text($r('app.string.NoAccount_content'))
+          .fontSize($r('app.float.NoAccount_fontsize'))
           .fontWeight(FontWeight.Regular)
-          .fontColor($r('app.color.NoKeyInJSON_fontcolor'))
+          .fontColor($r('app.color.NoAccount_fontcolor'))
           .margin({ bottom: 24 })
 
         AppButton({
-          label: $r('app.string.NoKeyInJSON_add'),
+          label: $r('app.string.NoAccount_add'),
           variant: 'primary',
           onTap: () => {
             this.onAdd();
@@ -51,7 +51,7 @@ export struct NoKeyInJSONView {
           .width('70%')
 
         AppButton({
-          label: $r('app.string.NoKeyInJSON_restore'),
+          label: $r('app.string.NoAccount_restore'),
           variant: 'secondary',
           onTap: () => {
             this.onRestore();

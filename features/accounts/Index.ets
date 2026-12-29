@@ -16,6 +16,6 @@
 
 export { AccountsPage } from './src/main/ets/pages/AccountsPage'
 
-export { NoKeyInJSONView } from './src/main/ets/components/NoKeyInJSONView'
+export { NoAccountView } from './src/main/ets/components/NoAccountView'
 
 export { AccountFormParam } from './src/main/ets/pages/AccountFormPage'

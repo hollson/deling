@@ -16,7 +16,7 @@
 
 import { common } from '@kit.AbilityKit';
 import { OnboardingView } from '../components/OnboardingView'
-import { AccountsPage, NoKeyInJSONView, AccountFormParam } from "accounts"
+import { AccountsPage, NoAccountView, AccountFormParam } from "accounts"
 import { SettingsPage } from "settings"
 import {
   ISecretItem,
@@ -370,7 +370,7 @@ struct Index {
           if (this.hasKey) {
             AccountsPage({ pathStack: this.pathStack, keyword: this.searchKeyword });
           } else {
-            NoKeyInJSONView({
+            NoAccountView({
               onAdd: () => { this.dialogControllerList.open(); },
               onRestore: () => { this.pathStack.pushPath({ name: "ImportAndExport" }); }
             });

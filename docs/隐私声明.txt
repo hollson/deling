@@ -1,7 +1,4 @@
-Open Authenticator 隐私声明
-
-更新日期：2026 年 12 月 30 日
-生效日期：2026 年 12 月 30 日
+《Open Authenticator 隐私声明》
 
 Open Authenticator（以下简称“本应用”）是一个开源、离线的鸿蒙原生动态口令（TOTP）管理工具，由 Hollson 开发并以 Apache-2.0 许可证发布。本声明说明本应用如何处理与您有关的数据。
 
@@ -68,3 +65,5 @@ Open Authenticator（以下简称“本应用”）是一个开源、离线的�
 代码仓库：https://github.com/hollson/open_authenticator
 
 如对本声明有疑问、意见或建议，可通过上述方式联系我们，我们会在合理时间内答复。
+
+生效日期：2026 年 12 月 30 日

@@ -1,16 +1,16 @@
 {
   "string": [
     {
-      "name": "NoKeyInJSON_content",
-      "value": "还没有验证码账号"
+      "name": "NoAccount_content",
+      "value": "还没有账号"
     },
     {
-      "name": "NoKeyInJSON_restore",
+      "name": "NoAccount_restore",
       "value": "从备份文件恢复"
     },
     {
-      "name": "NoKeyInJSON_add",
-      "value": "添加验证码"
+      "name": "NoAccount_add",
+      "value": "添加账号"
     },
     {
       "name": "AccountDialog_delete_title",
@@ -62,7 +62,7 @@
     },
     {
       "name": "AccountDetail_account",
-      "value": "账号"
+      "value": "用户名"
     },
     {
       "name": "AccountDetail_note",
@@ -110,7 +110,7 @@
     },
     {
       "name": "ManualAdd_title",
-      "value": "添加验证码"
+      "value": "添加账号"
     },
     {
       "name": "ManualAdd_note",
@@ -130,7 +130,7 @@
     },
     {
       "name": "ManualAdd_account",
-      "value": "账号"
+      "value": "用户名"
     },
     {
       "name": "ManualAdd_accountHint",
@@ -194,7 +194,7 @@
     },
     {
       "name": "ManualAdd_noteRequired",
-      "value": "请至少填写服务方或账号"
+      "value": "请至少填写服务方或用户名"
     },
     {
       "name": "ManualAdd_secretInvalid",
@@ -214,7 +214,7 @@
     },
     {
       "name": "AccountForm_identityHint",
-      "value": "服务方与账号来自二维码，不可修改"
+      "value": "服务方与用户名来自二维码，不可修改"
     },
     {
       "name": "AccountForm_editTitle",
