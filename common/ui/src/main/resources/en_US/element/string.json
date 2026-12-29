@@ -26,7 +26,7 @@
     },
     {
       "name": "Passphrase_inputHint",
-      "value": "Passphrase (8+ characters)"
+      "value": "Passphrase (8+ complex characters)"
     },
     {
       "name": "Passphrase_weak",

@@ -17,11 +17,11 @@
 import { BackButton } from "ui";
 import { LegalDocView } from "../components/LegalDocView";
 
-const TAG: string = "PrivacyPolicy";
+const TAG: string = "PrivacyStatement";
 
 @Entry
 @Component
-struct PrivacyPolicy {
+struct PrivacyStatement {
   @Consume("pathStack") pathStack: NavPathStack;
 
   @Builder
@@ -45,9 +45,9 @@ struct PrivacyPolicy {
 
   build() {
     NavDestination() {
-      LegalDocView({ body: $r('app.string.PrivacyPolicy_body') })
+      LegalDocView({ body: $r('app.string.PrivacyStatement_body') })
     }
-    .title(this.NavTitle($r('app.string.PrivacyPolicy_title')), {
+    .title(this.NavTitle($r('app.string.PrivacyStatement_title')), {
         'backgroundColor': $r('app.color.brandPrimary'),
         'backgroundBlurStyle': BlurStyle.NONE
       })
@@ -64,6 +64,6 @@ struct PrivacyPolicy {
 }
 
 @Builder
-export function PrivacyPolicyBuilder(name: string, param: Object) {
-  PrivacyPolicy()
+export function PrivacyStatementBuilder(name: string, param: Object) {
+  PrivacyStatement()
 }

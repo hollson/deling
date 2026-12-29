@@ -18,13 +18,13 @@ import { getStringSafe } from "utils";
 import { Constants } from "../common/Constants";
 
 /**
- * 隐私政策 / 用户协议的统一正文视图。
- * 正文按换行分段渲染，段间距固定，末尾附联系邮箱；引导页的上滑面板与设置页的二
+ * 隐私声明 / 用户协议的统一正文视图。
+ * 正文按换行分段渲染，段间距固定；引导页的上滑面板与设置页的二
  * 级页共用本组件，改一处两处同步。正文资源由调用方传入，本组件不绑定具体文档。
  */
 @Component
 export struct LegalDocView {
-  @Prop @Watch('parse') body: Resource = $r('app.string.PrivacyPolicy_title');
+  @Prop @Watch('parse') body: Resource = $r('app.string.PrivacyStatement_title');
   @State paragraphs: string[] = [];
 
   private context: Context = this.getUIContext().getHostContext() as Context;
@@ -51,15 +51,6 @@ export struct LegalDocView {
             .width('100%')
         }, (paragraph: string, index: number) => `${index}`)
 
-        Divider()
-          .strokeWidth(0.5)
-          .color($r('app.color.divider'))
-          .margin({ top: 8 })
-
-        Text($r('app.string.Legal_contact'))
-          .fontSize($r('app.float.fontLabel'))
-          .lineHeight(20)
-          .fontColor($r('app.color.secondaryText'))
       }
       .width('100%')
       .constraintSize({ maxWidth: Constants.CONTENT_MAX_WIDTH })

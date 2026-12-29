@@ -25,7 +25,7 @@ import { LegalDocView } from "settings";
  * 页名三页同位置，收在海报下部居中：中文大字第二字半透明，下一行等宽英文。
  * 三页右上角统一「跳过」胶囊，前两页另有进度点，末页才出条款与主按钮，避免一路按「下一步」。
  * 图形全部用容器、圆角、渐变与路径拼成，不引位图：省体积，换密度也不糊边。
- * 隐私政策与用户协议在本页上滑面板打开——本组件挂在 Navigation 之外，推路由没有容器承接。
+ * 隐私声明与用户协议在本页上滑面板打开——本组件挂在 Navigation 之外，推路由没有容器承接。
  * 三页海报均为蓝色底，状态栏图标始终浅色；进入应用后换回深色。
  */
 @Component
@@ -629,7 +629,7 @@ export struct OnboardingView {
   private legalSheet() {
     LegalDocView({
       body: this.legalKind === "privacy"
-        ? $r('app.string.PrivacyPolicy_body')
+        ? $r('app.string.PrivacyStatement_body')
         : $r('app.string.UserAgreement_body')
     })
   }

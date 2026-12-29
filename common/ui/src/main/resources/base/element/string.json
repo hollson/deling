@@ -26,7 +26,7 @@
     },
     {
       "name": "Passphrase_inputHint",
-      "value": "口令（建议 8 位以上）"
+      "value": "口令（建议 8 位以上复杂口令）"
     },
     {
       "name": "Passphrase_weak",

@@ -273,7 +273,7 @@ export struct SettingsItemView {
         this.pushPage("About");
         break;
       case "privacy":
-        this.pushPage("PrivacyPolicy");
+        this.pushPage("PrivacyStatement");
         break;
       case "agreement":
         this.pushPage("UserAgreement");

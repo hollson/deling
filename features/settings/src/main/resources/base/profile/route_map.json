@@ -17,11 +17,11 @@
       }
     },
     {
-      "name": "PrivacyPolicy",
-      "pageSourceFile": "src/main/ets/pages/PrivacyPolicy.ets",
-      "buildFunction": "PrivacyPolicyBuilder",
+      "name": "PrivacyStatement",
+      "pageSourceFile": "src/main/ets/pages/PrivacyStatement.ets",
+      "buildFunction": "PrivacyStatementBuilder",
       "data": {
-        "description": "This is PrivacyPolicy"
+        "description": "This is PrivacyStatement"
       }
     },
     {

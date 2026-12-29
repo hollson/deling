@@ -405,17 +405,16 @@ struct ImportAndExport {
         .justifyContent(FlexAlign.Center)
         .alignItems(HorizontalAlign.Center)
 
-        // 发送是导出的另一种去向，独立成底部色块，不与上方的按钮抢主次
-        Column({ space: 8 }) {
-          Text($r('app.string.ImportAndExport_shareTitle'))
-            .fontSize($r('app.float.fontEmphasis'))
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.primaryText'))
-            .width('100%')
+        // 发送只是导出的另一种去向，用一条分隔线加两行小字带过，不给它独立区块的份量
+        Divider()
+          .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
+          .color($r('app.color.divider'))
 
+        Column({ space: 6 }) {
           Text($r('app.string.ImportAndExport_shareHint'))
             .fontSize($r('app.float.fontCaption'))
             .fontColor($r('app.color.secondaryText'))
+            .textAlign(TextAlign.Center)
             .lineHeight(18)
             .width('100%')
 
@@ -428,16 +427,14 @@ struct ImportAndExport {
               .fontSize($r('app.float.fontBody'))
               .fontColor([$r('app.color.brandPrimary')])
           }
-          .margin({ top: 4 })
+          .justifyContent(FlexAlign.Center)
+          .width('100%')
           .onClick(() => {
             this.startExport(true);
           })
         }
-        .alignItems(HorizontalAlign.Start)
-        .padding(16)
+        .alignItems(HorizontalAlign.Center)
         .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
-        .backgroundColor($r('app.color.pageBackground'))
-        .borderRadius($r('app.float.BorderRadius'))
         .margin({ top: 16, bottom: 24 })
       }
       .width(Constants.IMPORTANDEXPORT_SIZE)

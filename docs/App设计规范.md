@@ -289,10 +289,10 @@
 
 ## 八、合规条款的展示
 
-**规则：隐私政策 / 用户协议正文只由 `LegalDocView` 渲染，入口决定用哪种容器。**
+**规则：隐私声明 / 用户协议正文只由 `LegalDocView` 渲染，入口决定用哪种容器。**
 
-- 正文按字符串里的 `\n` 分段，14fp / lineHeight 24、段间距 14，末尾固定一行联系邮箱；不在各页各写一遍排版。
-- 已在 `Navigation` 内的页面（设置页）推 `PrivacyPolicy` / `UserAgreement` 二级页，正常带页眉返回。
+- 正文按字符串里的 `\n` 分段，14fp / lineHeight 24、段间距 14；联系信息已在正文末章，不再另附页脚；不在各页各写一遍排版。
+- 已在 `Navigation` 内的页面（设置页）推 `PrivacyStatement` / `UserAgreement` 二级页，正常带页眉返回。
 - 挂在 `Navigation` 之外的页面（首启引导）没有容器承接路由，改用 `bindSheet` 半屏面板就地打开：`detents` 取 `MEDIUM` / `LARGE`，`dragBar` 与 `showClose` 都开，同一组件按 `legalKind` 切换正文。正文由 sheet 内的组件按 `legalKind` 从资源表取，不通过页面参数层层传 `Resource`。
 
 ---
