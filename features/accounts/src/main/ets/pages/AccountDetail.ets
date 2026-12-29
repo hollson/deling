@@ -655,7 +655,10 @@ export struct AccountDetail {
       .width("100%")
       .height("100%")
     }
-    .title(this.NavTitle(), { backgroundColor: $r('app.color.brandPrimary') })
+    .title(this.NavTitle(), {
+        'backgroundColor': $r('app.color.brandPrimary'),
+        'backgroundBlurStyle': BlurStyle.NONE
+      })
     .menus(this.NavMenus())
     .hideBackButton(true)
     .backgroundColor($r('app.color.pageBackground'))

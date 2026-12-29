@@ -191,6 +191,14 @@
     {
       "name": "Onboarding_chip_stats",
       "value": "No tracking"
+    },
+    {
+      "name": "Onboarding_free_card_tag",
+      "value": "FREE FOREVER"
+    },
+    {
+      "name": "Onboarding_free_card_note",
+      "value": "No fees, ever"
     }
   ]
 }

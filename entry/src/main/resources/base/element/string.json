@@ -102,7 +102,7 @@
     },
     {
       "name": "UserAuthView_button",
-      "value": "验证身份并进入"
+      "value": "验证身份以进入"
     },
     {
       "name": "Title_Settings",
@@ -191,6 +191,14 @@
     {
       "name": "Onboarding_chip_stats",
       "value": "无统计"
+    },
+    {
+      "name": "Onboarding_free_card_tag",
+      "value": "FREE FOREVER"
+    },
+    {
+      "name": "Onboarding_free_card_note",
+      "value": "永久免费"
     }
   ]
 }

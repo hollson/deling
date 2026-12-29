@@ -116,19 +116,39 @@
     color:rgba(255,255,255,.55);font-family:ui-monospace,Menlo,monospace;
   }
 
-  /* 页二：极简海报 / PPT 封面式 —— 深蓝徽章圆盘 + 白色 $0 + 一行字 */
-  .free-orb{
-    position:absolute;left:50%;top:150px;transform:translate(-50%,-50%);
-    width:210px;height:210px;border-radius:105px;z-index:2;
+  /* 页二：极简海报 —— 主题蓝 $0 概念卡（无卡号 / 无芯片 / 无银行元素）+ 一行字 */
+  .free-card{
+    position:absolute;left:50%;top:154px;z-index:2;
+    width:288px;height:180px;border-radius:22px;
+    transform:translate(-50%,-50%) rotate(-5deg);
     background:linear-gradient(150deg,#0B7FD6 0%,#0067C0 55%,#0B5DA8 100%);
-    border:1px solid rgba(255,255,255,.60);
-    box-shadow:0 32px 64px -22px rgba(0,48,100,.42), inset 0 0 0 10px rgba(255,255,255,.07);
-    display:flex;align-items:flex-start;justify-content:center;padding-top:34px;
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:0 30px 54px -22px rgba(0,48,100,.46), inset 0 0 0 1px rgba(255,255,255,.08);
+    overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:18px 22px 20px;
   }
-  .free-orb .yen{font-size:30px;font-weight:400;color:#fff;opacity:.9;margin-right:3px;}
-  .free-orb .zero{
-    font-size:128px;font-weight:300;line-height:1;color:#fff;letter-spacing:-6px;
-    font-variant-numeric:tabular-nums;
+  .free-card::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(118deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 36%,rgba(255,255,255,0) 58%);
+  }
+  .free-card::after{
+    content:"";position:absolute;right:-64px;bottom:-84px;width:180px;height:180px;
+    border-radius:90px;border:1px solid rgba(255,255,255,.16);pointer-events:none;
+  }
+  .free-card .fc-tag{
+    position:relative;z-index:2;font-size:10px;font-weight:600;letter-spacing:2.6px;
+    color:rgba(255,255,255,.76);font-family:ui-monospace,Menlo,monospace;
+  }
+  .free-card .fc-zero{
+    position:relative;z-index:2;display:flex;align-items:flex-start;
+    font-size:92px;font-weight:300;line-height:.92;color:#fff;letter-spacing:-4px;
+    font-variant-numeric:tabular-nums;margin-top:-4px;
+  }
+  .free-card .fc-zero i{font-style:normal;font-size:26px;font-weight:400;opacity:.9;margin:12px 4px 0 0;letter-spacing:0;}
+  .free-card .fc-note{
+    position:absolute;right:22px;bottom:20px;z-index:2;
+    font-size:11px;letter-spacing:2.4px;color:rgba(255,255,255,.82);
   }
   .free-sub{
     position:absolute;top:278px;left:0;right:0;z-index:2;text-align:center;
@@ -212,7 +232,7 @@
   <header class="head">
     <div class="kicker">Open Authenticator · Onboarding v5</div>
     <h1>首启引导 · 三页一特性</h1>
-    <p>系列构图：统一同心环与光晕，开源页用深色代码窗 + 彩色语法高亮，免费页走极简海报 / PPT 封面式构图——一枚深蓝徽章圆盘托起白色 $0，安全页沿用盾与手机。页名「开源 / 免费 / 安全」统一居中收在海报下部，中文大字带淡影、下一行等宽英文；正文只留卖点与一句说明。</p>
+    <p>系列构图：统一同心环与光晕，开源页用深色代码窗 + 彩色语法高亮，免费页用极简海报——一张深蓝 $0 概念卡托起超大白色 $0，安全页沿用盾与手机。页名「开源 / 免费 / 安全」统一居中收在海报下部，中文大字带淡影、下一行等宽英文；正文只留卖点与一句说明。</p>
     <div class="tags">
       <span class="tag">三页 · 一页一特性</span>
       <span class="tag">同心环系列构图</span>
@@ -292,8 +312,10 @@
                 <span class="mh-cn">免<i>费</i></span>
                 <span class="mh-en">FREE</span>
               </div>
-              <div class="free-orb">
-                <span class="yen">$</span><span class="zero">0</span>
+              <div class="free-card">
+                <span class="fc-tag">FREE FOREVER</span>
+                <span class="fc-zero"><i>$</i>0</span>
+                <span class="fc-note">永久免费</span>
               </div>
               <div class="free-sub">无广告<i>·</i>无内购<i>·</i>无统计</div>
             </div>
@@ -313,7 +335,7 @@
         </div>
         <div class="caption">
           <b>2 / 3　免费</b>
-          <span>PPT 封面式极简海报：浅蓝渐变底 + 一枚深蓝徽章圆盘托起超大白色 $0，下方一条细线引出「无广告 · 无内购 · 无统计」，无多余装饰。</span>
+          <span>极简海报：浅蓝渐变底 + 一张 -5° 斜放的深蓝 $0 概念卡（无芯片无卡号，只表达零元），下方一条细线引出「无广告 · 无内购 · 无统计」。</span>
         </div>
       </div>
 
@@ -412,7 +434,7 @@
     </div>
 
     <div class="note-inline">
-      <b>海报构图统一：</b>三页统一明亮主题蓝、大字主视觉与下部居中的页名，不用黑色压暗；开源页用同心环 + 代码窗，免费页用深蓝徽章圆盘 + $0，安全页用同心环 + 盾与手机。海报只保留大元素与清晰文字，不再堆细小装饰。
+      <b>海报构图统一：</b>三页统一明亮主题蓝、大字主视觉与下部居中的页名，不用黑色压暗；开源页用同心环 + 代码窗，免费页用深蓝 $0 概念卡，安全页用同心环 + 盾与手机。海报只保留大元素与清晰文字，不再堆细小装饰。
     </div>
   </section>
 
@@ -491,7 +513,7 @@
         <div class="swatch"><i style="background:#1F2329"></i><span class="n">主文字</span><span class="v">#1F2329</span></div>
         <div class="swatch"><i style="background:#6B7280"></i><span class="n">次级文字</span><span class="v">#6B7280</span></div>
         <div class="swatch"><i style="background:linear-gradient(135deg,#9FD6F7,#56ADEA,#1E8AD8)"></i><span class="n">免费页底色渐变</span><span class="v">#9FD6F7 → #56ADEA → #1E8AD8</span></div>
-        <div class="swatch"><i style="background:linear-gradient(135deg,#0B7FD6,#0067C0,#0B5DA8)"></i><span class="n">徽章圆盘渐变</span><span class="v">#0B7FD6 → #0067C0 → #0B5DA8</span></div>
+        <div class="swatch"><i style="background:linear-gradient(135deg,#0B7FD6,#0067C0,#0B5DA8)"></i><span class="n">概念卡渐变</span><span class="v">#0B7FD6 → #0067C0 → #0B5DA8</span></div>
         <div class="swatch"><i style="background:#0E1726"></i><span class="n">代码窗底</span><span class="v">#0E1726</span></div>
         <div class="swatch"><i style="background:linear-gradient(135deg,#C586C0,#4EC9B0,#DCDCAA)"></i><span class="n">代码高亮</span><span class="v">关键字 / 类型 / 函数</span></div>
       </div>
@@ -499,7 +521,7 @@
       <div class="speccard">
         <h4>字号</h4>
         <div class="typespec"><span class="s" style="font-size:30px;font-weight:700;letter-spacing:10px">30</span><span class="d">海报页名 / 700 / 字距 10 / 第二字 45% 淡影 · 副行 9.5 等宽字距 4</span></div>
-        <div class="typespec"><span class="s" style="font-size:26px;font-weight:300">128</span><span class="d">$0 主体数字 / 300 / 等宽 · $ 30 / 400</span></div>
+        <div class="typespec"><span class="s" style="font-size:26px;font-weight:300">128</span><span class="d">$0 主体数字 / 300 / 等宽 · $ 26 / 400</span></div>
         <div class="typespec"><span class="s" style="font-size:22px;font-weight:600">22</span><span class="d">卖点标题 / 600 / 行高 32 / 单行不折行</span></div>
         <div class="typespec"><span class="s" style="font-size:15px">15</span><span class="d">按钮文字</span></div>
         <div class="typespec"><span class="s" style="font-size:14px">14</span><span class="d">说明正文 / 行高 24</span></div>
@@ -512,7 +534,7 @@
         <h4>组件</h4>
         <div class="typespec"><span class="s" style="font-size:13px">深色代码窗</span><span class="d">348 宽 · 圆角 22 · #0E1726 底 / #162236 标题栏</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">免费页海报</span><span class="d">单一纯净对角渐变 · 无白雾叠层 · 无碎装饰</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">徽章圆盘</span><span class="d">210 直径 · 深蓝渐变 · 白 60% 描边 + 10px 内圈 · 白字</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">$0 概念卡</span><span class="d">288×180 · 圆角 22 · -5° 斜放 · 深蓝渐变 · 白 55% 描边 · 白字</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">盾牌</span><span class="d">214 · 白 10% 填充 / 34% 描边</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">主按钮</span><span class="d">100% 宽 · 高 48 · 圆角 24</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">跳过胶囊</span><span class="d">右上 14/24 · 圆角 15 · 半透明底</span></div>
@@ -523,7 +545,7 @@
         <h4>设计原则</h4>
         <ul>
           <li><b>一套骨架</b>：同心环 + 光晕 + 居中卡片，三页共用。</li>
-          <li><b>图形即证据</b>：代码窗证开源，圆盘 $0 证免费，盾证安全。</li>
+          <li><b>图形即证据</b>：代码窗证开源，概念卡 $0 证免费，盾证安全。</li>
           <li><b>页名入画</b>：三页页名同一位置居中收在海报下部，配一行等宽英文；正文区只留卖点与说明。</li>
           <li><b>明亮主题蓝</b>：三页统一明亮蓝，不用黑色；海报只放大元素、保证文字清晰可读。</li>
           <li><b>书面表达</b>：标题一行不折行，说明一句一个事实。</li>

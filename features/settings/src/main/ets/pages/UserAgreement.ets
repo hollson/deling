@@ -47,7 +47,10 @@ struct UserAgreement {
     NavDestination() {
       LegalDocView({ body: $r('app.string.UserAgreement_body') })
     }
-    .title(this.NavTitle($r('app.string.UserAgreement_title')), { backgroundColor: $r('app.color.brandPrimary') })
+    .title(this.NavTitle($r('app.string.UserAgreement_title')), {
+        'backgroundColor': $r('app.color.brandPrimary'),
+        'backgroundBlurStyle': BlurStyle.NONE
+      })
     .hideBackButton(true)
     .backgroundColor(Color.White)
     .onBackPressed(() => {

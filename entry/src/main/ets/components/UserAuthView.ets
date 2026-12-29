@@ -48,18 +48,23 @@ export struct UserAuthView {
 
   build() {
     Column() {
-      // Logo 与标语沿用现有设计
-      Image($r("app.media.app_icon_startwindow"))
-        .width(LOGO_SIZE)
-        .height(LOGO_SIZE)
-        .borderRadius(24)
+      // 品牌区独占上半：logo 与标语放在上部视觉舒适区
+      Column() {
+        Image($r("app.media.app_icon_startwindow"))
+          .width(LOGO_SIZE)
+          .height(LOGO_SIZE)
+          .borderRadius(24)
 
-      Text($r('app.string.UserAuthView_slogan'))
-        .fontSize(13)
-        .fontColor('#9AA0A6')
-        .margin({ top: 28 })
+        Text($r('app.string.UserAuthView_slogan'))
+          .fontSize(13)
+          .fontColor('#9AA0A6')
+          .margin({ top: 28 })
+      }
+      .layoutWeight(1)
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
 
-      // 唯一主按钮：胶囊、定宽，不铺满
+      // 唯一主按钮：胶囊、定宽，落在屏幕下方拇指可及区
       Column() {
         AppButton({
           label: $r('app.string.UserAuthView_button'),
@@ -70,12 +75,12 @@ export struct UserAuthView {
         })
       }
       .width(BUTTON_WIDTH)
-      .margin({ top: 72 })
+      .margin({ bottom: 128 })
     }
     .width(CONTAINER_SIZE)
     .height(CONTAINER_SIZE)
     .backgroundColor($r('app.color.background'))
-    .justifyContent(FlexAlign.Center)
+    .justifyContent(FlexAlign.Start)
     .alignItems(HorizontalAlign.Center)
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .onClick(() => {

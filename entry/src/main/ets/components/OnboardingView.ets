@@ -43,7 +43,7 @@ export struct OnboardingView {
   private readonly pageCount: number = 3;
   private readonly statusBarHeight: number = 44;
   private readonly posterGradient: Array<[ResourceColor, number]> = [
-    ['#0B5DA8', 0.0], ['#0067C0', 0.46], ['#3E93DC', 1.0]
+    ['#0B5DA8', 0.0], ['#0A6FD8', 0.46], ['#3E93DC', 1.0]
   ];
   private readonly freeGradient: Array<[ResourceColor, number]> = [
     ['#9FD6F7', 0.0], ['#56ADEA', 0.48], ['#1E8AD8', 1.0]
@@ -346,45 +346,76 @@ export struct OnboardingView {
     .height('100%')
   }
 
-  // 页二 海报：深蓝徽章圆盘托起白色 $0，下方细线引出一行卖点
+  // 页二 海报：主题蓝 $0 概念卡（无芯片无卡号，只表达零元），下方细线引出一行卖点
   @Builder
-  private priceDisk() {
-    Stack({ alignContent: Alignment.Center }) {
+  private freeCard() {
+    Stack({ alignContent: Alignment.TopEnd }) {
+      // 斜向高光
       Column()
-        .width(210)
-        .height(210)
-        .borderRadius(105)
-        .linearGradient({ angle: 150, colors: [['#0B7FD6', 0.0], ['#0067C0', 0.55], ['#0B5DA8', 1.0]] })
-        .border({ width: 1, color: '#99FFFFFF' })
-        .shadow({ radius: 64, color: '#6B003064', offsetY: 32 })
-
-      Column()
-        .width(210)
-        .height(210)
-        .borderRadius(105)
-        .border({ width: 10, color: '#12FFFFFF' })
+        .width('100%')
+        .height('100%')
+        .linearGradient({
+          angle: 118,
+          colors: [['#33FFFFFF', 0.0], ['#0DFFFFFF', 0.36], ['#00FFFFFF', 0.58]]
+        })
         .hitTestBehavior(HitTestMode.None)
 
-      Row({ space: 3 }) {
-        Text('$')
-          .fontSize(30)
-          .fontWeight(400)
-          .fontColor('#E6FFFFFF')
-        Text('0')
-          .fontSize(128)
-          .fontWeight(300)
-          .fontColor(Color.White)
-          .letterSpacing(-6)
+      // 右下角淡圆环，呼应海报同心环
+      Column()
+        .width(180)
+        .height(180)
+        .borderRadius(90)
+        .border({ width: 1, color: '#29FFFFFF' })
+        .offset({ x: 64, y: 84 })
+        .hitTestBehavior(HitTestMode.None)
+
+      Column() {
+        Text($r('app.string.Onboarding_free_card_tag'))
+          .fontSize(10)
+          .fontWeight(600)
+          .letterSpacing(2.6)
+          .fontColor('#C2FFFFFF')
           .fontFamily('monospace')
+
+        Row() {
+          Text('$')
+            .fontSize(26)
+            .fontWeight(400)
+            .fontColor('#E6FFFFFF')
+            .margin({ top: 12, right: 4 })
+          Text('0')
+            .fontSize(92)
+            .fontWeight(300)
+            .fontColor(Color.White)
+            .letterSpacing(-4)
+            .fontFamily('monospace')
+        }
+        .alignItems(VerticalAlign.Top)
+        .margin({ top: -4 })
       }
-      .alignItems(VerticalAlign.Top)
-      .justifyContent(FlexAlign.Center)
       .width('100%')
       .height('100%')
-      .padding({ top: 34 })
+      .padding({ left: 22, right: 22, top: 18, bottom: 20 })
+      .justifyContent(FlexAlign.SpaceBetween)
+      .alignItems(HorizontalAlign.Start)
+
+      Text($r('app.string.Onboarding_free_card_note'))
+        .fontSize(11)
+        .letterSpacing(2.4)
+        .fontColor('#D1FFFFFF')
+        .position({ right: 22, bottom: 20 })
     }
-    .width(210)
-    .height(210)
+    .width(288)
+    .height(180)
+    .borderRadius(22)
+    .linearGradient({
+      angle: 150,
+      colors: [['#0B7FD6', 0.0], ['#0067C0', 0.55], ['#0B5DA8', 1.0]]
+    })
+    .border({ width: 1, color: '#8CFFFFFF' })
+    .shadow({ radius: 54, color: '#75003064', offsetY: 30 })
+    .clip(true)
+    .rotate({ angle: -5 })
   }
 
   @Builder
@@ -392,7 +423,7 @@ export struct OnboardingView {
     Column() {
       Stack({ alignContent: Alignment.TopStart }) {
         Column() {
-          this.priceDisk()
+          this.freeCard()
 
           Column() {
             Column()
@@ -413,10 +444,10 @@ export struct OnboardingView {
             .fontColor('#EBFFFFFF')
             .textAlign(TextAlign.Center)
           }
-          .margin({ top: 23 })
+          .margin({ top: 34 })
         }
         .width('100%')
-        .margin({ top: 45 })
+        .margin({ top: 64 })
         .alignItems(HorizontalAlign.Center)
 
         this.pageName(
@@ -530,12 +561,12 @@ export struct OnboardingView {
           Span($r('app.string.Onboarding_terms_prefix'))
           Span($r('app.string.Onboarding_agreement_link'))
             .fontColor($r('app.color.brandPrimary'))
-            .decoration({ type: TextDecorationType.Underline, color: '#590067C0' })
+            .decoration({ type: TextDecorationType.Underline, color: '#590A6FD8' })
             .onClick(() => this.openLegal('agreement'))
           Span($r('app.string.Onboarding_terms_and'))
           Span($r('app.string.Onboarding_privacy_link'))
             .fontColor($r('app.color.brandPrimary'))
-            .decoration({ type: TextDecorationType.Underline, color: '#590067C0' })
+            .decoration({ type: TextDecorationType.Underline, color: '#590A6FD8' })
             .onClick(() => this.openLegal('privacy'))
         }
         .fontSize(12.5)

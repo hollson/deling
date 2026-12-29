@@ -311,7 +311,10 @@ struct About {
       .alignSelf(ItemAlign.Center)
       .justifyContent(FlexAlign.Center)
     }
-    .title(this.NavTitle($r('app.string.About_title')), { backgroundColor: $r('app.color.brandPrimary') })
+    .title(this.NavTitle($r('app.string.About_title')), {
+        'backgroundColor': $r('app.color.brandPrimary'),
+        'backgroundBlurStyle': BlurStyle.NONE
+      })
     .hideBackButton(true)
     .backgroundColor("#FFFFFF")
     .onBackPressed(() => {

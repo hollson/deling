@@ -760,7 +760,10 @@ export struct AccountFormPage {
       .width("100%")
       .height("100%")
     }
-    .title(this.NavTitle(this.formTitle()), { backgroundColor: $r('app.color.brandPrimary') })
+    .title(this.NavTitle(this.formTitle()), {
+        'backgroundColor': $r('app.color.brandPrimary'),
+        'backgroundBlurStyle': BlurStyle.NONE
+      })
     .hideBackButton(true)
     .backgroundColor($r('app.color.pageBackground'))
     .onBackPressed(() => {

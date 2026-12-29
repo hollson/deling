@@ -407,6 +407,8 @@ struct Index {
       {
         'barStyle': BarStyle.STACK,
         'backgroundColor': $r('app.color.brandPrimary'),
+        // 关掉标题栏系统材质，顶栏才与页面内按钮同为纯色渲染，否则同一 token 会显示成两种蓝
+        'backgroundBlurStyle': BlurStyle.NONE,
       }
     )
     .titleMode(NavigationTitleMode.Mini)

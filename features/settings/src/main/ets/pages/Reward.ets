@@ -166,7 +166,10 @@ struct Reward {
       .width("100%")
       .height("100%")
     }
-    .title(this.NavTitle($r('app.string.Reward_title')), { backgroundColor: $r('app.color.brandPrimary') })
+    .title(this.NavTitle($r('app.string.Reward_title')), {
+        'backgroundColor': $r('app.color.brandPrimary'),
+        'backgroundBlurStyle': BlurStyle.NONE
+      })
     .hideBackButton(true)
     .backgroundColor($r('app.color.pageBackground'))
     .onBackPressed(() => {

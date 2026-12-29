@@ -309,7 +309,10 @@ struct ImportAndExport {
       .justifyContent(FlexAlign.Center)
     }
     .backgroundColor($r('app.color.background'))
-    .title(this.NavTitle($r('app.string.ImportAndExport_title')), { backgroundColor: $r('app.color.brandPrimary') })
+    .title(this.NavTitle($r('app.string.ImportAndExport_title')), {
+        'backgroundColor': $r('app.color.brandPrimary'),
+        'backgroundBlurStyle': BlurStyle.NONE
+      })
     .hideBackButton(true)
     .onBackPressed(() => {
       this.pathStack.pop()

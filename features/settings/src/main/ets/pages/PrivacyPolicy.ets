@@ -47,7 +47,10 @@ struct PrivacyPolicy {
     NavDestination() {
       LegalDocView({ body: $r('app.string.PrivacyPolicy_body') })
     }
-    .title(this.NavTitle($r('app.string.PrivacyPolicy_title')), { backgroundColor: $r('app.color.brandPrimary') })
+    .title(this.NavTitle($r('app.string.PrivacyPolicy_title')), {
+        'backgroundColor': $r('app.color.brandPrimary'),
+        'backgroundBlurStyle': BlurStyle.NONE
+      })
     .hideBackButton(true)
     .backgroundColor(Color.White)
     .onBackPressed(() => {
