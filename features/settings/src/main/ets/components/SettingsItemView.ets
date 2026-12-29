@@ -547,8 +547,8 @@ struct SettingsItem {
         }
       })
       .size({
-        "width": $r('app.float.SettingsItemView_ListItem_Toggle_width'),
-        "height": $r('app.float.SettingsItemView_ListItem_Toggle_height')
+        "width": $r('app.float.switchWidth'),
+        "height": $r('app.float.switchHeight')
       })
       .selectedColor($r('app.color.brandPrimary'))
       .margin({ right: $r('app.float.SettingsItemView_ListItem_Control_margin') })

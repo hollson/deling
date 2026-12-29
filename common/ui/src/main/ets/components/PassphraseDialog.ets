@@ -50,17 +50,6 @@ export struct PassphraseDialog {
     return passphraseIssue(this.inputText.trim());
   }
 
-  private strengthText(): ResourceStr {
-    const issue: string = this.strengthIssue();
-    if (issue === "digits") {
-      return $r('app.string.Passphrase_digits');
-    }
-    if (issue === "repeat") {
-      return $r('app.string.Passphrase_repeat');
-    }
-    return $r('app.string.Passphrase_short');
-  }
-
   private submit(): void {
     const passphrase: string = this.inputText.trim();
     if (passphrase.length === 0) {
@@ -112,7 +101,7 @@ export struct PassphraseDialog {
           .fontColor($r('app.color.warning'))
           .width('100%')
       } else if (this.weakWarned) {
-        Text(this.strengthText())
+        Text($r('app.string.Passphrase_weak'))
           .fontSize($r('app.float.fontCaption'))
           .fontColor($r('app.color.warning'))
           .width('100%')

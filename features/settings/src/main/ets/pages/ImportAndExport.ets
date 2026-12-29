@@ -62,6 +62,16 @@ struct ImportAndExport {
     this.lastExportFile = await this.settings.getString(SettingsKeys.LAST_EXPORT_FILE, "");
   }
 
+  /** 零账号导出的是一份空备份，会让人误以为已备份，故在设口令前拦下 */
+  private async startExport(): Promise<void> {
+    const items: ISecretItem[] = await this.store.list();
+    if (items.length === 0) {
+      showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_noExport'));
+      return;
+    }
+    this.setPassDialog.open();
+  }
+
   /** 导出前设置口令，确认后才拉起保存面板，避免两个弹层叠加 */
   private setPassDialog: CustomDialogController = new CustomDialogController({
     builder: PassphraseDialog({
@@ -256,7 +266,7 @@ struct ImportAndExport {
             label: $r('app.string.ImportAndExport_Button_export'),
             variant: 'secondary',
             onTap: () => {
-              this.setPassDialog.open();
+              this.startExport();
             }
           })
             .width("100%")

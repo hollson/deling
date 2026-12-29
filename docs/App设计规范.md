@@ -55,6 +55,17 @@
 
 页面级大图标一律用线性符号（不用带 `_fill` 的实心版本），并设 `fontWeight(FontWeight.Lighter)` 保持细线；同属"页面级主图标"的两处必须同尺寸，不允许各自为政。
 
+### 开关
+
+| 项 | 规格 |
+|---|---|
+| 尺寸 | `app.float.switchWidth` × `app.float.switchHeight`（44 × 24） |
+| 选中轨道 | `app.color.brandPrimary` |
+| 圆点 | 默认白点，不另行染色 |
+| 位置 | 行尾右对齐，右侧留 `SettingsItemView_ListItem_Control_margin` |
+
+全应用开关只用这一种规格，缩放比例固定不随行高变化；开关宽度加大或换样式需先改 `AppScope/float.json`，不在组件里另写尺寸。
+
 ### 使用约束
 
 1. 页面里的颜色、字号、圆角一律引上述资源，不写字面量。

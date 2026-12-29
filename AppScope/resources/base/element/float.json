@@ -35,6 +35,14 @@
     {
       "name": "iconHero",
       "value": "96.0"
+    },
+    {
+      "name": "switchWidth",
+      "value": "44.0"
+    },
+    {
+      "name": "switchHeight",
+      "value": "24.0"
     }
   ]
 }

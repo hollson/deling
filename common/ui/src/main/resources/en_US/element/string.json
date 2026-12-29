@@ -14,7 +14,7 @@
     },
     {
       "name": "Passphrase_setHint",
-      "value": "Lose it and the backup is gone. Keep it safe."
+      "value": "Confirm it and keep it safe. Without it the backup cannot be imported."
     },
     {
       "name": "Passphrase_unlockTitle",
@@ -29,20 +29,12 @@
       "value": "Passphrase (8+ characters)"
     },
     {
-      "name": "Passphrase_short",
-      "value": "Use 8+ characters, mixing character types"
+      "name": "Passphrase_weak",
+      "value": "Weak passphrase. Use 8+ characters and mix character types"
     },
     {
       "name": "Passphrase_useAnyway",
       "value": "Use anyway"
-    },
-    {
-      "name": "Passphrase_digits",
-      "value": "Digits only is easy to crack"
-    },
-    {
-      "name": "Passphrase_repeat",
-      "value": "Repeated characters are unsafe"
     },
     {
       "name": "Passphrase_empty",

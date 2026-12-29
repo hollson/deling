@@ -14,7 +14,7 @@
     },
     {
       "name": "Passphrase_setHint",
-      "value": "忘记口令就无法恢复，请妥善保管。"
+      "value": "请确认口令并妥善保管，忘记将无法导入备份"
     },
     {
       "name": "Passphrase_unlockTitle",
@@ -29,20 +29,12 @@
       "value": "口令（建议 8 位以上）"
     },
     {
-      "name": "Passphrase_short",
-      "value": "建议 8 位以上并混合字符"
+      "name": "Passphrase_weak",
+      "value": "口令较弱，建议使用 8 位以上复杂口令"
     },
     {
       "name": "Passphrase_useAnyway",
       "value": "仍要使用"
-    },
-    {
-      "name": "Passphrase_digits",
-      "value": "纯数字易被破解"
-    },
-    {
-      "name": "Passphrase_repeat",
-      "value": "重复字符不安全"
     },
     {
       "name": "Passphrase_empty",
