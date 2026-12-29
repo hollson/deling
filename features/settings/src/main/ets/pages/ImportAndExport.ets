@@ -405,35 +405,39 @@ struct ImportAndExport {
         .justifyContent(FlexAlign.Center)
         .alignItems(HorizontalAlign.Center)
 
-        // 发送只是导出的另一种去向，用一条分隔线加两行小字带过，不给它独立区块的份量
+        // 发送只是导出的另一种去向：一条分隔线 + 小节标题 + 一句正文，份量压到最低
         Divider()
           .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
           .color($r('app.color.divider'))
 
         Column({ space: 6 }) {
-          Text($r('app.string.ImportAndExport_shareHint'))
-            .fontSize($r('app.float.fontCaption'))
-            .fontColor($r('app.color.secondaryText'))
-            .textAlign(TextAlign.Center)
-            .lineHeight(18)
+          Text($r('app.string.ImportAndExport_shareTitle'))
+            .fontSize($r('app.float.fontEmphasis'))
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.primaryText'))
             .width('100%')
+            .textAlign(TextAlign.Start)
 
-          Row({ space: 2 }) {
-            Text($r('app.string.ImportAndExport_shareEntry'))
-              .fontSize($r('app.float.fontBody'))
+          // 链接内嵌在句子里，点击即走发送流程，与正文同字号避免整块变重
+          Text() {
+            Span($r('app.string.ImportAndExport_shareHintPrefix'))
+
+            Span($r('app.string.ImportAndExport_shareEntry'))
               .fontColor($r('app.color.brandPrimary'))
+              .decoration({ type: TextDecorationType.Underline, color: $r('app.color.brandPrimary') })
+              .onClick(() => {
+                this.startExport(true);
+              })
 
-            SymbolGlyph($r('sys.symbol.chevron_right'))
-              .fontSize($r('app.float.fontBody'))
-              .fontColor([$r('app.color.brandPrimary')])
+            Span($r('app.string.ImportAndExport_shareHintSuffix'))
           }
-          .justifyContent(FlexAlign.Center)
+          .fontSize($r('app.float.fontCaption'))
+          .fontColor($r('app.color.secondaryText'))
+          .lineHeight(18)
           .width('100%')
-          .onClick(() => {
-            this.startExport(true);
-          })
+          .textAlign(TextAlign.Start)
         }
-        .alignItems(HorizontalAlign.Center)
+        .alignItems(HorizontalAlign.Start)
         .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
         .margin({ top: 16, bottom: 24 })
       }

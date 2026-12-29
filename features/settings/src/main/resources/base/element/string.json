@@ -317,12 +317,20 @@
       "value": "导入成功，已同步 %d 条"
     },
     {
-      "name": "ImportAndExport_shareHint",
-      "value": "或者，你也可以通过邮箱、华为分享、网盘等发出加密备份。无需先存到本地，文件已加密，应用不上传。"
+      "name": "ImportAndExport_shareEntry",
+      "value": "发送加密备份"
     },
     {
-      "name": "ImportAndExport_shareEntry",
-      "value": "发送"
+      "name": "ImportAndExport_shareTitle",
+      "value": "发送加密文件"
+    },
+    {
+      "name": "ImportAndExport_shareHintPrefix",
+      "value": "你也可以通过邮箱、华为分享、网盘等"
+    },
+    {
+      "name": "ImportAndExport_shareHintSuffix",
+      "value": "。无需先存到本地，文件已加密，应用不上传。"
     }
   ]
 }

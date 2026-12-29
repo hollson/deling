@@ -317,12 +317,20 @@
       "value": "Synced %d entries"
     },
     {
-      "name": "ImportAndExport_shareHint",
-      "value": "Or send it by mail, Huawei Share or cloud drive. No local save; encrypted, never uploaded by the app."
+      "name": "ImportAndExport_shareEntry",
+      "value": "send the encrypted backup"
     },
     {
-      "name": "ImportAndExport_shareEntry",
-      "value": "Send"
+      "name": "ImportAndExport_shareTitle",
+      "value": "Send encrypted file"
+    },
+    {
+      "name": "ImportAndExport_shareHintPrefix",
+      "value": "Choose mail, Huawei Share or a cloud drive to "
+    },
+    {
+      "name": "ImportAndExport_shareHintSuffix",
+      "value": ". No local save; encrypted, never uploaded."
     }
   ]
 }
