@@ -20,12 +20,13 @@ import { LegalDocView } from "settings";
 
 /**
  * 首启引导：三页一特性（开源 / 免费 / 安全），左右滑动切换。
- * 版面上下分区：上半是带渐变的海报区，只放主图与页名；下半是白底信息区，放卖点、进度点与操作。
- * 页名三页同位置，收在海报下部居中，靠字距与投影做出海报字，不引字体文件。
- * 前两页只有进度点与「跳过」，末页才出条款与主按钮，避免一路按「下一步」。
+ * 版面上下分区：上半是海报区（含 44vp 状态栏，首两页 392vp、安全页 380vp），只放大元素与页名；
+ * 下半是白底信息区，放卖点、进度点与操作。
+ * 页名三页同位置，收在海报下部居中：中文大字第二字半透明，下一行等宽英文。
+ * 三页右上角统一「跳过」胶囊，前两页另有进度点，末页才出条款与主按钮，避免一路按「下一步」。
  * 图形全部用容器、圆角、渐变与 SVG 路径拼成，不引位图：省体积，换密度也不糊边。
  * 隐私政策与用户协议在本页上滑面板打开——本组件挂在 Navigation 之外，推路由没有容器承接。
- * 深色海报页需要浅色状态栏图标，翻到浅色页与进入应用后都要换回深色，否则状态栏看不清。
+ * 三页海报均为蓝色底，状态栏图标始终浅色；进入应用后换回深色。
  */
 @Component
 export struct OnboardingView {
@@ -40,8 +41,12 @@ export struct OnboardingView {
 
   private swiperController: SwiperController = new SwiperController();
   private readonly pageCount: number = 3;
+  private readonly statusBarHeight: number = 44;
   private readonly posterGradient: Array<[ResourceColor, number]> = [
     ['#0B5DA8', 0.0], ['#0067C0', 0.46], ['#3E93DC', 1.0]
+  ];
+  private readonly freeGradient: Array<[ResourceColor, number]> = [
+    ['#9FD6F7', 0.0], ['#56ADEA', 0.48], ['#1E8AD8', 1.0]
   ];
 
   aboutToAppear(): void {
@@ -79,43 +84,85 @@ export struct OnboardingView {
     this.onConfirm();
   }
 
+  // 右上角半透明胶囊：相对安全区顶部 14vp（外层已 expandSafeArea，不再叠加状态栏高度）
+  // 前两页跳到末页，末页等同退出且不视为同意条款
   @Builder
   private skipText() {
     Text($r('app.string.Onboarding_skip'))
-      .fontSize(13)
-      .fontColor(this.current === 1 ? '#7A8798' : '#B8FFFFFF')
-      .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-      .margin({ top: 48, right: 12 })
-      // 跳过只翻到末页，不代替用户同意条款
-      .onClick(() => this.swiperController.changeIndex(this.pageCount - 1))
+      .fontSize(12)
+      .fontColor('#E6FFFFFF')
+      .padding({ left: 13, right: 13, top: 7, bottom: 7 })
+      .borderRadius(15)
+      .backgroundColor('#24FFFFFF')
+      .border({ width: 1, color: '#38FFFFFF' })
+      .position({ top: 14, right: 24 })
+      .onClick(() => {
+        if (this.current < this.pageCount - 1) {
+          this.swiperController.changeIndex(this.pageCount - 1);
+        } else {
+          this.onCancel();
+        }
+      })
+  }
+
+  // 中心光晕：白色 20% 渐隐，不做命中测试
+  @Builder
+  private glow(size: number, offsetY: number) {
+    Column()
+      .width(size)
+      .height(size)
+      .offset({ y: offsetY })
+      .radialGradient({
+        center: [size / 2, size / 2],
+        radius: size / 2,
+        colors: [['#33FFFFFF', 0.0], ['#00FFFFFF', 1.0]]
+      })
+      .hitTestBehavior(HitTestMode.None)
   }
 
   // 装饰环：固定直径的圆形边框，不做命中测试
   @Builder
-  private ring(size: number, color: string) {
+  private ring(size: number, color: string, offsetY: number) {
     Column()
       .width(size)
       .height(size)
       .borderRadius(size / 2)
       .border({ width: 1, color: color })
+      .offset({ y: offsetY })
       .hitTestBehavior(HitTestMode.None)
   }
 
-  // 海报页名：拉开字距加轻投影，两个汉字读起来像海报字而不是正文标题
+  // 海报页名：拉开字距加轻投影，第二字半透明，下一行等宽英文
   @Builder
-  private pageName(tag: Resource, onDark: boolean) {
+  private pageName(first: Resource, rest: Resource, en: Resource) {
     Column() {
-      Text(tag)
-        .fontSize(30)
-        .fontWeight(700)
-        .letterSpacing(10)
-        .fontColor(onDark ? '#F2FFFFFF' : '#0B5DA8')
-        .textShadow({ radius: 22, color: '#38001429', offsetX: 0, offsetY: 8 })
+      Row() {
+        Text(first)
+          .fontSize(30)
+          .fontWeight(700)
+          .letterSpacing(10)
+          .fontColor('#F2FFFFFF')
+          .textShadow({ radius: 22, color: '#38001429', offsetX: 0, offsetY: 8 })
+        Text(rest)
+          .fontSize(30)
+          .fontWeight(700)
+          .fontColor('#79FFFFFF')
+          .textShadow({ radius: 22, color: '#38001429', offsetX: 0, offsetY: 8 })
+      }
+      .justifyContent(FlexAlign.Center)
+      .padding({ left: 10 })
+
+      Text(en)
+        .fontSize(9.5)
+        .letterSpacing(4)
+        .fontColor('#6BFFFFFF')
+        .fontFamily('monospace')
+        .padding({ left: 4 })
+        .margin({ top: 8 })
     }
     .width('100%')
     .height('100%')
-    // 字距在末字之后也占位，左内边距把光学居中补回来
-    .padding({ left: 10, bottom: 16 })
+    .padding({ bottom: 16 })
     .justifyContent(FlexAlign.End)
     .alignItems(HorizontalAlign.Center)
     .hitTestBehavior(HitTestMode.None)
@@ -130,21 +177,20 @@ export struct OnboardingView {
         .lineHeight(32)
         .maxLines(1)
         .fontColor('#1F2329')
-        .textAlign(TextAlign.Center)
+        .textAlign(TextAlign.Start)
         .width('100%')
 
       Text(content)
-        .fontSize(13)
-        .lineHeight(22)
+        .fontSize(14)
+        .lineHeight(24)
         .fontColor($r('app.color.secondaryText'))
-        .textAlign(TextAlign.Center)
-        .width('100%')
-        .margin({ top: 10 })
+        .textAlign(TextAlign.Start)
+        .width('94%')
+        .margin({ top: 12 })
     }
     .width('100%')
-    .padding({ left: 30, right: 30 })
-    .margin({ top: 28 })
-    .alignItems(HorizontalAlign.Center)
+    .padding({ left: 32, right: 32, top: 28 })
+    .alignItems(HorizontalAlign.Start)
   }
 
   // 下半信息区：两页卖点共用白底 + 文案 + 进度点，末页结构不同另写
@@ -171,74 +217,102 @@ export struct OnboardingView {
           .height(6)
           .width(index === this.current ? 20 : 6)
           .borderRadius(3)
-          .backgroundColor(index === this.current ? $r('app.color.brandPrimary') : '#DCE1E8')
+          .backgroundColor(index === this.current ? $r('app.color.brandPrimary') : '#D5DDE7')
       }, (index: number) => String(index))
     }
     .width('100%')
     .height(10)
     .justifyContent(FlexAlign.Center)
-    .margin({ bottom: 30 })
+    .margin({ bottom: 24 })
   }
 
-  // 页一 海报：玻璃质感的代码窗，算法与存储实现摆在明面上
+  // 页一 海报：深色代码窗 + 彩色语法高亮，算法摆在明面上
   @Builder
   private codeWindow() {
     Column() {
-      Row({ space: 5 }) {
-        Column().width(7).height(7).borderRadius(3.5).backgroundColor('#4DFFFFFF')
-        Column().width(7).height(7).borderRadius(3.5).backgroundColor('#4DFFFFFF')
-        Column().width(7).height(7).borderRadius(3.5).backgroundColor('#4DFFFFFF')
+      Column()
+        .width('100%')
+        .height(1)
+        .backgroundColor('#0FFFFFFF')
+
+      Row({ space: 7 }) {
+        Column().width(9).height(9).borderRadius(4.5).backgroundColor('#FF5F57')
+        Column().width(9).height(9).borderRadius(4.5).backgroundColor('#FEBC2E')
+        Column().width(9).height(9).borderRadius(4.5).backgroundColor('#28C840')
         Blank()
         Text('totp.ts')
-          .fontSize(10.5)
-          .fontColor('#73FFFFFF')
+          .fontSize(11.5)
+          .fontColor('#8FA3BC')
+          .fontFamily('monospace')
+          .letterSpacing(0.3)
       }
       .width('100%')
-      .padding({ left: 15, right: 15, top: 13, bottom: 11 })
-      .border({ width: { bottom: 1 }, color: '#24FFFFFF' })
+      .padding({ left: 18, right: 18, top: 14, bottom: 14 })
+      .backgroundColor('#162236')
+      .border({ width: { bottom: 1 }, color: '#14FFFFFF' })
 
       Column() {
         Text() {
-          Span('export const').fontColor('#A6D4F5')
-          Span(' totp ').fontColor(Color.White)
-          Span('= (secret) =>').fontColor('#80FFFFFF')
+          Span('const ').fontColor('#C586C0')
+          Span('totp').fontColor('#DCDCAA')
+          Span(' = ').fontColor('#D4D4D4')
+          Span('(').fontColor('#89DDFF')
+          Span('secret').fontColor('#9CDCFE')
+          Span(': ').fontColor('#89DDFF')
+          Span('string').fontColor('#4EC9B0')
+          Span(') =>').fontColor('#89DDFF')
         }
-        .fontSize(12)
-        .lineHeight(27)
+        .fontSize(13)
+        .lineHeight(36)
         .width('100%')
+        .fontFamily('monospace')
 
         Text() {
-          Span('hmac').fontColor(Color.White)
-          Span('(secret, step(now))').fontColor('#80FFFFFF')
+          Span('hotp').fontColor('#DCDCAA')
+          Span('(').fontColor('#89DDFF')
+          Span('secret').fontColor('#9CDCFE')
+          Span(',').fontColor('#89DDFF')
+          Span(' ').fontColor('#D4D4D4')
+          Span('step').fontColor('#DCDCAA')
+          Span('(').fontColor('#89DDFF')
+          Span('now').fontColor('#9CDCFE')
+          Span('))').fontColor('#89DDFF')
+          Span(' ').fontColor('#D4D4D4')
+          Span('// local').fontColor('#6A9955')
         }
-        .fontSize(12)
-        .lineHeight(27)
-        .padding({ left: 10 })
+        .fontSize(13)
+        .lineHeight(36)
         .width('100%')
+        .padding({ left: 15 })
+        .fontFamily('monospace')
 
         Text() {
-          Span('// no network · no cloud').fontColor('#66FFFFFF')
+          Span('// no network · no cloud').fontColor('#6A9955')
         }
-        .fontSize(12)
-        .lineHeight(27)
+        .fontSize(13)
+        .lineHeight(36)
         .width('100%')
+        .fontFamily('monospace')
       }
       .width('100%')
-      .padding({ left: 18, right: 18, top: 16, bottom: 18 })
+      .padding({ left: 20, right: 20, top: 20, bottom: 22 })
       .alignItems(HorizontalAlign.Start)
     }
-    .width(306)
-    .borderRadius(20)
-    .backgroundColor('#1AFFFFFF')
-    .border({ width: 1, color: '#47FFFFFF' })
+    .width(348)
+    .borderRadius(22)
+    .backgroundColor('#0E1726')
+    .border({ width: 1, color: '#2EFFFFFF' })
+    .shadow({ radius: 60, color: '#99000000', offsetY: 20 })
+    .clip(true)
   }
 
   @Builder
   private openPage() {
     Column() {
       Stack({ alignContent: Alignment.Center }) {
-        this.ring(372, '#1CFFFFFF')
-        this.ring(290, '#1CFFFFFF')
+        this.glow(400, -8)
+        this.ring(372, '#1CFFFFFF', -8)
+        this.ring(290, '#1CFFFFFF', -8)
 
         // 主图整体上移，把海报下部的页名位置让出来
         Column() {
@@ -248,16 +322,21 @@ export struct OnboardingView {
             .fontSize(11)
             .letterSpacing(2)
             .fontColor('#8CFFFFFF')
+            .fontFamily('monospace')
             .margin({ top: 18 })
         }
         .alignItems(HorizontalAlign.Center)
         .margin({ bottom: 56 })
 
-        this.pageName($r('app.string.Onboarding_open_tag'), true)
+        this.pageName(
+          $r('app.string.Onboarding_open_tag_a'),
+          $r('app.string.Onboarding_open_tag_b'),
+          $r('app.string.Onboarding_open_en')
+        )
       }
       .width('100%')
-      .height('52%')
-      .padding({ top: 44 })
+      .height(this.statusBarHeight + 392)
+      .padding({ top: this.statusBarHeight })
       .linearGradient({ angle: 155, colors: this.posterGradient })
       .clip(true)
 
@@ -267,84 +346,89 @@ export struct OnboardingView {
     .height('100%')
   }
 
-  @Builder
-  private chip(label: Resource) {
-    Text(label)
-      .fontSize(11.5)
-      .fontColor('#0B5DA8')
-      .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-      .backgroundColor(Color.White)
-      .border({ width: 1, color: '#CDE2F4' })
-      .borderRadius(999)
-  }
-
-  // 页二 海报：环心一枚价格盘，¥0 是这一页唯一要说的事
+  // 页二 海报：深蓝徽章圆盘托起白色 $0，下方细线引出一行卖点
   @Builder
   private priceDisk() {
-    Column() {
-      Text('¥')
-        .fontSize(18)
-        .fontWeight(FontWeight.Medium)
-        .fontColor($r('app.color.brandPrimary'))
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width(210)
+        .height(210)
+        .borderRadius(105)
+        .linearGradient({ angle: 150, colors: [['#0B7FD6', 0.0], ['#0067C0', 0.55], ['#0B5DA8', 1.0]] })
+        .border({ width: 1, color: '#99FFFFFF' })
+        .shadow({ radius: 64, color: '#6B003064', offsetY: 32 })
 
-      Text('0')
-        .fontSize(64)
-        .fontWeight(600)
-        .letterSpacing(-3)
-        .fontColor($r('app.color.brandPrimary'))
+      Column()
+        .width(210)
+        .height(210)
+        .borderRadius(105)
+        .border({ width: 10, color: '#12FFFFFF' })
+        .hitTestBehavior(HitTestMode.None)
 
-      Text($r('app.string.Onboarding_price_sub'))
-        .fontSize(10.5)
-        .fontColor('#7A8798')
+      Row({ space: 3 }) {
+        Text('$')
+          .fontSize(30)
+          .fontWeight(400)
+          .fontColor('#E6FFFFFF')
+        Text('0')
+          .fontSize(128)
+          .fontWeight(300)
+          .fontColor(Color.White)
+          .letterSpacing(-6)
+          .fontFamily('monospace')
+      }
+      .alignItems(VerticalAlign.Top)
+      .justifyContent(FlexAlign.Center)
+      .width('100%')
+      .height('100%')
+      .padding({ top: 34 })
     }
-    .width(150)
-    .height(150)
-    .borderRadius(75)
-    .backgroundColor(Color.White)
-    .border({ width: 1, color: '#E2EEF9' })
-    .shadow({ radius: 26, color: '#4D003C78', offsetY: 13 })
-    .justifyContent(FlexAlign.Center)
+    .width(210)
+    .height(210)
   }
 
   @Builder
   private freePage() {
     Column() {
-      Stack({ alignContent: Alignment.Center }) {
-        Column()
-          .width(400)
-          .height(400)
-          .radialGradient({
-            center: [200, 200],
-            radius: 200,
-            colors: [['#260067C0', 0.0], ['#000067C0', 1.0]]
-          })
-          .hitTestBehavior(HitTestMode.None)
-
-        this.ring(372, '#330067C0')
-        this.ring(290, '#330067C0')
-
+      Stack({ alignContent: Alignment.TopStart }) {
         Column() {
           this.priceDisk()
 
-          Row({ space: 8 }) {
-            this.chip($r('app.string.Onboarding_chip_ad'))
-            this.chip($r('app.string.Onboarding_chip_iap'))
-            this.chip($r('app.string.Onboarding_chip_stats'))
-          }
-          .margin({ top: 22 })
-        }
-        .alignItems(HorizontalAlign.Center)
-        .margin({ bottom: 56 })
+          Column() {
+            Column()
+              .width(34)
+              .height(1)
+              .backgroundColor('#8CFFFFFF')
+              .margin({ bottom: 14 })
 
-        this.pageName($r('app.string.Onboarding_free_tag'), false)
+            Text() {
+              Span($r('app.string.Onboarding_chip_ad'))
+              Span(' · ').fontColor('#8CFFFFFF')
+              Span($r('app.string.Onboarding_chip_iap'))
+              Span(' · ').fontColor('#8CFFFFFF')
+              Span($r('app.string.Onboarding_chip_stats'))
+            }
+            .fontSize(13)
+            .letterSpacing(2)
+            .fontColor('#EBFFFFFF')
+            .textAlign(TextAlign.Center)
+          }
+          .margin({ top: 23 })
+        }
+        .width('100%')
+        .margin({ top: 45 })
+        .alignItems(HorizontalAlign.Center)
+
+        this.pageName(
+          $r('app.string.Onboarding_free_tag_a'),
+          $r('app.string.Onboarding_free_tag_b'),
+          $r('app.string.Onboarding_free_en')
+        )
       }
       .width('100%')
-      .height('52%')
-      .padding({ top: 44 })
-      .linearGradient({
-        angle: 180,
-        colors: [['#E4F1FC', 0.0], ['#FFFFFF', 0.5], ['#D3E7F8', 1.0]]
-      })
+      .height(this.statusBarHeight + 392)
+      .padding({ top: this.statusBarHeight })
+      .linearGradient({ angle: 142, colors: this.freeGradient })
       .clip(true)
 
       this.infoArea($r('app.string.Onboarding_free_title'), $r('app.string.Onboarding_free_content'))
@@ -368,21 +452,16 @@ export struct OnboardingView {
   private safePage() {
     Column() {
       Stack({ alignContent: Alignment.Center }) {
-        this.ring(360, '#1CFFFFFF')
-        this.ring(284, '#1CFFFFFF')
+        this.glow(400, -16)
+        this.ring(360, '#1CFFFFFF', -14)
+        this.ring(284, '#1CFFFFFF', -14)
 
         Stack({ alignContent: Alignment.Center }) {
-          Shape() {
-            Path({
-              commands: 'M12 1.9 L3.4 5 L3.4 11.9 C3.4 17.1 7 21.8 12 23.3 C17 21.8 20.6 17.1 20.6 11.9 L20.6 5 Z'
-            })
-              .fill('#1AFFFFFF')
-              .stroke('#57FFFFFF')
-              .strokeWidth(0.6)
-          }
-          .width(214)
-          .height(214)
-          .viewPort({ x: 0, y: 0, width: 24, height: 24 })
+          // 直接采用设计稿 SVG，按 viewBox 精确缩放到 214×214
+          Image($r('app.media.shield'))
+            .width(214)
+            .height(214)
+            .objectFit(ImageFit.Contain)
 
           Column() {
             Column({ space: 6 }) {
@@ -403,31 +482,39 @@ export struct OnboardingView {
           .width(114)
           .height(186)
           .borderRadius(22)
-          .backgroundColor('#0FFFFFFF')
+          .backgroundColor('#1AFFFFFF')
           .border({ width: 2, color: '#9EFFFFFF' })
           .justifyContent(FlexAlign.Center)
 
           Column() {
-            SymbolGlyph($r('sys.symbol.lock_shield'))
-              .fontSize(20)
-              .fontColor([$r('app.color.brandPrimary')])
+            // 直接采用设计稿 SVG 矢量资源，20×20 居中于白色圆盘
+            Image($r('app.media.lock_badge'))
+              .width(20)
+              .height(20)
+              .objectFit(ImageFit.Contain)
           }
           .width(44)
           .height(44)
           .borderRadius(22)
           .backgroundColor(Color.White)
+          .justifyContent(FlexAlign.Center)
+          .alignItems(HorizontalAlign.Center)
           .shadow({ radius: 14, color: '#33000000', offsetY: 5 })
-          .offset({ x: 62, y: 64 })
+          .offset({ x: 67, y: 49 })
         }
         .width(214)
         .height(214)
         .margin({ bottom: 56 })
 
-        this.pageName($r('app.string.Onboarding_safe_tag'), true)
+        this.pageName(
+          $r('app.string.Onboarding_safe_tag_a'),
+          $r('app.string.Onboarding_safe_tag_b'),
+          $r('app.string.Onboarding_safe_en')
+        )
       }
       .width('100%')
-      .height('50%')
-      .padding({ top: 44 })
+      .height(this.statusBarHeight + 380)
+      .padding({ top: this.statusBarHeight })
       .linearGradient({ angle: 155, colors: this.posterGradient })
       .clip(true)
 
@@ -455,23 +542,26 @@ export struct OnboardingView {
         .width('100%')
         .margin({ bottom: 18 })
 
-        AppButton({
-          label: $r('app.string.Onboarding_accept'),
-          variant: 'primary',
-          buttonSize: 'XL',
-          onTap: () => this.finish()
-        })
+        // 主按钮不铺满信息区，留出左右呼吸空间
+        Column() {
+          AppButton({
+            label: $r('app.string.Onboarding_accept'),
+            variant: 'primary',
+            buttonSize: 'XL',
+            onTap: () => this.finish()
+          })
+        }
+        .width('76%')
 
         Text($r('app.string.Onboarding_decline'))
           .fontSize(12)
-          .fontColor('#9AA4B2')
-          .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-          .margin({ top: 8 })
+          .fontColor('#AEB8C6')
+          .margin({ top: 13 })
           .onClick(() => this.onCancel())
       }
       .width('100%')
       .layoutWeight(1)
-      .padding({ left: 24, right: 24, bottom: 22 })
+      .padding({ left: 26, right: 26, bottom: 22 })
       .backgroundColor($r('app.color.background'))
       .alignItems(HorizontalAlign.Center)
     }
@@ -503,13 +593,9 @@ export struct OnboardingView {
       .height('100%')
       .onChange((index: number) => {
         this.current = index;
-        // 只有第二页海报是浅色，状态栏图标随之换深
-        this.setStatusBarLight(index !== 1);
       })
 
-      if (this.current < this.pageCount - 1) {
-        this.skipText()
-      }
+      this.skipText()
     }
     .width('100%')
     .height('100%')

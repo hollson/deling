@@ -41,8 +41,16 @@
       "value": "All source ships with the app; algorithms, encryption and storage stay open to inspection."
     },
     {
-      "name": "Onboarding_free_tag",
-      "value": "FREE"
+      "name": "Onboarding_free_tag_a",
+      "value": "F"
+    },
+    {
+      "name": "Onboarding_free_tag_b",
+      "value": "REE"
+    },
+    {
+      "name": "Onboarding_free_en",
+      "value": "FREE FOREVER"
     },
     {
       "name": "Onboarding_free_title",
@@ -57,12 +65,8 @@
       "value": "APACHE-2.0 · OPEN SOURCE"
     },
     {
-      "name": "Onboarding_price_sub",
-      "value": "Free forever · Apache-2.0"
-    },
-    {
       "name": "Onboarding_terms_prefix",
-      "value": "By continuing you agree to our "
+      "value": "By continuing, you agree to "
     },
     {
       "name": "Onboarding_agreement_link",
@@ -157,12 +161,28 @@
       "value": "Account (optional)"
     },
     {
-      "name": "Onboarding_safe_tag",
-      "value": "PRIVATE"
+      "name": "Onboarding_safe_tag_a",
+      "value": "P"
     },
     {
-      "name": "Onboarding_open_tag",
-      "value": "OPEN SOURCE"
+      "name": "Onboarding_safe_tag_b",
+      "value": "RIVATE"
+    },
+    {
+      "name": "Onboarding_safe_en",
+      "value": "LOCAL KEYS"
+    },
+    {
+      "name": "Onboarding_open_tag_a",
+      "value": "OPEN"
+    },
+    {
+      "name": "Onboarding_open_tag_b",
+      "value": "SOURCE"
+    },
+    {
+      "name": "Onboarding_open_en",
+      "value": "APACHE-2.0"
     },
     {
       "name": "Onboarding_chip_ad",

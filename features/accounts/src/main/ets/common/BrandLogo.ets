@@ -26,19 +26,19 @@ export interface BrandEntry {
 /** 品牌清单：关键词归一化后包含匹配；不在表内的服务一律走兜底头像 */
 export const BRAND_LIST: BrandEntry[] = [
   // 互联网与社交
-  { keywords: ["google", "gmail", "gmailcom"], resource: "brand_google", color: "#4285F4" },
-  { keywords: ["microsoft", "outlook", "hotmail", "office"], resource: "brand_microsoft", color: "#00A4EF" },
-  { keywords: ["apple", "icloud"], resource: "brand_apple", color: "#000000" },
-  { keywords: ["facebook", "meta"], resource: "brand_facebook", color: "#1877F2" },
+  { keywords: ["google", "gmail", "gmailcom", "谷歌"], resource: "brand_google", color: "#4285F4" },
+  { keywords: ["microsoft", "outlook", "hotmail", "office", "微软"], resource: "brand_microsoft", color: "#00A4EF" },
+  { keywords: ["apple", "icloud", "苹果"], resource: "brand_apple", color: "#000000" },
+  { keywords: ["facebook", "meta", "脸书"], resource: "brand_facebook", color: "#1877F2" },
   { keywords: ["instagram", "ins"], resource: "brand_instagram", color: "#E1306C" },
-  { keywords: ["twitter", "x"], resource: "brand_x", color: "#000000" },
-  { keywords: ["linkedin"], resource: "brand_linkedin", color: "#0A66C2" },
+  { keywords: ["twitter", "x", "推特"], resource: "brand_x", color: "#000000" },
+  { keywords: ["linkedin", "领英"], resource: "brand_linkedin", color: "#0A66C2" },
   { keywords: ["reddit"], resource: "brand_reddit", color: "#FF4500" },
-  { keywords: ["telegram", "tg"], resource: "brand_telegram", color: "#26A5E4" },
+  { keywords: ["telegram", "tg", "电报"], resource: "brand_telegram", color: "#26A5E4" },
   { keywords: ["discord"], resource: "brand_discord", color: "#5865F2" },
   { keywords: ["slack"], resource: "brand_slack", color: "#4A154B" },
   { keywords: ["spotify"], resource: "brand_spotify", color: "#1DB954" },
-  { keywords: ["yahoo"], resource: "brand_yahoo", color: "#6001D2" },
+  { keywords: ["yahoo", "雅虎"], resource: "brand_yahoo", color: "#6001D2" },
   { keywords: ["firefox", "mozilla", "火狐"], resource: "brand_firefox", color: "#FF7139" },
   { keywords: ["mail.ru", "mailru"], resource: "brand_mailru", color: "#005FF9" },
   { keywords: ["yandex"], resource: "brand_yandex", color: "#FC0000" },
@@ -46,14 +46,14 @@ export const BRAND_LIST: BrandEntry[] = [
   { keywords: ["zoom"], resource: "brand_zoom", color: "#2D8CFF" },
   { keywords: ["dropbox"], resource: "brand_dropbox", color: "#0061FF" },
   { keywords: ["pinterest"], resource: "brand_pinterest", color: "#E60023" },
-  { keywords: ["tiktok", "douyin"], resource: "brand_tiktok", color: "#000000" },
+  { keywords: ["tiktok", "douyin", "抖音"], resource: "brand_tiktok", color: "#000000" },
   { keywords: ["line", "linechat"], resource: "brand_line", color: "#00B900" },
   { keywords: ["wechat", "weixin", "微信"], resource: "brand_wechat", color: "#07C160" },
   { keywords: ["weibo", "微博"], resource: "brand_weibo", color: "#E6162D" },
   { keywords: ["bilibili", "哔哩哔哩"], resource: "brand_bilibili", color: "#FB7299" },
   { keywords: ["zhihu", "知乎"], resource: "brand_zhihu", color: "#0084FF" },
   { keywords: ["baidu", "百度"], resource: "brand_baidu", color: "#2932E1" },
-  { keywords: ["xiaomi", "mi"], resource: "brand_xiaomi", color: "#FF6900" },
+  { keywords: ["xiaomi", "mi", "小米"], resource: "brand_xiaomi", color: "#FF6900" },
   { keywords: ["alipay", "支付宝"], resource: "brand_alipay", color: "#1677FF" },
 
   // 开发与云
@@ -62,7 +62,7 @@ export const BRAND_LIST: BrandEntry[] = [
   { keywords: ["bitbucket"], resource: "brand_bitbucket", color: "#0052CC" },
   { keywords: ["docker"], resource: "brand_docker", color: "#2496ED" },
   { keywords: ["aws", "amazon web services", "amazonwebservices"], resource: "brand_aws", color: "#FF9900" },
-  { keywords: ["amazon"], resource: "brand_amazon", color: "#FF9900" },
+  { keywords: ["amazon", "亚马逊"], resource: "brand_amazon", color: "#FF9900" },
   { keywords: ["azure", "microsoftazure"], resource: "brand_azure", color: "#0078D4" },
   { keywords: ["gcp", "googlecloud"], resource: "brand_gcp", color: "#4285F4" },
   { keywords: ["cloudflare", "cf"], resource: "brand_cloudflare", color: "#F48120" },
@@ -108,11 +108,11 @@ export const BRAND_LIST: BrandEntry[] = [
 
   // 加密、金融与密码管理
   { keywords: ["coinbase"], resource: "brand_coinbase", color: "#0052FF" },
-  { keywords: ["binance", "bnb"], resource: "brand_binance", color: "#F0B90B" },
+  { keywords: ["binance", "bnb", "币安"], resource: "brand_binance", color: "#F0B90B" },
   { keywords: ["kraken"], resource: "brand_kraken", color: "#0081C2" },
   { keywords: ["kucoin", "kcs"], resource: "brand_kucoin", color: "#0093DD" },
   { keywords: ["cryptocom", "cro"], resource: "brand_cryptocom", color: "#0052FF" },
-  { keywords: ["paypal"], resource: "brand_paypal", color: "#003087" },
+  { keywords: ["paypal", "贝宝"], resource: "brand_paypal", color: "#003087" },
   { keywords: ["stripe"], resource: "brand_stripe", color: "#635BFF" },
   { keywords: ["shopify"], resource: "brand_shopify", color: "#95BF47" },
   { keywords: ["bitwarden", "bw"], resource: "brand_bitwarden", color: "#175DDC" },
@@ -128,8 +128,8 @@ export const BRAND_LIST: BrandEntry[] = [
   { keywords: ["twitch"], resource: "brand_twitch", color: "#9146FF" },
   { keywords: ["epic", "epicgames"], resource: "brand_epic", color: "#2E2E2E" },
   { keywords: ["xbox"], resource: "brand_xbox", color: "#107C10" },
-  { keywords: ["playstation", "psn", "ps"], resource: "brand_playstation", color: "#0070D1" },
-  { keywords: ["nintendo"], resource: "brand_nintendo", color: "#E60012" }
+  { keywords: ["playstation", "psn", "ps", "索尼"], resource: "brand_playstation", color: "#0070D1" },
+  { keywords: ["nintendo", "任天堂"], resource: "brand_nintendo", color: "#E60012" }
 ];
 
 /**
@@ -285,6 +285,33 @@ export function matchBrand(label: string): BrandEntry | null {
     }
   }
   return null;
+}
+
+/** 候选展示名：取首个关键词并首字母大写，与 matchBrand 用的是同一份关键词表 */
+export function brandDisplayName(entry: BrandEntry): string {
+  const first: string = entry.keywords.length > 0 ? entry.keywords[0] : entry.resource;
+  return first.length > 0 ? `${first.charAt(0).toUpperCase()}${first.slice(1)}` : first;
+}
+
+/** 按输入过滤品牌候选：空输入不返回，避免一进表单就铺一屏建议 */
+export function filterBrands(input: string, limit: number = 5): BrandEntry[] {
+  const key: string = normalizeLabel(input);
+  if (!key) {
+    return [];
+  }
+  const hits: BrandEntry[] = [];
+  for (const entry of BRAND_LIST) {
+    if (hits.length >= limit) {
+      break;
+    }
+    for (const rawKeyword of entry.keywords) {
+      if (normalizeLabel(rawKeyword).includes(key)) {
+        hits.push(entry);
+        break;
+      }
+    }
+  }
+  return hits;
 }
 
 /** 兜底头像背景色：按标识串哈希取色 */

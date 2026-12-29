@@ -34,7 +34,11 @@
     },
     {
       "name": "AccountDetail_copy",
-      "value": "复制"
+      "value": "复制验证码"
+    },
+    {
+      "name": "AccountDetail_param",
+      "value": "参数"
     },
     {
       "name": "AccountDetail_close",
@@ -53,10 +57,6 @@
       "value": "验证码已复制"
     },
     {
-      "name": "AccountDetail_title",
-      "value": "账号详情"
-    },
-    {
       "name": "AccountDetail_issuer",
       "value": "服务方"
     },
@@ -67,10 +67,6 @@
     {
       "name": "AccountDetail_note",
       "value": "标题"
-    },
-    {
-      "name": "AccountDetail_periodUnit",
-      "value": "秒"
     },
     {
       "name": "AccountDetail_algorithm",
@@ -118,11 +114,11 @@
     },
     {
       "name": "ManualAdd_note",
-      "value": "别名"
+      "value": "标题"
     },
     {
       "name": "ManualAdd_noteHint",
-      "value": "可选，留空显示服务方"
+      "value": "留空则显示服务方名称"
     },
     {
       "name": "ManualAdd_issuer",
@@ -165,6 +161,10 @@
       "value": "算法"
     },
     {
+      "name": "ManualAdd_protoNote",
+      "value": "TOTP 协议 · 参数会显示在详情页"
+    },
+    {
       "name": "ManualAdd_digitUnit",
       "value": "位"
     },
@@ -183,6 +183,14 @@
     {
       "name": "ManualAdd_save",
       "value": "保存"
+    },
+    {
+      "name": "ManualAdd_issuerClear",
+      "value": "清空服务方"
+    },
+    {
+      "name": "ManualAdd_resetParams",
+      "value": "恢复默认"
     },
     {
       "name": "ManualAdd_noteRequired",

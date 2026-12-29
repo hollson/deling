@@ -64,8 +64,13 @@
   /* 舞台 */
   .stage{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;}
   .stage-dark{height:392px;background:linear-gradient(155deg,#0B5DA8 0%,#0067C0 46%,#3E93DC 100%);}
-  .stage-pale{height:392px;background:linear-gradient(180deg,#E4F1FC 0%,#FFFFFF 50%,#D3E7F8 100%);}
-  .skip{position:absolute;top:4px;right:26px;font-size:13px;z-index:7;}
+  .stage-free{height:392px;background:linear-gradient(142deg,#9FD6F7 0%,#56ADEA 48%,#1E8AD8 100%);}
+  /* 跳过：三页统一右上角胶囊，与状态栏和内容边距都留出呼吸 */
+  .skip{
+    position:absolute;top:14px;right:24px;z-index:7;
+    font-size:12px;line-height:1;padding:7px 13px;border-radius:15px;
+    backdrop-filter:blur(6px);
+  }
   /* 海报页名：三页同一位置，收在海报下部居中；中文大字带淡影，下一行等宽英文 */
   .masthead{position:absolute;left:0;right:0;bottom:16px;z-index:5;
     display:flex;flex-direction:column;align-items:center;}
@@ -78,48 +83,62 @@
   .masthead.on-dark .mh-en{color:rgba(255,255,255,.42);}
   .masthead.on-light .mh-cn{color:#0B5DA8;}
   .masthead.on-light .mh-en{color:rgba(0,103,192,.45);}
-  .skip.on-dark{color:rgba(255,255,255,.72);}
-  .skip.on-light{color:#9AA4B2;}
+  .skip.on-dark{color:rgba(255,255,255,.9);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);}
+  .skip.on-light{color:#55637A;background:rgba(255,255,255,.76);border:1px solid rgba(0,103,192,.16);}
 
   .glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 68%);}
   .ring-w{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.11);}
-  .ring-b{position:absolute;border-radius:50%;border:1px solid rgba(0,103,192,.20);}
-  .glow-b{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(0,103,192,.15),rgba(0,103,192,0) 66%);}
 
-  /* 页一：玻璃代码窗 */
+  /* 页一：深色代码窗 + 彩色语法高亮 */
   .glasswin{
-    position:relative;width:306px;border-radius:20px;
-    background:rgba(255,255,255,.10);
-    border:1px solid rgba(255,255,255,.28);
-    backdrop-filter:blur(10px);
-    box-shadow:0 26px 50px -22px rgba(0,0,0,.55);
+    position:relative;width:348px;border-radius:22px;
+    background:#0E1726;
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);
     overflow:hidden;z-index:2;
   }
-  .glasswin .bar{display:flex;align-items:center;gap:6px;padding:13px 15px 11px;border-bottom:1px solid rgba(255,255,255,.14);}
-  .glasswin .bar i{width:7px;height:7px;border-radius:4px;display:block;background:rgba(255,255,255,.42);}
-  .glasswin .bar span{margin-left:auto;font-size:10.5px;color:rgba(255,255,255,.55);font-family:ui-monospace,Menlo,monospace;letter-spacing:.3px;}
-  .glasswin .code{padding:16px 18px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:27px;}
-  .glasswin .code .k{color:#BBDEFA;}
-  .glasswin .code .f{color:#fff;}
-  .glasswin .code .op{color:rgba(255,255,255,.55);}
-  .glasswin .code .cm{color:rgba(255,255,255,.45);}
+  .glasswin .bar{display:flex;align-items:center;gap:7px;padding:14px 18px;background:#162236;border-bottom:1px solid rgba(255,255,255,.08);}
+  .glasswin .bar i{width:9px;height:9px;border-radius:4.5px;display:block;}
+  .glasswin .bar i:nth-child(1){background:#FF5F57;}
+  .glasswin .bar i:nth-child(2){background:#FEBC2E;}
+  .glasswin .bar i:nth-child(3){background:#28C840;}
+  .glasswin .bar span{margin-left:auto;font-size:11.5px;color:#8FA3BC;font-family:ui-monospace,Menlo,monospace;letter-spacing:.3px;}
+  .glasswin .code{padding:20px 20px 22px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:36px;color:#D4D4D4;}
+  .glasswin .code .kw{color:#C586C0;}
+  .glasswin .code .fn{color:#DCDCAA;}
+  .glasswin .code .ty{color:#4EC9B0;}
+  .glasswin .code .pa{color:#9CDCFE;}
+  .glasswin .code .op{color:#89DDFF;}
+  .glasswin .code .cm{color:#6A9955;}
+  .glasswin .code .nu{color:#B5CEA8;}
   .osline{
     position:relative;z-index:2;margin-top:18px;font-size:11px;letter-spacing:2px;
     color:rgba(255,255,255,.55);font-family:ui-monospace,Menlo,monospace;
   }
 
-  /* 页二：同心环 + 圆盘价签 */
-  .diskwrap{position:relative;display:flex;flex-direction:column;align-items:center;z-index:2;margin-bottom:56px;}
-  .disk{
-    position:relative;width:150px;height:150px;border-radius:75px;background:#fff;
-    border:1px solid #E2EEF9;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    box-shadow:0 26px 46px -20px rgba(0,60,120,.55), inset 0 1px 0 rgba(255,255,255,.9);
+  /* 页二：极简海报 / PPT 封面式 —— 深蓝徽章圆盘 + 白色 $0 + 一行字 */
+  .free-orb{
+    position:absolute;left:50%;top:150px;transform:translate(-50%,-50%);
+    width:210px;height:210px;border-radius:105px;z-index:2;
+    background:linear-gradient(150deg,#0B7FD6 0%,#0067C0 55%,#0B5DA8 100%);
+    border:1px solid rgba(255,255,255,.60);
+    box-shadow:0 32px 64px -22px rgba(0,48,100,.42), inset 0 0 0 10px rgba(255,255,255,.07);
+    display:flex;align-items:flex-start;justify-content:center;padding-top:34px;
   }
-  .disk .cur{font-size:18px;color:var(--brand);font-weight:500;margin-bottom:-4px;}
-  .disk .num{font-size:64px;line-height:1;font-weight:600;color:var(--brand);letter-spacing:-3px;font-variant-numeric:tabular-nums;}
-  .disk .sub{margin-top:8px;font-size:10.5px;color:#7A8798;letter-spacing:.6px;}
-  .chips{display:flex;gap:8px;margin-top:22px;}
-  .chip2{font-size:11.5px;color:#0B5DA8;background:#fff;border:1px solid #CDE2F4;padding:6px 12px;border-radius:999px;}
+  .free-orb .yen{font-size:30px;font-weight:400;color:#fff;opacity:.9;margin-right:3px;}
+  .free-orb .zero{
+    font-size:128px;font-weight:300;line-height:1;color:#fff;letter-spacing:-6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .free-sub{
+    position:absolute;top:278px;left:0;right:0;z-index:2;text-align:center;
+    font-size:13px;letter-spacing:2px;color:rgba(255,255,255,.92);
+  }
+  .free-sub::before{
+    content:"";display:block;width:34px;height:1px;margin:0 auto 14px;
+    background:rgba(255,255,255,.55);
+  }
+  .free-sub i{font-style:normal;opacity:.5;margin:0 10px;}
 
   /* 页三：盾 + 手机 */
   .stage-safe{height:380px;background:linear-gradient(155deg,#0B5DA8 0%,#0067C0 46%,#3E93DC 100%);}
@@ -193,7 +212,7 @@
   <header class="head">
     <div class="kicker">Open Authenticator · Onboarding v5</div>
     <h1>首启引导 · 三页一特性</h1>
-    <p>系列构图：统一同心环与光晕，开源页用蓝底玻璃代码窗，免费页用淡蓝底的环心圆盘价签，安全页沿用盾与手机。页名「开源 / 免费 / 安全」统一居中收在海报下部，中文大字带淡影、下一行等宽英文；正文只留卖点与一句说明。</p>
+    <p>系列构图：统一同心环与光晕，开源页用深色代码窗 + 彩色语法高亮，免费页走极简海报 / PPT 封面式构图——一枚深蓝徽章圆盘托起白色 $0，安全页沿用盾与手机。页名「开源 / 免费 / 安全」统一居中收在海报下部，中文大字带淡影、下一行等宽英文；正文只留卖点与一句说明。</p>
     <div class="tags">
       <span class="tag">三页 · 一页一特性</span>
       <span class="tag">同心环系列构图</span>
@@ -232,8 +251,8 @@
                 <div class="glasswin">
                   <div class="bar"><i></i><i></i><i></i><span>totp.ts</span></div>
                   <div class="code">
-                    <div><span class="k">export const</span> <span class="f">totp</span> <span class="op">=</span> <span class="op">(</span><span class="f">secret</span><span class="op">)</span> <span class="op">=&gt;</span></div>
-                    <div>&nbsp;&nbsp;<span class="f">hmac</span><span class="op">(</span><span class="f">secret</span><span class="op">,</span> <span class="f">step</span><span class="op">(</span><span class="f">now</span><span class="op">))</span></div>
+                    <div><span class="kw">const</span> <span class="fn">totp</span> <span class="op">=</span> <span class="op">(</span><span class="pa">secret</span><span class="op">:</span> <span class="ty">string</span><span class="op">)</span> <span class="op">=&gt;</span></div>
+                    <div>&nbsp;&nbsp;<span class="fn">hotp</span><span class="op">(</span><span class="pa">secret</span><span class="op">,</span> <span class="fn">step</span><span class="op">(</span><span class="pa">now</span><span class="op">))</span> <span class="cm">// local</span></div>
                     <div><span class="cm">// no network · no cloud</span></div>
                   </div>
                 </div>
@@ -256,7 +275,7 @@
         </div>
         <div class="caption">
           <b>1 / 3　开源</b>
-          <span>玻璃代码窗放到 306 宽，页名收在海报下部，窗下只留一行许可证字样。</span>
+          <span>深色代码窗 348 宽 + 彩色语法高亮，放大到接近满幅、挤压周边留白；页名收在海报下部，窗下只留一行许可证字样。</span>
         </div>
       </div>
 
@@ -264,30 +283,19 @@
       <div class="phone-col">
         <div class="phone">
           <div class="screen">
-            <div class="statusbar dark"><span>9:41</span>
+            <div class="statusbar light"><span>9:41</span>
               <div class="dots"><i></i><i></i><i></i><div class="bat"></div></div>
             </div>
-            <div class="stage stage-pale">
-              <span class="skip on-light">跳过</span>
-              <div class="masthead on-light">
+            <div class="stage stage-free">
+              <span class="skip on-dark">跳过</span>
+              <div class="masthead on-dark">
                 <span class="mh-cn">免<i>费</i></span>
                 <span class="mh-en">FREE</span>
               </div>
-              <div class="glow-b" style="width:400px;height:400px;left:50%;top:50%;transform:translate(-50%,-52%)"></div>
-              <div class="ring-b" style="width:290px;height:290px;left:50%;top:50%;transform:translate(-50%,-52%)"></div>
-              <div class="ring-b" style="width:372px;height:372px;left:50%;top:50%;transform:translate(-50%,-52%)"></div>
-              <div class="diskwrap">
-                <div class="disk">
-                  <div class="cur">¥</div>
-                  <div class="num">0</div>
-                  <div class="sub">永久免费 · Apache-2.0</div>
-                </div>
-                <div class="chips">
-                  <span class="chip2">无广告</span>
-                  <span class="chip2">无内购</span>
-                  <span class="chip2">无统计</span>
-                </div>
+              <div class="free-orb">
+                <span class="yen">$</span><span class="zero">0</span>
               </div>
+              <div class="free-sub">无广告<i>·</i>无内购<i>·</i>无统计</div>
             </div>
             <div class="copy">
               <h3>永久免费，无广告、无内购</h3>
@@ -305,7 +313,7 @@
         </div>
         <div class="caption">
           <b>2 / 3　免费</b>
-          <span>淡蓝底带一圈淡光，环心白色圆盘托住 ¥0，页名收在海报下部。</span>
+          <span>PPT 封面式极简海报：浅蓝渐变底 + 一枚深蓝徽章圆盘托起超大白色 $0，下方一条细线引出「无广告 · 无内购 · 无统计」，无多余装饰。</span>
         </div>
       </div>
 
@@ -317,6 +325,7 @@
               <div class="dots"><i></i><i></i><i></i><div class="bat"></div></div>
             </div>
             <div class="stage stage-safe">
+              <span class="skip on-dark">跳过</span>
               <div class="masthead on-dark">
                 <span class="mh-cn">安<i>全</i></span>
                 <span class="mh-en">PRIVATE</span>
@@ -355,7 +364,7 @@
 
             <div class="foot">
               <div class="terms">
-                继续即表示你已阅读并同意 <a>《用户协议》</a> 与 <a>《隐私政策》</a>
+                继续即表示你同意 <a>《用户协议》</a> 与 <a>《隐私政策》</a>
               </div>
               <button class="btn">同意并继续</button>
               <div class="decline">不同意并退出</div>
@@ -403,7 +412,7 @@
     </div>
 
     <div class="note-inline">
-      <b>海报构图统一：</b>三页共用"同心环 + 光晕 + 居中式立体卡片"一套骨架，页一与页三用品牌蓝渐变（重），页二用淡蓝渐变（轻），形成重—轻—重的节奏；图形都放大到 150–306 宽，视觉重心居中，不再出现小图飘在中间的情况。
+      <b>海报构图统一：</b>三页统一明亮主题蓝、大字主视觉与下部居中的页名，不用黑色压暗；开源页用同心环 + 代码窗，免费页用深蓝徽章圆盘 + $0，安全页用同心环 + 盾与手机。海报只保留大元素与清晰文字，不再堆细小装饰。
     </div>
   </section>
 
@@ -446,7 +455,7 @@
           <div>
             <div style="font-size:11px;letter-spacing:2px;color:#0067C0;font-weight:700;margin-bottom:6px">页 3　条款一行</div>
             <div style="font-size:14px;line-height:1.8;color:#8A94A6">
-              继续即表示你已阅读并同意 <span style="color:#0067C0;border-bottom:1px solid rgba(0,103,192,.35)">《用户协议》</span> 与 <span style="color:#0067C0;border-bottom:1px solid rgba(0,103,192,.35)">《隐私政策》</span>
+              继续即表示你同意 <span style="color:#0067C0;border-bottom:1px solid rgba(0,103,192,.35)">《用户协议》</span> 与 <span style="color:#0067C0;border-bottom:1px solid rgba(0,103,192,.35)">《隐私政策》</span>
             </div>
           </div>
 
@@ -481,36 +490,42 @@
         <div class="swatch"><i style="background:#3E93DC"></i><span class="n">渐变终点</span><span class="v">#3E93DC</span></div>
         <div class="swatch"><i style="background:#1F2329"></i><span class="n">主文字</span><span class="v">#1F2329</span></div>
         <div class="swatch"><i style="background:#6B7280"></i><span class="n">次级文字</span><span class="v">#6B7280</span></div>
-        <div class="swatch"><i style="background:#E4F1FC"></i><span class="n">浅底起点</span><span class="v">#E4F1FC</span></div>
+        <div class="swatch"><i style="background:linear-gradient(135deg,#9FD6F7,#56ADEA,#1E8AD8)"></i><span class="n">免费页底色渐变</span><span class="v">#9FD6F7 → #56ADEA → #1E8AD8</span></div>
+        <div class="swatch"><i style="background:linear-gradient(135deg,#0B7FD6,#0067C0,#0B5DA8)"></i><span class="n">徽章圆盘渐变</span><span class="v">#0B7FD6 → #0067C0 → #0B5DA8</span></div>
+        <div class="swatch"><i style="background:#0E1726"></i><span class="n">代码窗底</span><span class="v">#0E1726</span></div>
+        <div class="swatch"><i style="background:linear-gradient(135deg,#C586C0,#4EC9B0,#DCDCAA)"></i><span class="n">代码高亮</span><span class="v">关键字 / 类型 / 函数</span></div>
       </div>
 
       <div class="speccard">
         <h4>字号</h4>
         <div class="typespec"><span class="s" style="font-size:30px;font-weight:700;letter-spacing:10px">30</span><span class="d">海报页名 / 700 / 字距 10 / 第二字 45% 淡影 · 副行 9.5 等宽字距 4</span></div>
+        <div class="typespec"><span class="s" style="font-size:26px;font-weight:300">128</span><span class="d">$0 主体数字 / 300 / 等宽 · $ 30 / 400</span></div>
         <div class="typespec"><span class="s" style="font-size:22px;font-weight:600">22</span><span class="d">卖点标题 / 600 / 行高 32 / 单行不折行</span></div>
         <div class="typespec"><span class="s" style="font-size:15px">15</span><span class="d">按钮文字</span></div>
         <div class="typespec"><span class="s" style="font-size:14px">14</span><span class="d">说明正文 / 行高 24</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">13</span><span class="d">跳过</span></div>
+        <div class="typespec"><span class="s" style="font-size:12px">12</span><span class="d">跳过胶囊 / 右上角</span></div>
         <div class="typespec"><span class="s" style="font-size:12.5px">12.5</span><span class="d">条款两行 / 行高 21</span></div>
-        <div class="typespec"><span class="s" style="font-size:12px;font-family:monospace">12</span><span class="d">代码行 / 等宽 / 行高 27</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px;font-family:monospace">13</span><span class="d">代码行 / 等宽 / 行高 36 / 彩色高亮</span></div>
       </div>
 
       <div class="speccard">
         <h4>组件</h4>
-        <div class="typespec"><span class="s" style="font-size:13px">玻璃代码窗</span><span class="d">306 宽 · 圆角 20 · 白 10% 底 / 28% 描边</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">圆盘价签</span><span class="d">150 直径 · 白底 · 数字 64</span></div>
-        <div class="typespec"><span class="s" style="font-size:13px">同心环</span><span class="d">290 / 372 · 深底白 11% / 浅底蓝 20%</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">深色代码窗</span><span class="d">348 宽 · 圆角 22 · #0E1726 底 / #162236 标题栏</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">免费页海报</span><span class="d">单一纯净对角渐变 · 无白雾叠层 · 无碎装饰</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">徽章圆盘</span><span class="d">210 直径 · 深蓝渐变 · 白 60% 描边 + 10px 内圈 · 白字</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">盾牌</span><span class="d">214 · 白 10% 填充 / 34% 描边</span></div>
         <div class="typespec"><span class="s" style="font-size:13px">主按钮</span><span class="d">100% 宽 · 高 48 · 圆角 24</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">跳过胶囊</span><span class="d">右上 14/24 · 圆角 15 · 半透明底</span></div>
+        <div class="typespec"><span class="s" style="font-size:13px">卖点一行</span><span class="d">13 字 · 34px 细线引出 · 无胶囊无图标</span></div>
       </div>
 
       <div class="speccard principles">
         <h4>设计原则</h4>
         <ul>
           <li><b>一套骨架</b>：同心环 + 光晕 + 居中卡片，三页共用。</li>
-          <li><b>图形即证据</b>：代码窗证开源，圆盘 ¥0 证免费，盾证安全。</li>
+          <li><b>图形即证据</b>：代码窗证开源，圆盘 $0 证免费，盾证安全。</li>
           <li><b>页名入画</b>：三页页名同一位置居中收在海报下部，配一行等宽英文；正文区只留卖点与说明。</li>
-          <li><b>重轻相间</b>：蓝、浅蓝、蓝交替，滑动有节奏。</li>
+          <li><b>明亮主题蓝</b>：三页统一明亮蓝，不用黑色；海报只放大元素、保证文字清晰可读。</li>
           <li><b>书面表达</b>：标题一行不折行，说明一句一个事实。</li>
         </ul>
       </div>

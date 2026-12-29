@@ -34,7 +34,11 @@
     },
     {
       "name": "AccountDetail_copy",
-      "value": "Copy"
+      "value": "Copy code"
+    },
+    {
+      "name": "AccountDetail_param",
+      "value": "Parameters"
     },
     {
       "name": "AccountDetail_close",
@@ -53,10 +57,6 @@
       "value": "Code copied"
     },
     {
-      "name": "AccountDetail_title",
-      "value": "Account details"
-    },
-    {
       "name": "AccountDetail_issuer",
       "value": "Service"
     },
@@ -67,10 +67,6 @@
     {
       "name": "AccountDetail_note",
       "value": "Title"
-    },
-    {
-      "name": "AccountDetail_periodUnit",
-      "value": "s"
     },
     {
       "name": "AccountDetail_algorithm",
@@ -118,11 +114,11 @@
     },
     {
       "name": "ManualAdd_note",
-      "value": "Alias"
+      "value": "Title"
     },
     {
       "name": "ManualAdd_noteHint",
-      "value": "Optional; defaults to the service name"
+      "value": "Leave empty to show the service name"
     },
     {
       "name": "ManualAdd_issuer",
@@ -165,6 +161,10 @@
       "value": "Algorithm"
     },
     {
+      "name": "ManualAdd_protoNote",
+      "value": "TOTP only · parameters show on the detail page"
+    },
+    {
       "name": "ManualAdd_digitUnit",
       "value": "digits"
     },
@@ -183,6 +183,14 @@
     {
       "name": "ManualAdd_save",
       "value": "Save"
+    },
+    {
+      "name": "ManualAdd_issuerClear",
+      "value": "Clear service"
+    },
+    {
+      "name": "ManualAdd_resetParams",
+      "value": "Reset defaults"
     },
     {
       "name": "ManualAdd_noteRequired",

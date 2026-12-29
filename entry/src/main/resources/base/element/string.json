@@ -41,8 +41,16 @@
       "value": "全部源码随附发布，算法、加密与存储实现均可查证。"
     },
     {
-      "name": "Onboarding_free_tag",
-      "value": "免费"
+      "name": "Onboarding_free_tag_a",
+      "value": "免"
+    },
+    {
+      "name": "Onboarding_free_tag_b",
+      "value": "费"
+    },
+    {
+      "name": "Onboarding_free_en",
+      "value": "FREE"
     },
     {
       "name": "Onboarding_free_title",
@@ -57,12 +65,8 @@
       "value": "APACHE-2.0　·　OPEN SOURCE"
     },
     {
-      "name": "Onboarding_price_sub",
-      "value": "永久免费 · Apache-2.0"
-    },
-    {
       "name": "Onboarding_terms_prefix",
-      "value": "继续即表示你已阅读并同意 "
+      "value": "继续即表示你同意 "
     },
     {
       "name": "Onboarding_agreement_link",
@@ -157,12 +161,28 @@
       "value": "账号（可留空）"
     },
     {
-      "name": "Onboarding_safe_tag",
-      "value": "安全"
+      "name": "Onboarding_safe_tag_a",
+      "value": "安"
     },
     {
-      "name": "Onboarding_open_tag",
-      "value": "开源"
+      "name": "Onboarding_safe_tag_b",
+      "value": "全"
+    },
+    {
+      "name": "Onboarding_safe_en",
+      "value": "PRIVATE"
+    },
+    {
+      "name": "Onboarding_open_tag_a",
+      "value": "开"
+    },
+    {
+      "name": "Onboarding_open_tag_b",
+      "value": "源"
+    },
+    {
+      "name": "Onboarding_open_en",
+      "value": "OPEN SOURCE"
     },
     {
       "name": "Onboarding_chip_ad",
