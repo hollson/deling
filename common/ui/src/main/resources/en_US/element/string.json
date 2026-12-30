@@ -67,6 +67,10 @@
     {
       "name": "Passphrase_unlockInputHint",
       "value": "The passphrase set on export"
+    },
+    {
+      "name": "Passphrase_unlockFail",
+      "value": "Incorrect passphrase. Try again."
     }
   ]
 }

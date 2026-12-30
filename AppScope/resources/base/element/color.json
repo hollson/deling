@@ -47,6 +47,10 @@
     {
       "name": "dialogMask",
       "value": "#66000000"
+    },
+    {
+      "name": "warningHint",
+      "value": "#B45309"
     }
   ]
 }

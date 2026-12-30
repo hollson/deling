@@ -325,16 +325,8 @@
       "value": "发送加密备份文件。"
     },
     {
-      "name": "ImportAndExport_unlockFailFirst",
-      "value": "口令不正确（%d），请重新输入"
-    },
-    {
-      "name": "ImportAndExport_unlockFailRepeat",
-      "value": "仍不正确（%d），请确认备份文件是否完整"
-    },
-    {
       "name": "ImportAndExport_shareHintPrefix",
-      "value": "您也可以直接通过邮箱、华为分享等 "
+      "value": "您也可以通过邮箱、华为分享等方式 "
     },
     {
       "name": "Settings_passwordVault_title",

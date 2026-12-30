@@ -67,6 +67,10 @@
     {
       "name": "Passphrase_unlockInputHint",
       "value": "输入导出时设置的口令"
+    },
+    {
+      "name": "Passphrase_unlockFail",
+      "value": "口令错误，请重新输入"
     }
   ]
 }

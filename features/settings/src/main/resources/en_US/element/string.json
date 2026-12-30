@@ -325,14 +325,6 @@
       "value": "send the encrypted backup via mail or Huawei Share."
     },
     {
-      "name": "ImportAndExport_unlockFailFirst",
-      "value": "Incorrect passphrase (%d). Try again."
-    },
-    {
-      "name": "ImportAndExport_unlockFailRepeat",
-      "value": "Still incorrect (%d). Check the file is complete."
-    },
-    {
       "name": "ImportAndExport_shareHintPrefix",
       "value": "You can also "
     },

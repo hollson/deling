@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { hideKeyboard, passphraseIssue, showToastSafe } from "utils";
+import { hideKeyboard, passphraseIssue } from "utils";
 import { AppButton } from "./AppButton";
 
 /**
@@ -24,22 +24,21 @@ import { AppButton } from "./AppButton";
 @CustomDialog
 export struct PassphraseDialog {
   controller: CustomDialogController = new CustomDialogController({ builder: "" });
-  /** unlock 连续失败到这个次数就关窗，不再原地耗着 */
-  static readonly UNLOCK_MAX: number = 3;
   /** set：设置新口令；unlock：输入已备份的口令 */
   @Prop mode: string = "set";
   /** set 的去向：export 存文件 / share 发到其他应用，口令同一套但用户在做不同的事 */
   @Prop scene: string = "export";
-  /** 导入前告知覆盖风险，红字贴在输入框上方；导出、发送不传 */
+  /** 导入前告知覆盖风险，中性提示条贴在输入框上方；导出、发送不传 */
   @Prop warnOverwrite: boolean = false;
   cancel: Function = () => {
   };
-  /** 返回 false 表示口令没解开：unlock 模式下弹窗留在原地并提示，不丢已输入内容 */
+  /** 返回 false 表示口令没解开：unlock 模式下弹窗留在原地并提示，清空输入便于重试 */
   confirm: (passphrase: string) => Promise<boolean> = async () => true;
+  static readonly INPUT_ID: string = "passphrase_input";
   @State inputText: string = "";
   @State emptyError: boolean = false;
-  // unlock 连续失败次数，用来把提示从"口令不对"推进到"检查文件"
-  @State unlockFails: number = 0;
+  // unlock 口令校验失败：错误提示与输入框红边常驻，直到下一次提交重新校验
+  @State unlockError: boolean = false;
   // 弱口令已告知、等待二次点击：此时按钮文案变为“仍要使用”
   @State weakWarned: boolean = false;
 
@@ -48,7 +47,7 @@ export struct PassphraseDialog {
     this.inputText = "";
     this.emptyError = false;
     this.weakWarned = false;
-    this.unlockFails = 0;
+    this.unlockError = false;
   }
 
   /** 强度问题码；unlock 模式与空输入不评价 */
@@ -73,6 +72,7 @@ export struct PassphraseDialog {
     }
     // unlock 要先解开才关：解不开就留在原地，用户不必重选文件
     if (this.mode === "unlock") {
+      this.unlockError = false;
       this.verifyUnlock(passphrase);
       return;
     }
@@ -88,14 +88,11 @@ export struct PassphraseDialog {
       this.controller.close();
       return;
     }
-    this.unlockFails += 1;
-    // 连错三次基本是真忘了，留在原地只是耗着：关窗退回导入页，想再试重新导入
-    if (this.unlockFails >= PassphraseDialog.UNLOCK_MAX) {
-      hideKeyboard(this.getUIContext());
-      this.controller.close();
-      showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_unlockFailRepeat', this.unlockFails));
-      this.cancel();
-    }
+    // 不设次数上限、不关窗：口令错多半只是打错一位，重选文件是额外负担
+    this.unlockError = true;
+    // 清空输入并留在输入框，用户能直接看出"这是又一次校验"，不必先删旧内容
+    this.inputText = "";
+    focusControl.requestFocus(PassphraseDialog.INPUT_ID);
   }
 
   build() {
@@ -117,27 +114,38 @@ export struct PassphraseDialog {
       }
 
       if (this.warnOverwrite) {
-        Text($r('app.string.Passphrase_importWarning'))
-          .fontSize($r('app.float.fontCaption'))
-          .fontColor($r('app.color.warning'))
-          .lineHeight(17)
-          .width('100%')
+        Row({ space: 8 }) {
+          SymbolGlyph($r('sys.symbol.exclamationmark_triangle_fill'))
+            .fontSize(16)
+            .fontColor([$r('app.color.warningHint')])
+          Text($r('app.string.Passphrase_importWarning'))
+            .fontSize($r('app.float.fontCaption'))
+            .fontColor($r('app.color.warningHint'))
+            .lineHeight(17)
+            .layoutWeight(1)
+        }
+        .alignItems(VerticalAlign.Center)
+        .width('100%')
       }
 
       TextInput({
         placeholder: this.mode === "set" ? $r('app.string.Passphrase_inputHint') : $r('app.string.Passphrase_unlockInputHint'),
-        text: this.inputText
+        // 双向绑定：失败后清空输入，输入框才会跟着变空
+        text: $$this.inputText
       })
+        .id(PassphraseDialog.INPUT_ID)
         .type(InputType.Password)
         .height(44)
         .fontSize($r('app.float.fontEmphasis'))
         .backgroundColor($r('app.color.fieldBackground'))
+        .border({ width: 1, color: this.unlockError ? $r('app.color.warning') : Color.Transparent })
         .borderRadius($r('app.float.radiusInput'))
         .padding({ left: 12, right: 12 })
         .width('100%')
         .onChange((value: string) => {
           this.inputText = value;
           this.emptyError = false;
+          // 口令错误保留到下一次提交，避免重新输入时一闪而过看不清
           // 内容一变，上一次的弱口令确认就失效，重新走一次告知
           this.weakWarned = false;
         })
@@ -154,11 +162,11 @@ export struct PassphraseDialog {
           .width('100%')
       } else if (this.mode === "unlock") {
         // 占位常驻，出提示时弹窗不长高跳动
-        Text($r('app.string.ImportAndExport_unlockFailFirst', this.unlockFails))
+        Text($r('app.string.Passphrase_unlockFail'))
           .fontSize($r('app.float.fontCaption'))
           .fontColor($r('app.color.warning'))
           .width('100%')
-          .visibility(this.unlockFails > 0 ? Visibility.Visible : Visibility.Hidden)
+          .visibility(this.unlockError ? Visibility.Visible : Visibility.Hidden)
       }
 
       Row({ space: 12 }) {
