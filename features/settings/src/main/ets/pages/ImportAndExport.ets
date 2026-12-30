@@ -54,8 +54,6 @@ struct ImportAndExport {
   private pendingEncrypted: string = "";
   /** 上次导出时间戳（毫秒），0 表示从未导出 */
   @State lastExportAt: number = 0;
-  /** 上次导出的文件名，供用户在文件管理里按名查找 */
-  @State lastExportFile: string = "";
 
   aboutToAppear(): void {
     this.loadLastExport();
@@ -63,7 +61,6 @@ struct ImportAndExport {
 
   private async loadLastExport(): Promise<void> {
     this.lastExportAt = await this.settings.getNumber(SettingsKeys.LAST_EXPORT_AT, 0);
-    this.lastExportFile = await this.settings.getString(SettingsKeys.LAST_EXPORT_FILE, "");
   }
 
   /** 零账号导出的是一份空备份，会让人误以为已备份，故在设口令前拦下 */
@@ -288,9 +285,7 @@ struct ImportAndExport {
       }
       const now: number = Date.now();
       await this.settings.putNumber(SettingsKeys.LAST_EXPORT_AT, now);
-      await this.settings.putString(SettingsKeys.LAST_EXPORT_FILE, fileName);
       this.lastExportAt = now;
-      this.lastExportFile = fileName;
       // 只提示不跳转：跳文件管理会吃掉 toast，也打断用户继续操作
       showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_exportDone'));
     } catch (e) {
@@ -383,21 +378,16 @@ struct ImportAndExport {
           .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN })
           .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
 
-          // 上次导出：时间 + 文件名，点一下拉起文件管理，用户按名即可找到备份
+          // 上次导出只报时间：文件名可被用户改名，写死反而指错
           if (this.lastExportAt > 0) {
             Row({ space: 4 }) {
-              Text(`${getStringSafe(this.context, $r('app.string.ImportAndExport_lastExport'))} ${this.formatDate(this.lastExportAt)}${this.lastExportFile.length > 0 ? ' ·' : ''}`)
+              Text(`${getStringSafe(this.context, $r('app.string.ImportAndExport_lastExport'))} ${this.formatDate(this.lastExportAt)}`)
                 .fontSize($r('app.float.fontCaption'))
                 .fontColor($r('app.color.secondaryText'))
 
-              if (this.lastExportFile.length > 0) {
-                Text(this.lastExportFile)
-                  .fontSize($r('app.float.fontCaption'))
-                  .fontColor($r('app.color.brandPrimary'))
-                  .maxLines(1)
-                  .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  .constraintSize({ maxWidth: '60%' })
-              }
+              Text($r('app.string.ImportAndExport_openBackupDir'))
+                .fontSize($r('app.float.fontCaption'))
+                .fontColor($r('app.color.brandPrimary'))
 
               SymbolGlyph($r('sys.symbol.chevron_right'))
                 .fontSize($r('app.float.fontCaption'))

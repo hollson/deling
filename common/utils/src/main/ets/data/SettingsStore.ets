@@ -35,7 +35,6 @@ export class SettingsKeys {
   /** 上次导出备份的时间戳（毫秒），0 或缺失表示从未导出 */
   static readonly LAST_EXPORT_AT: string = "lastExportAt";
   /** 上次导出的文件名，仅用于页面提示 */
-  static readonly LAST_EXPORT_FILE: string = "lastExportFile";
 }
 
 /**

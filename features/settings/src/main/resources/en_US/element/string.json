@@ -17,6 +17,10 @@
       "value": "Import / Export backup"
     },
     {
+      "name": "ImportAndExport_openBackupDir",
+      "value": "Open backup folder"
+    },
+    {
       "name": "ImportAndExport_lastExport",
       "value": "Last export"
     },

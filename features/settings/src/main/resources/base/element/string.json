@@ -17,6 +17,10 @@
       "value": "导入 / 导出备份"
     },
     {
+      "name": "ImportAndExport_openBackupDir",
+      "value": "打开备份目录"
+    },
+    {
       "name": "ImportAndExport_lastExport",
       "value": "上次导出"
     },
