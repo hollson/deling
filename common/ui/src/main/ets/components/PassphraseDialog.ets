@@ -106,12 +106,18 @@ export struct PassphraseDialog {
 
       // 导入只输已有口令，说明并入占位符，不再多一行
       if (this.mode === "set") {
-        Text(this.scene === "share" ? $r('app.string.Passphrase_shareHint') : $r('app.string.Passphrase_setHint'))
-          .fontSize($r('app.float.fontLabel'))
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.secondaryText'))
-          .lineHeight(19)
-          .width('100%')
+        if (this.scene === "share") {
+          // 发送语境是中性说明，保持灰色
+          Text($r('app.string.Passphrase_shareHint'))
+            .fontSize($r('app.float.fontLabel'))
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.secondaryText'))
+            .lineHeight(19)
+            .width('100%')
+        } else {
+          // 忘记口令即无法导入备份，属后果提醒，与其他风险告知统一样式
+          CautionNote({ text: $r('app.string.Passphrase_setHint') })
+        }
       }
 
       if (this.warnOverwrite) {

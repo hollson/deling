@@ -235,6 +235,10 @@
     {
       "name": "AccountForm_editTitle",
       "value": "编辑账号"
+    },
+    {
+      "name": "DialogAction_delete",
+      "value": "删除"
     }
   ]
 }

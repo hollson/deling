@@ -235,6 +235,10 @@
     {
       "name": "AccountForm_editTitle",
       "value": "Edit account"
+    },
+    {
+      "name": "DialogAction_delete",
+      "value": "Delete"
     }
   ]
 }

@@ -154,7 +154,7 @@
     },
     {
       "name": "Settings_auth_offContent",
-      "value": "关闭后他人可直接查看全部验证码。"
+      "value": "关闭后，未锁屏时应用不再受身份认证保护。"
     },
     {
       "name": "Settings_auth_verifyFail",

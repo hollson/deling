@@ -154,7 +154,7 @@
     },
     {
       "name": "Settings_auth_offContent",
-      "value": "Anyone can view all codes after this."
+      "value": "When the phone is unlocked, the app is no longer protected by authentication."
     },
     {
       "name": "Settings_auth_verifyFail",
