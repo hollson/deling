@@ -21,6 +21,8 @@
 @Component
 export struct CautionNote {
   @Prop text: ResourceStr = '';
+  /** 提示整体是否水平居中；默认左对齐，供表单/弹层内容区使用 */
+  @Prop centered: boolean = false;
 
   build() {
     Row({ space: 8 }) {
@@ -31,9 +33,11 @@ export struct CautionNote {
         .fontSize($r('app.float.fontCaption'))
         .fontColor($r('app.color.warningHint'))
         .lineHeight(17)
-        .layoutWeight(1)
+        .textAlign(this.centered ? TextAlign.Center : TextAlign.Start)
+        .layoutWeight(this.centered ? 0 : 1)
     }
     .alignItems(VerticalAlign.Center)
+    .justifyContent(this.centered ? FlexAlign.Center : FlexAlign.Start)
     .width('100%')
   }
 }

@@ -715,7 +715,7 @@ export struct AccountDetail {
                 .textAlign(TextAlign.Center)
 
               // 二维码等同密钥，展示期间明确风险与处理方式
-              CautionNote({ text: $r('app.string.AccountDetail_qrcode_warning') })
+              CautionNote({ text: $r('app.string.AccountDetail_qrcode_warning'), centered: true })
 
               AppButton({
                 label: $r('app.string.AccountDetail_close'),
@@ -725,7 +725,7 @@ export struct AccountDetail {
                   this.closeQr();
                 }
               })
-                .width("100%")
+                .width('88%')
             }
             .width("84%")
             .padding(20)
