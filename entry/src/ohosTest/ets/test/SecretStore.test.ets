@@ -147,7 +147,7 @@ export default function secretStoreTest() {
     it('rejectWriteOnUndecryptableFile', 0, async (done: Function) => {
       const dir: string = await prepare('undecryptable');
       const filePath: string = dir + '/secret.json';
-      const fake: string = '{"version":1,"iv":"AAAA","cipher":"BBBB","tag":"CCCC"}';
+      const fake: string = '{"version":2,"iv":"AAAA","cipher":"BBBB","mac":"CCCC"}';
       await writeRaw(filePath, fake);
       const store: SecretStore = new SecretStore(dir);
 

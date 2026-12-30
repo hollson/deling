@@ -19,18 +19,18 @@ import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { util } from '@kit.ArkTS';
 
 /** 本机文件格式版本，与导出备份的 version 无关；换机后密钥不在，凭 version 判断是否密文 */
-const VAULT_VERSION: number = 1;
-/** HUKS 别名：密钥只在本机安全环境内，不导出、不参与跨设备 */
-const KEY_ALIAS: string = 'open_authenticator_db';
-const IV_BYTES: number = 12;
-const TAG_BYTES: number = 16;
+const VAULT_VERSION: number = 2;
+/** 加密与完整性各一把密钥：只在本机安全环境内，不导出、不参与跨设备 */
+const CIPHER_ALIAS: string = 'open_authenticator_db_cbc';
+const MAC_ALIAS: string = 'open_authenticator_db_mac';
+const IV_BYTES: number = 16;
 
-/** 落盘密文头：顶层是对象且带 iv/cipher/tag 即为密文，数组仍是旧版明文 */
+/** 落盘密文头：顶层是对象且带 iv/cipher/mac 即为密文，数组仍是旧版明文 */
 export interface VaultFile {
   version: number;
   iv: string;
   cipher: string;
-  tag: string;
+  mac: string;
 }
 
 function toBytes(text: string): Uint8Array {
@@ -57,64 +57,114 @@ export function isEncryptedVault(text: string): boolean {
     }
     const row: Record<string, Object> = parsed as Record<string, Object>;
     return typeof row.version === 'number' && typeof row.iv === 'string' &&
-      typeof row.cipher === 'string' && typeof row.tag === 'string';
+      typeof row.cipher === 'string' && typeof row.mac === 'string';
   } catch (e) {
     return false;
   }
 }
 
-function keySpec(): Array<huks.HuksParam> {
+// 选 CBC 不选 GCM：实测本机 HUKS 在 GCM 解密 init 阶段直接返回 -30，CBC 可正常解密
+function cipherBase(): Array<huks.HuksParam> {
   return [
     { tag: huks.HuksTag.HUKS_TAG_ALGORITHM, value: huks.HuksKeyAlg.HUKS_ALG_AES },
-    { tag: huks.HuksTag.HUKS_TAG_KEY_SIZE, value: huks.HuksKeySize.HUKS_AES_KEY_SIZE_256 }
+    { tag: huks.HuksTag.HUKS_TAG_KEY_SIZE, value: huks.HuksKeySize.HUKS_AES_KEY_SIZE_256 },
+    { tag: huks.HuksTag.HUKS_TAG_PADDING, value: huks.HuksKeyPadding.HUKS_PADDING_PKCS7 },
+    { tag: huks.HuksTag.HUKS_TAG_BLOCK_MODE, value: huks.HuksCipherMode.HUKS_MODE_CBC }
   ];
 }
 
-function cryptSpec(purpose: huks.HuksKeyPurpose, iv: Uint8Array): Array<huks.HuksParam> {
-  return keySpec().concat([
+function cipherKeySpec(): Array<huks.HuksParam> {
+  return cipherBase().concat([{
+    tag: huks.HuksTag.HUKS_TAG_PURPOSE,
+    value: huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_ENCRYPT | huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_DECRYPT
+  }]);
+}
+
+// IV 只在加解密时给，混进生成参数会被 HUKS 判成非法参数
+function cipherSpec(purpose: number, iv: Uint8Array): Array<huks.HuksParam> {
+  return cipherBase().concat([
     { tag: huks.HuksTag.HUKS_TAG_PURPOSE, value: purpose },
-    { tag: huks.HuksTag.HUKS_TAG_PADDING, value: huks.HuksKeyPadding.HUKS_PADDING_NONE },
-    { tag: huks.HuksTag.HUKS_TAG_BLOCK_MODE, value: huks.HuksCipherMode.HUKS_MODE_GCM },
-    { tag: huks.HuksTag.HUKS_TAG_NONCE, value: iv },
-    // 明确 tag 长度，加密输出尾部固定 16B 是认证标签，拆分存储才可靠
-    { tag: huks.HuksTag.HUKS_TAG_AE_TAG_LEN, value: TAG_BYTES }
+    { tag: huks.HuksTag.HUKS_TAG_IV, value: iv }
   ]);
 }
 
-// 首次使用才生成；已存在直接复用，避免覆盖掉加密现有文件的那把钥匙
-async function ensureKey(): Promise<void> {
-  if (await huks.isKeyItemExist(KEY_ALIAS, { properties: keySpec() })) {
+// 密钥不存在时 isKeyItemExist 会以 -13 抛错，按「不存在」处理，不能让它挡住首次生成
+async function keyExists(alias: string, properties: Array<huks.HuksParam>): Promise<boolean> {
+  try {
+    return await huks.isKeyItemExist(alias, { properties: properties });
+  } catch (e) {
+    return false;
+  }
+}
+
+async function ensureCipherKey(): Promise<void> {
+  if (await keyExists(CIPHER_ALIAS, cipherKeySpec())) {
     return;
   }
-  const generate: Array<huks.HuksParam> = keySpec().concat([
-    {
-      tag: huks.HuksTag.HUKS_TAG_PURPOSE,
-      value: huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_ENCRYPT | huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_DECRYPT
-    },
-    { tag: huks.HuksTag.HUKS_TAG_PADDING, value: huks.HuksKeyPadding.HUKS_PADDING_NONE },
-    { tag: huks.HuksTag.HUKS_TAG_BLOCK_MODE, value: huks.HuksCipherMode.HUKS_MODE_GCM }
-  ]);
-  await huks.generateKeyItem(KEY_ALIAS, { properties: generate });
+  await huks.generateKeyItem(CIPHER_ALIAS, { properties: cipherKeySpec() });
 }
 
-/** 明文 JSON → 密文头文本；GCM 输出的尾部 16B 即认证标签，单独存以便诊断 */
-export async function vaultEncrypt(plain: string): Promise<string> {
-  await ensureKey();
-  const iv: Uint8Array = (await cryptoFramework.createRandom().generateRandom(IV_BYTES)).data;
-  const properties: Array<huks.HuksParam> = cryptSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_ENCRYPT, iv);
+function macSpec(): Array<huks.HuksParam> {
+  return [
+    { tag: huks.HuksTag.HUKS_TAG_ALGORITHM, value: huks.HuksKeyAlg.HUKS_ALG_HMAC },
+    { tag: huks.HuksTag.HUKS_TAG_KEY_SIZE, value: huks.HuksKeySize.HUKS_AES_KEY_SIZE_256 },
+    { tag: huks.HuksTag.HUKS_TAG_PURPOSE, value: huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_MAC },
+    { tag: huks.HuksTag.HUKS_TAG_DIGEST, value: huks.HuksKeyDigest.HUKS_DIGEST_SHA256 }
+  ];
+}
 
-  const handle: huks.HuksSessionHandle = await huks.initSession(KEY_ALIAS, { properties: properties });
-  const output: huks.HuksReturnResult = await huks.finishSession(handle.handle, { properties: properties, inData: toBytes(plain) });
-  const data: Uint8Array = output.outData as Uint8Array;
-  if (data.length <= TAG_BYTES) {
-    throw new Error(`vault encrypt output too short: ${data.length}`);
+async function ensureMacKey(): Promise<void> {
+  if (await keyExists(MAC_ALIAS, macSpec())) {
+    return;
   }
+  await huks.generateKeyItem(MAC_ALIAS, { properties: macSpec() });
+}
+
+async function macOf(data: Uint8Array): Promise<Uint8Array> {
+  await ensureMacKey();
+  const properties: Array<huks.HuksParam> = macSpec();
+  const handle: huks.HuksSessionHandle = await huks.initSession(MAC_ALIAS, { properties: properties });
+  const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
+    { properties: properties, inData: data });
+  return output.outData as Uint8Array;
+}
+
+function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
+  const out: Uint8Array = new Uint8Array(a.length + b.length);
+  out.set(a, 0);
+  out.set(b, a.length);
+  return out;
+}
+
+// 逐字节比较且不提前返回，避免用比较耗时泄露对错位置
+function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) {
+    return false;
+  }
+  let diff: number = 0;
+  for (let i: number = 0; i < a.length; i++) {
+    diff |= a[i] ^ b[i];
+  }
+  return diff === 0;
+}
+
+/** 明文 JSON → 密文头文本；CBC 本身没有完整性，故另用 HMAC-SHA256 覆盖 iv 与密文 */
+export async function vaultEncrypt(plain: string): Promise<string> {
+  await ensureCipherKey();
+  const iv: Uint8Array = (await cryptoFramework.createRandom().generateRandom(IV_BYTES)).data;
+  const properties: Array<huks.HuksParam> = cipherSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_ENCRYPT, iv);
+
+  const handle: huks.HuksSessionHandle = await huks.initSession(CIPHER_ALIAS, { properties: properties });
+  const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
+    { properties: properties, inData: toBytes(plain) });
+  const cipher: Uint8Array = output.outData as Uint8Array;
+  const mac: Uint8Array = await macOf(concat(iv, cipher));
 
   const file: VaultFile = {
     version: VAULT_VERSION,
     iv: toBase64(iv),
-    cipher: toBase64(data.slice(0, data.length - TAG_BYTES)),
-    tag: toBase64(data.slice(data.length - TAG_BYTES))
+    cipher: toBase64(cipher),
+    mac: toBase64(mac)
   };
   return JSON.stringify(file, null, 2);
 }
@@ -129,15 +179,14 @@ export async function vaultDecrypt(text: string): Promise<string> {
 
   const iv: Uint8Array = fromBase64(row.iv as string);
   const cipher: Uint8Array = fromBase64(row.cipher as string);
-  const tag: Uint8Array = fromBase64(row.tag as string);
+  // 先验完整性再解密，被改过的文件不进入解密流程
+  if (!sameBytes(await macOf(concat(iv, cipher)), fromBase64(row.mac as string))) {
+    throw new Error("vault mac mismatch");
+  }
 
-  const properties: Array<huks.HuksParam> = cryptSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_DECRYPT, iv);
-  const handle: huks.HuksSessionHandle = await huks.initSession(KEY_ALIAS, { properties: properties });
-  // GCM 解密要求密文与标签连在一起送入，HUKS 才能校验完整性
-  const body: Uint8Array = new Uint8Array(cipher.length + tag.length);
-  body.set(cipher, 0);
-  body.set(tag, cipher.length);
-
-  const output: huks.HuksReturnResult = await huks.finishSession(handle.handle, { properties: properties, inData: body });
+  const properties: Array<huks.HuksParam> = cipherSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_DECRYPT, iv);
+  const handle: huks.HuksSessionHandle = await huks.initSession(CIPHER_ALIAS, { properties: properties });
+  const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
+    { properties: properties, inData: cipher });
   return toText(output.outData as Uint8Array);
 }

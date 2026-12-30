@@ -61,7 +61,7 @@ struct Index {
   // 开发者模式彩蛋连点计数
   private devTapCount: number = 0;
   private devGroupStartTime: number = 0;
-  @State currentIndex: number = 0;
+  @LocalStorageLink("tabIndex") currentIndex: number = 0;
   @State isSearching: boolean = false;
   @State searchKeyword: string = "";
   @State showOnboarding: boolean = false;

@@ -36,5 +36,15 @@ export class Constants {
 
   static readonly SETTINGSITEMVIEW_LISTITEM_CONTENT_WIDTH: string = "70%";
 
+  /** 说明行允许两行：个别条目要把「做什么 + 仅为入口」说全 */
+  static readonly SETTINGSITEMVIEW_LISTITEM_CONTENT_MAXLINE: number = 2;
+
   static readonly SETTINGSITEMVIEW_LISTITEM_WIDTH: string = "100%";
+
+  /** 系统设置应用：密码保险箱是设置里的页面，不是独立应用，只能按 uri 拉起 */
+  static readonly SETTINGS_BUNDLE: string = "com.huawei.hmos.settings";
+  static readonly SETTINGS_ABILITY: string = "com.huawei.hmos.settings.MainAbility";
+  /** 密码保险箱没有公开 uri，按候选顺序试；privacy_settings 是官方支持的落点，保证始终能跳过去 */
+  // 密码保险箱没有对外 uri，官方清单只到隐私与安全；保险箱自己的 Ability 需系统权限，第三方拉不起
+  static readonly SETTINGS_URI_PASSWORD_VAULT: string = "privacy_settings";
 }

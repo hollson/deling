@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { JSON } from "@kit.ArkTS";
 import { Constants } from '../common/Constants';
@@ -184,6 +185,8 @@ export class SecretStore {
   // 原子落盘：先加密，再写 tmp，再备份主文件，最后整体替换；失败用备份回滚
   private async persist(draft: ISecretItem[]): Promise<void> {
     let fd: number = -1;
+    // 失败时把出错环节带进日志，笼统的 persist failed 无法定位是加密还是写盘
+    let step: string = "encrypt";
     try {
       const plain: string = JSON.stringify(draft, null, 2);
       const cipher: string = await vaultEncrypt(plain);
@@ -191,11 +194,13 @@ export class SecretStore {
       if (await vaultDecrypt(cipher) !== plain) {
         throw new Error("vault roundtrip mismatch");
       }
+      step = "write";
       fd = (await fs.open(this.tmpPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC)).fd;
       await fs.write(fd, cipher);
       fs.closeSync(fd);
       fd = -1;
 
+      step = "replace";
       const mainExists: boolean = await fs.access(this.filePath);
       if (mainExists && !this.legacyPlain) {
         await fs.copyFile(this.filePath, this.bakPath);
@@ -217,7 +222,8 @@ export class SecretStore {
         }
       }
       await this.rollback();
-      throw new Error(`persist failed: ${e}`);
+      const err: BusinessError = e as BusinessError;
+      throw new Error(`persist failed at ${step}: ${err.code} ${err.message}`);
     }
   }
 

@@ -28,6 +28,8 @@ export struct PassphraseDialog {
   @Prop mode: string = "set";
   /** set 的去向：export 存文件 / share 发到其他应用，口令同一套但用户在做不同的事 */
   @Prop scene: string = "export";
+  /** 导入前告知覆盖风险，红字贴在输入框上方；导出、发送不传 */
+  @Prop warnOverwrite: boolean = false;
   cancel: Function = () => {
   };
   confirm: (passphrase: string) => void = () => {
@@ -77,16 +79,28 @@ export struct PassphraseDialog {
         .fontSize($r('app.float.fontTitle'))
         .fontWeight(FontWeight.Medium)
 
-      Text(this.mode === "set"
-        ? (this.scene === "share" ? $r('app.string.Passphrase_shareHint') : $r('app.string.Passphrase_setHint'))
-        : $r('app.string.Passphrase_unlockHint'))
-        .fontSize($r('app.float.fontLabel'))
-        .fontWeight(this.mode === "set" ? FontWeight.Medium : FontWeight.Regular)
-        .fontColor($r('app.color.secondaryText'))
-        .lineHeight(19)
-        .width('100%')
+      // 导入只输已有口令，说明并入占位符，不再多一行
+      if (this.mode === "set") {
+        Text(this.scene === "share" ? $r('app.string.Passphrase_shareHint') : $r('app.string.Passphrase_setHint'))
+          .fontSize($r('app.float.fontLabel'))
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.secondaryText'))
+          .lineHeight(19)
+          .width('100%')
+      }
 
-      TextInput({ placeholder: $r('app.string.Passphrase_inputHint'), text: this.inputText })
+      if (this.warnOverwrite) {
+        Text($r('app.string.Passphrase_importWarning'))
+          .fontSize($r('app.float.fontCaption'))
+          .fontColor($r('app.color.warning'))
+          .lineHeight(17)
+          .width('100%')
+      }
+
+      TextInput({
+        placeholder: this.mode === "set" ? $r('app.string.Passphrase_inputHint') : $r('app.string.Passphrase_unlockInputHint'),
+        text: this.inputText
+      })
         .type(InputType.Password)
         .height(44)
         .fontSize($r('app.float.fontEmphasis'))

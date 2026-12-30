@@ -17,7 +17,7 @@
 import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, UserAuth, getStringSafe, showToastSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
 import { WarningDialog } from "ui";
 import { BusinessError } from "@kit.BasicServicesKit";
-import { common } from "@kit.AbilityKit";
+import { common, Want } from "@kit.AbilityKit";
 import { Constants } from "../common/Constants";
 import { SettingsItemClass } from "../model/SettingsItemModel"
 import { hilog } from "@kit.PerformanceAnalysisKit";
@@ -27,13 +27,14 @@ import { window } from "@kit.ArkUI";
 
 const TAG: string = "SettingsItemView";
 
-// 开发者模式下才显示的设置项 key（当前为语言切换、禁止截屏、重置应用），后续新增隐藏开发者项在此追加即可
+// 开发者模式下才显示的设置项 key（当前为语言切换、隐私窗口、重置应用），后续新增隐藏开发者项在此追加即可
 const DEVELOPER_SETTING_KEYS: Array<string> = ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"];
 
 interface SettingsTitleMap {
   auth: Resource;
   showCode: Resource;
   importExport: Resource;
+  passwordVault: Resource;
   language: Resource;
   blockScreenshot: Resource;
   reset: Resource;
@@ -46,6 +47,7 @@ interface SettingsContentMap {
   auth: Resource;
   showCode: Resource;
   importExport: Resource;
+  passwordVault: Resource;
   language: Resource;
   blockScreenshot: Resource;
   reset: Resource;
@@ -72,7 +74,7 @@ export struct SettingsItemView {
   private GROUP_KEYS: string[][] = [
     [SettingsKeys.AUTH, SettingsKeys.SHOW_CODE],
     ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"],
-    ["importExport"],
+    ["importExport", "passwordVault"],
     ["privacy", "agreement", "about"]
   ];
 
@@ -116,6 +118,7 @@ export struct SettingsItemView {
     auth: $r('app.string.Settings_auth_title'),
     showCode: $r('app.string.Settings_showCode_title'),
     importExport: $r('app.string.Settings_importExport_title'),
+    passwordVault: $r('app.string.Settings_passwordVault_title'),
     language: $r('app.string.Settings_language_title'),
     blockScreenshot: $r('app.string.Settings_blockScreenshot_title'),
     reset: $r('app.string.Settings_reset_title'),
@@ -128,6 +131,7 @@ export struct SettingsItemView {
     auth: $r('app.string.Settings_auth_content'),
     showCode: $r('app.string.Settings_showCode_content'),
     importExport: $r('app.string.Settings_importExport_content'),
+    passwordVault: $r('app.string.Settings_passwordVault_content'),
     language: $r('app.string.Settings_language_content'),
     blockScreenshot: $r('app.string.Settings_blockScreenshot_content'),
     reset: $r('app.string.Settings_reset_content'),
@@ -150,6 +154,8 @@ export struct SettingsItemView {
         return this.titleMap.showCode;
       case "importExport":
         return this.titleMap.importExport;
+      case "passwordVault":
+        return this.titleMap.passwordVault;
       case "language":
         return this.titleMap.language;
       case "blockScreenshot":
@@ -175,6 +181,8 @@ export struct SettingsItemView {
         return this.contentMap.showCode;
       case "importExport":
         return this.contentMap.importExport;
+      case "passwordVault":
+        return this.contentMap.passwordVault;
       case "language":
         return this.contentMap.language;
       case "blockScreenshot":
@@ -262,6 +270,9 @@ export struct SettingsItemView {
     switch (item.key) {
       case "importExport":
         this.pushPage("ImportAndExport");
+        break;
+      case "passwordVault":
+        this.openPasswordVault();
         break;
       case "language":
         this.showLanguageSheet();
@@ -379,6 +390,22 @@ export struct SettingsItemView {
       });
   }
 
+  // 密码保险箱是系统设置里的页面，本应用只负责跳到那儿，不读取其中数据
+  private async openPasswordVault(): Promise<void> {
+    const want: Want = {
+      bundleName: Constants.SETTINGS_BUNDLE,
+      abilityName: Constants.SETTINGS_ABILITY,
+      uri: Constants.SETTINGS_URI_PASSWORD_VAULT,
+      parameters: { pushParams: this.context.abilityInfo.bundleName }
+    };
+    try {
+      await this.context.startAbility(want);
+    } catch (e) {
+      this.logger.error(Constants.DOMAIN, TAG, "startAbility failed: %{public}s", String(e));
+      showToastSafe(this.getUIContext(), $r('app.string.Settings_passwordVault_unavailable'));
+    }
+  }
+
   private pushPage(name: string): void {
     try {
       this.pathStack.pushPath({ name: name })
@@ -447,7 +474,7 @@ struct SettingsItem {
   });
 
   aboutToAppear(): void {
-    // 身份认证、显示验证码、禁止截屏默认开启
+    // 身份认证、显示验证码、隐私窗口默认开启
     const defaultValue: boolean = this.settingsItem.key === SettingsKeys.SHOW_CODE ||
       this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT;
     this.settings.getBool(this.settingsItem.key, defaultValue).then((value: boolean) => {
@@ -525,7 +552,7 @@ struct SettingsItem {
           .fontColor($r('app.color.secondaryText'))
           .textAlign(TextAlign.Start)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .maxLines(Constants.SETTINGSITEMVIEW_LISTITEM_MAXLINE)
+          .maxLines(Constants.SETTINGSITEMVIEW_LISTITEM_CONTENT_MAXLINE)
       }
       .alignItems(HorizontalAlign.Start)
       .margin({ left: $r('app.float.SettingsItemView_ListItem_Text_left_margin') })

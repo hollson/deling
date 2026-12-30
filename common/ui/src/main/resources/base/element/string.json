@@ -21,10 +21,6 @@
       "value": "输入备份口令"
     },
     {
-      "name": "Passphrase_unlockHint",
-      "value": "输入导出时设置的口令。"
-    },
-    {
       "name": "Passphrase_inputHint",
       "value": "口令（建议 8 位以上复杂口令）"
     },
@@ -47,6 +43,14 @@
     {
       "name": "Passphrase_shareHint",
       "value": "与导出口令一致，收件人需用它导入。"
+    },
+    {
+      "name": "Passphrase_importWarning",
+      "value": "导入会覆盖已有的相同账号，谨慎操作！"
+    },
+    {
+      "name": "Passphrase_unlockInputHint",
+      "value": "输入导出时设置的口令"
     }
   ]
 }

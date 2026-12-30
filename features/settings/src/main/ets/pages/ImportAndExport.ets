@@ -22,7 +22,6 @@ import {
   Logger,
   SecretStore,
   ISecretItem,
-  ImportResult,
   SettingsStore,
   SettingsKeys,
   encryptBackup,
@@ -43,6 +42,8 @@ const TAG: string = "ImportAndExport"
 @Component
 struct ImportAndExport {
   @Consume("pathStack") pathStack: NavPathStack;
+  // 首页 tab 索引由 Index 持有，导入成功后切回账号列表
+  @LocalStorageLink("tabIndex") homeTabIndex: number = 0;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
@@ -103,10 +104,11 @@ struct ImportAndExport {
     customStyle: true
   });
 
-  /** 导入加密备份时输入口令 */
+  /** 导入加密备份时输入口令；覆盖风险写在弹窗里，不再单设确认框 */
   private unlockDialog: CustomDialogController = new CustomDialogController({
     builder: PassphraseDialog({
       mode: "unlock",
+      warnOverwrite: true,
       cancel: () => {
         this.pendingEncrypted = "";
       },
@@ -153,7 +155,7 @@ struct ImportAndExport {
     return `OpenAuthenticator_${day}_${time}.json`;
   }
 
-  // 导入：选文件 → 读入待确认 → 确认后按加密与否分流（加密走口令弹窗）
+  // 导入：选文件后分流——加密备份直接进口令弹窗（覆盖风险写在弹窗内），明文旧文件仍需确认一次
   private async onImport(): Promise<void> {
     const options: picker.DocumentSelectOptions = new picker.DocumentSelectOptions();
     options.maxSelectNumber = 1;
@@ -179,20 +181,26 @@ struct ImportAndExport {
     }
 
     this.pendingText = content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
+    if (isEncryptedBackup(this.pendingText)) {
+      this.pendingEncrypted = this.pendingText;
+      this.pendingText = "";
+      this.unlockDialog.open();
+      return;
+    }
     this.importConfirm.open();
   }
 
   /** 已读入待入库的备份文本，确认弹窗关闭后消费 */
   private pendingText: string = "";
 
-  // 导入会覆盖同密钥记录，写入前告知一次
+  // 明文旧文件没有口令弹窗可承载风险提示，仍单独确认一次
   private importConfirm: CustomDialogController = new CustomDialogController({
     builder: WarningDialog({
       cancel: () => {
         this.pendingText = "";
       },
       confirm: () => {
-        this.confirmedImport();
+        this.importPlain();
       },
       symbol: $r("sys.symbol.arrow_down_to_line"),
       symbolColor: $r('app.color.brandPrimary'),
@@ -203,14 +211,9 @@ struct ImportAndExport {
     customStyle: true
   });
 
-  private async confirmedImport(): Promise<void> {
+  private async importPlain(): Promise<void> {
     const text: string = this.pendingText;
     this.pendingText = "";
-    if (isEncryptedBackup(text)) {
-      this.pendingEncrypted = text;
-      this.unlockDialog.open();
-      return;
-    }
     await this.applyImport(text);
   }
 
@@ -229,18 +232,24 @@ struct ImportAndExport {
     await this.applyImport(plain.trim());
   }
 
-  /** 合并入库：格式非法整份拒绝，成功即报同步条数并退页，由 dataVersion 广播刷新列表 */
+  /** 合并入库：格式非法整份拒绝，成功即提示并回首页列表，由 dataVersion 广播刷新 */
   private async applyImport(text: string): Promise<void> {
-    let result: ImportResult;
     try {
-      result = await this.store.importItems(text);
+      await this.store.importItems(text);
     } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
+      // 格式问题与落盘失败是两回事，报同一个码会让人误导排查方向
+      if (String(e).includes("invalid import")) {
+        showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
+      } else {
+        showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.DATA_WRITE_FAILED);
+      }
       this.logger.error(Constants.DOMAIN, TAG, "import fatal: %{public}s", String(e));
       return;
     }
-    showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_syncDone', result.added + result.updated));
-    this.pathStack.pop();
+    showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_syncDone'));
+    // 导入结果要看列表才知道，直接回首页列表而不是退回设置页
+    this.homeTabIndex = 0;
+    this.pathStack.clear();
   }
 
   // 导出：读内存里的权威数据，用口令加密后落盘；文件名带时间，不暴露内容性质
@@ -410,7 +419,7 @@ struct ImportAndExport {
           .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
           .color($r('app.color.divider'))
 
-        // 链接内嵌在句子里，点击即走发送流程，与正文同字号避免整块变重
+        // 链接内嵌在句子里，点击即走发送流程；句号随链接文案，中英各用各的标点
         Text() {
           Span($r('app.string.ImportAndExport_shareHintPrefix'))
 
@@ -420,8 +429,6 @@ struct ImportAndExport {
             .onClick(() => {
               this.startExport(true);
             })
-
-          Span($r('app.string.ImportAndExport_shareHintSuffix'))
         }
         .fontSize($r('app.float.fontLabel'))
         .fontColor($r('app.color.secondaryText'))

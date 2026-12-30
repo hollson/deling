@@ -12,6 +12,10 @@
     "symbol": "sys.symbol.share"
   },
   {
+    "key": "passwordVault",
+    "symbol": "sys.symbol.key"
+  },
+  {
     "key": "language",
     "symbol": "sys.symbol.doc_text"
   },

@@ -21,10 +21,6 @@
       "value": "Enter backup passphrase"
     },
     {
-      "name": "Passphrase_unlockHint",
-      "value": "The passphrase set on export."
-    },
-    {
       "name": "Passphrase_inputHint",
       "value": "Passphrase (8+ complex characters)"
     },
@@ -47,6 +43,14 @@
     {
       "name": "Passphrase_shareHint",
       "value": "Same as export; the receiver needs it to import."
+    },
+    {
+      "name": "Passphrase_importWarning",
+      "value": "Import overwrites matching accounts. Proceed with care."
+    },
+    {
+      "name": "Passphrase_unlockInputHint",
+      "value": "The passphrase set on export"
     }
   ]
 }
