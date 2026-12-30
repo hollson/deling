@@ -474,25 +474,6 @@ export struct AccountDetail {
 
                 Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
-                Row() {
-                  Text($r('app.string.AccountDetail_account'))
-                    .fontSize($r('app.float.fontBody'))
-                    .fontColor($r('app.color.secondaryText'))
-                    .width(76)
-
-                  Text(this.valueOrEmpty(this.item.account))
-                    .fontSize($r('app.float.fontEmphasis'))
-                    .fontColor($r('app.color.primaryText'))
-                    .layoutWeight(1)
-                    .maxLines(3)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                }
-                .width("100%")
-                .alignItems(VerticalAlign.Top)
-                .padding({ top: 13, bottom: 13 })
-
-                Divider().strokeWidth(0.5).color($r('app.color.divider'))
-
                 if (this.siteDomain().length > 0) {
                   Row() {
                     Text($r('app.string.AccountDetail_site'))
@@ -516,6 +497,25 @@ export struct AccountDetail {
 
                   Divider().strokeWidth(0.5).color($r('app.color.divider'))
                 }
+
+                Row() {
+                  Text($r('app.string.AccountDetail_account'))
+                    .fontSize($r('app.float.fontBody'))
+                    .fontColor($r('app.color.secondaryText'))
+                    .width(76)
+
+                  Text(this.valueOrEmpty(this.item.account))
+                    .fontSize($r('app.float.fontEmphasis'))
+                    .fontColor($r('app.color.primaryText'))
+                    .layoutWeight(1)
+                    .maxLines(3)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                }
+                .width("100%")
+                .alignItems(VerticalAlign.Top)
+                .padding({ top: 13, bottom: 13 })
+
+                Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
                 Row() {
                   Text($r('app.string.AccountDetail_param'))
