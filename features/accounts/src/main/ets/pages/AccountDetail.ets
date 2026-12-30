@@ -35,7 +35,7 @@ import {
   ErrorCode
 } from "utils";
 import { GenerateTOTP, GetTOTPRemainFloat } from "totp";
-import { AppButton, BackButton, TopBarIconButton, WarningDialog } from "ui";
+import { AppButton, BackButton, TopBarIconButton, CautionNote, WarningDialog } from "ui";
 import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
@@ -108,7 +108,7 @@ export struct AccountDetail {
       content: $r('app.string.AccountDialog_delete_content_lead'),
       boldText: this.displayName(),
       boldTail: $r('app.string.AccountDialog_delete_content_tail'),
-      danger: true,
+      tone: 'danger',
       confirmLabel: $r('app.string.DialogAction_delete'),
     }),
     customStyle: true,
@@ -715,11 +715,7 @@ export struct AccountDetail {
                 .textAlign(TextAlign.Center)
 
               // 二维码等同密钥，展示期间明确风险与处理方式
-              Text($r('app.string.AccountDetail_qrcode_warning'))
-                .fontSize($r('app.float.fontCaption'))
-                .fontColor($r('app.color.warning'))
-                .lineHeight(18)
-                .textAlign(TextAlign.Center)
+              CautionNote({ text: $r('app.string.AccountDetail_qrcode_warning') })
 
               AppButton({
                 label: $r('app.string.AccountDetail_close'),

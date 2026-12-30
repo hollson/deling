@@ -222,7 +222,7 @@
     },
     {
       "name": "AccountDetail_qrcode_warning",
-      "value": "二维码等同密钥，扫描即可生成验证码。请勿截图或转发。"
+      "value": "为防止账号泄露，请勿截图、分享或转发。"
     },
     {
       "name": "AccountDetail_edit",

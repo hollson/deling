@@ -222,7 +222,7 @@
     },
     {
       "name": "AccountDetail_qrcode_warning",
-      "value": "The QR code is the key. Do not screenshot or share."
+      "value": "Prevent account compromise: do not screenshot, share, or forward."
     },
     {
       "name": "AccountDetail_edit",

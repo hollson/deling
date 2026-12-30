@@ -20,6 +20,8 @@ export { InfoRow } from './src/main/ets/components/InfoRow'
 
 export { WarningDialog } from './src/main/ets/components/WarningDialog'
 
+export { CautionNote } from './src/main/ets/components/CautionNote'
+
 
 export { TopBarIconButton } from './src/main/ets/components/TopBarIconButton'
 

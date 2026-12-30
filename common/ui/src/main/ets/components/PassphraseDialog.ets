@@ -16,6 +16,7 @@
 
 import { hideKeyboard, passphraseIssue } from "utils";
 import { AppButton } from "./AppButton";
+import { CautionNote } from "./CautionNote";
 
 /**
  * 备份口令弹窗：set 填新口令（空口令硬拦，弱口令点一次确定时告知、再点一次才提交），
@@ -114,18 +115,7 @@ export struct PassphraseDialog {
       }
 
       if (this.warnOverwrite) {
-        Row({ space: 8 }) {
-          SymbolGlyph($r('sys.symbol.exclamationmark_triangle_fill'))
-            .fontSize(16)
-            .fontColor([$r('app.color.warningHint')])
-          Text($r('app.string.Passphrase_importWarning'))
-            .fontSize($r('app.float.fontCaption'))
-            .fontColor($r('app.color.warningHint'))
-            .lineHeight(17)
-            .layoutWeight(1)
-        }
-        .alignItems(VerticalAlign.Center)
-        .width('100%')
+        CautionNote({ text: $r('app.string.Passphrase_importWarning') })
       }
 
       TextInput({
