@@ -25,8 +25,12 @@
       "value": "删除账号"
     },
     {
-      "name": "AccountDialog_delete_content",
-      "value": "删除后您的 %s 账号可能无法登录。"
+      "name": "AccountDialog_delete_content_lead",
+      "value": "删除后，您的 "
+    },
+    {
+      "name": "AccountDialog_delete_content_tail",
+      "value": " 账号可能无法登录。"
     },
     {
       "name": "AccountToast_deleted",

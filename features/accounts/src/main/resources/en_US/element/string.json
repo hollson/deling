@@ -25,8 +25,12 @@
       "value": "Delete account"
     },
     {
-      "name": "AccountDialog_delete_content",
-      "value": "Your %s account may become inaccessible."
+      "name": "AccountDialog_delete_content_lead",
+      "value": "Your "
+    },
+    {
+      "name": "AccountDialog_delete_content_tail",
+      "value": " account may become inaccessible."
     },
     {
       "name": "AccountToast_deleted",

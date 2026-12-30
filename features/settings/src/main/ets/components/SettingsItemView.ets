@@ -490,7 +490,6 @@ struct SettingsItem {
   });
 
   aboutToAppear(): void {
-    // 身份认证、隐藏验证码、隐私窗口默认开启
     // 身份认证、仅密码解锁、隐藏验证码、禁止截屏、显示下一个验证码默认开启
     const defaultValue: boolean = this.settingsItem.key === SettingsKeys.HIDE_CODE ||
       this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.PIN_UNLOCK ||
@@ -598,7 +597,8 @@ struct SettingsItem {
   Toggle() {
     Blank()
 
-    Toggle({ type: ToggleType.Switch, isOn: this.isOn })
+    // 双向绑定：认证失败 / 取消时把状态写回，开关视觉才跟着回弹
+    Toggle({ type: ToggleType.Switch, isOn: $$this.isOn })
       .onClick(() => {
         this.isClick = true
       })

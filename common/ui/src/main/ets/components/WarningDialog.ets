@@ -25,6 +25,9 @@ export struct WarningDialog {
   @Prop title: ResourceStr;
   // 一句话说清后果；危险/异常操作整句用警示红，普通确认用次级文字色
   @Prop content: ResourceStr;
+  // 关键词加粗：设置后正文按「content + boldText + boldTail」拼三段，用于保留服务名等需要区分的词
+  @Prop boldText?: ResourceStr;
+  @Prop boldTail?: ResourceStr;
   @Prop danger: boolean = false;
   // 确认动作不是"确定"时由调用方覆盖，如导入的"继续"
   @Prop confirmLabel: ResourceStr = $r('app.string.Dialog_confirm');
@@ -38,7 +41,13 @@ export struct WarningDialog {
         .width('100%')
 
       // 正文即后果：危险操作用红字，普通确认用次级文字色
-      Text(this.content)
+      Text() {
+        Span(this.content)
+        // 关键词只加重字重、不改色，避免打散警示色
+        Span(this.boldText ?? '')
+          .fontWeight(FontWeight.Medium)
+        Span(this.boldTail ?? '')
+      }
         .fontSize($r('app.float.fontBody'))
         .fontColor(this.danger ? $r('app.color.warning') : $r('app.color.secondaryText'))
         .lineHeight(20)

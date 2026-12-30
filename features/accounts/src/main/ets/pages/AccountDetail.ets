@@ -104,7 +104,10 @@ export struct AccountDetail {
         this.onDelete();
       },
       title: $r('app.string.AccountDialog_delete_title'),
-      content: $r('app.string.AccountDialog_delete_content', this.displayName()),
+      // 服务名单独加粗，用户一眼看清要删的是哪个账号
+      content: $r('app.string.AccountDialog_delete_content_lead'),
+      boldText: this.displayName(),
+      boldTail: $r('app.string.AccountDialog_delete_content_tail'),
       danger: true,
       confirmLabel: $r('app.string.DialogAction_delete'),
     }),
