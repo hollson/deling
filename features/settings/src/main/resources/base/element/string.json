@@ -339,6 +339,18 @@
     {
       "name": "Settings_passwordVault_unavailable",
       "value": "无法打开系统设置"
+    },
+    {
+      "name": "DialogAction_close",
+      "value": "关闭"
+    },
+    {
+      "name": "DialogAction_reset",
+      "value": "重置"
+    },
+    {
+      "name": "DialogAction_view",
+      "value": "前往查看"
     }
   ]
 }

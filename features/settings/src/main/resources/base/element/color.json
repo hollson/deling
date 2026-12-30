@@ -1,0 +1,36 @@
+{
+  "color": [
+    {
+      "name": "primaryText",
+      "value": "#1F2329"
+    },
+    {
+      "name": "secondaryText",
+      "value": "#6B7280"
+    },
+    {
+      "name": "brandPrimary",
+      "value": "#0A6FD8"
+    },
+    {
+      "name": "background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "dialogMask",
+      "value": "#66000000"
+    },
+    {
+      "name": "divider",
+      "value": "#E8EAEE"
+    },
+    {
+      "name": "pageBackground",
+      "value": "#F7F8FA"
+    },
+    {
+      "name": "tertiaryText",
+      "value": "#9AA0A6"
+    }
+  ]
+}

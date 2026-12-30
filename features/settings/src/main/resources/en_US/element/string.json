@@ -339,6 +339,18 @@
     {
       "name": "Settings_passwordVault_unavailable",
       "value": "Cannot open system Settings"
+    },
+    {
+      "name": "DialogAction_close",
+      "value": "Turn off"
+    },
+    {
+      "name": "DialogAction_reset",
+      "value": "Reset"
+    },
+    {
+      "name": "DialogAction_view",
+      "value": "View"
     }
   ]
 }
