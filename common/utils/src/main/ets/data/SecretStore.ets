@@ -18,6 +18,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { JSON } from "@kit.ArkTS";
 import { Constants } from '../common/Constants';
 import { Logger } from '../utils/Logger';
+import { isEncryptedVault, vaultDecrypt, vaultEncrypt } from './LocalVault';
 import { cloneItem, ISecretItem, normalizeItem, normalizeSecret } from './SecretModel';
 
 const TAG: string = "SecretStore";
@@ -50,6 +51,7 @@ function isValidImportItem(item: Record<string, Object>): boolean {
  * 账号数据仓库：全应用唯一的 secret.json 读写入口。
  * 启动后数据常驻内存，界面只读内存；写入走「临时文件 + 整体替换 + 上一版备份」，
  * 任一步失败即抛错且磁盘原文件保持可用；写成功后通知订阅者刷新。
+ * 落盘内容是设备密钥加密后的密文，读取时先解密。
  */
 export class SecretStore {
   private static shared: SecretStore | null = null;
@@ -62,8 +64,10 @@ export class SecretStore {
   private items: ISecretItem[] = [];
   /** 首次读盘只做一次：多个页面同时启动时共用同一个加载过程 */
   private loading: Promise<void> | null = null;
-  /** 整份文件解析失败：为免用空数据覆盖原文件，此后拒绝一切写入 */
+  /** 整份文件解析或解密失败：为免用空数据覆盖原文件，此后拒绝一切写入 */
   private loadOk: boolean = true;
+  /** 读到的是旧版明文：迁移前不能把明文复制成 `.bak`，否则磁盘上还留一份可读数据 */
+  private legacyPlain: boolean = false;
   private listeners: Array<() => void> = [];
   private queue: Promise<void> = Promise.resolve();
 
@@ -82,6 +86,11 @@ export class SecretStore {
     return SecretStore.shared;
   }
 
+  /** 界面据此判断是否该显示"数据无法读取"的三个出口 */
+  isUnreadable(): boolean {
+    return !this.loadOk;
+  }
+
   // 一次性读入内存；坏条目丢弃，整份不可解析则记错误并停写
   private ensureLoaded(): Promise<void> {
     if (this.loading === null) {
@@ -92,16 +101,11 @@ export class SecretStore {
 
   private async doLoad(): Promise<void> {
     try {
-      const exists: boolean = await fs.access(this.filePath);
-      if (!exists) {
+      const plain: string = await this.readPlain();
+      if (plain.length === 0) {
         return;
       }
-      const text: string = await fs.readText(this.filePath);
-      const content: string = text.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
-      if (content.length === 0) {
-        return;
-      }
-      const parsed = JSON.parse(content);
+      const parsed = JSON.parse(plain);
       const rows: Record<string, Object>[] = Array.isArray(parsed) ? parsed : [parsed];
       const list: ISecretItem[] = [];
       rows.forEach((row: Record<string, Object>) => {
@@ -117,21 +121,93 @@ export class SecretStore {
     }
   }
 
-  // 原子落盘：先写 tmp，再备份主文件，最后整体替换；失败用备份回滚
+  // 读盘并解密；旧版明文数组原样返回，下一次写入自动变成密文
+  private async readPlain(): Promise<string> {
+    const exists: boolean = await fs.access(this.filePath);
+    if (!exists) {
+      return "";
+    }
+    const text: string = await fs.readText(this.filePath);
+    const content: string = text.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
+    if (content.length === 0) {
+      return "";
+    }
+    if (isEncryptedVault(content)) {
+      return await vaultDecrypt(content);
+    }
+    // 旧版明文照用，并记下"下次写入要做迁移"
+    this.legacyPlain = true;
+    return content;
+  }
+
+  /** 重试出口：重新读盘，解密成功即恢复，失败仍停在不可读状态 */
+  async retryLoad(): Promise<void> {
+    this.loading = null;
+    this.loadOk = true;
+    this.items = [];
+    await this.ensureLoaded();
+  }
+
+  /**
+   * 不可读后重建空库：坏文件改名 .broken 留证而不是删除，`.bak` 一并清掉避免回滚复原。
+   * 明文老文件不留证——留证等于把可读数据留在盘上，直接删。
+   * 重建失败必须抛错并保持不可读——放行写入会让空数组覆盖掉那个解不开的文件。
+   */
+  async rebuildAfterFailure(): Promise<void> {
+    try {
+      if (await fs.access(this.filePath)) {
+        const text: string = await fs.readText(this.filePath);
+        if (isEncryptedVault(text.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim())) {
+          const broken: string = this.filePath + ".broken";
+          if (await fs.access(broken)) {
+            await fs.unlink(broken);
+          }
+          await fs.moveFile(this.filePath, broken, 0);
+        } else {
+          await fs.unlink(this.filePath);
+        }
+      }
+      if (await fs.access(this.bakPath)) {
+        await fs.unlink(this.bakPath);
+      }
+      await this.removeTemp();
+    } catch (e) {
+      this.logger.error(Constants.DOMAIN, TAG, "rebuild failed: %{public}s", String(e));
+      throw new Error(`rebuild failed: ${e}`);
+    }
+    this.items = [];
+    this.loadOk = true;
+    this.loading = Promise.resolve();
+    this.notify();
+  }
+
+  // 原子落盘：先加密，再写 tmp，再备份主文件，最后整体替换；失败用备份回滚
   private async persist(draft: ISecretItem[]): Promise<void> {
     let fd: number = -1;
     try {
+      const plain: string = JSON.stringify(draft, null, 2);
+      const cipher: string = await vaultEncrypt(plain);
+      // 写前自检：解不回来就不落盘，宁可这次写入失败，也不让唯一的数据文件变成解不开的密文
+      if (await vaultDecrypt(cipher) !== plain) {
+        throw new Error("vault roundtrip mismatch");
+      }
       fd = (await fs.open(this.tmpPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC)).fd;
-      await fs.write(fd, JSON.stringify(draft, null, 2));
+      await fs.write(fd, cipher);
       fs.closeSync(fd);
       fd = -1;
 
       const mainExists: boolean = await fs.access(this.filePath);
-      if (mainExists) {
+      if (mainExists && !this.legacyPlain) {
         await fs.copyFile(this.filePath, this.bakPath);
       }
       // mode=0：目标存在时覆盖，替换动作由系统原子完成
       await fs.moveFile(this.tmpPath, this.filePath, 0);
+      if (this.legacyPlain) {
+        // 迁移：旧 .bak 与残留 .tmp 都可能是明文，一律换成刚写入的密文或直接删掉
+        await fs.copyFile(this.filePath, this.bakPath);
+        await this.removeTemp();
+        this.legacyPlain = false;
+      }
     } catch (e) {
       if (fd !== -1) {
         try {
@@ -282,6 +358,11 @@ export class SecretStore {
 
   /** 清空全部账号；连上一版备份一起删掉，避免回滚把已删账号复原 */
   async clear(): Promise<void> {
+    // 库已解不开时清空语义就是删干净：走重建，否则拒写会把用户卡死在设置页
+    if (this.isUnreadable()) {
+      await this.rebuildAfterFailure();
+      return;
+    }
     await this.mutate((draft: ISecretItem[]) => {
       draft.length = 0;
     });

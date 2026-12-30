@@ -203,6 +203,34 @@
     {
       "name": "Onboarding_safe_lock",
       "value": "LOCAL ONLY"
+    },
+    {
+      "name": "EntryVault_title",
+      "value": "账号数据无法读取"
+    },
+    {
+      "name": "EntryVault_desc",
+      "value": "账号数据由本机密钥加密，换机、卸载或清除应用数据后无法解密。可以重试，或从备份恢复，或重置本地数据。"
+    },
+    {
+      "name": "EntryVault_retry",
+      "value": "重试"
+    },
+    {
+      "name": "EntryVault_import",
+      "value": "从备份导入"
+    },
+    {
+      "name": "EntryVault_reset",
+      "value": "重置本地数据"
+    },
+    {
+      "name": "EntryVault_resetContent",
+      "value": "无法读取的数据将被清除，且无法恢复。"
+    },
+    {
+      "name": "EntryVault_stillBroken",
+      "value": "仍然无法读取"
     }
   ]
 }

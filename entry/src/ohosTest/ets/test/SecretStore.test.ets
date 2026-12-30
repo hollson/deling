@@ -125,7 +125,7 @@ export default function secretStoreTest() {
       done();
     })
 
-    // 写入失败或中断后，主文件仍可被下一次启动完整读出
+    // 写入失败或中断后，主文件仍可被下一次启动完整读出；落盘是密文，明文不出现在文件里
     it('keepBackupOfPreviousVersion', 0, async (done: Function) => {
       const dir: string = await prepare('backup');
       const store: SecretStore = new SecretStore(dir);
@@ -133,9 +133,41 @@ export default function secretStoreTest() {
       expect(await fs.access(dir + '/secret.json')).assertTrue();
       await store.add(buildItem('GEZDGNBVGY3TQOJQ', 'v2'));
       expect(await fs.access(dir + '/secret.json.bak')).assertTrue();
-      const bak: string = await fs.readText(dir + '/secret.json.bak');
-      expect(bak.indexOf('v1') > 0).assertTrue();
+
+      const raw: string = await fs.readText(dir + '/secret.json');
+      expect(raw.indexOf('v1') === -1).assertTrue();
       expect(await fs.access(dir + '/secret.json.tmp')).assertFalse();
+
+      const reopened: SecretStore = new SecretStore(dir);
+      expect((await reopened.list()).length).assertEqual(2);
+      done();
+    })
+
+    // 密文解不开（换机、密钥被清）时必须拒写，且原文件保持原样留给用户取证
+    it('rejectWriteOnUndecryptableFile', 0, async (done: Function) => {
+      const dir: string = await prepare('undecryptable');
+      const filePath: string = dir + '/secret.json';
+      const fake: string = '{"version":1,"iv":"AAAA","cipher":"BBBB","tag":"CCCC"}';
+      await writeRaw(filePath, fake);
+      const store: SecretStore = new SecretStore(dir);
+
+      let readable: boolean = true;
+      try {
+        await store.list();
+      } catch (e) {
+        readable = false;
+      }
+      expect(readable).assertFalse();
+      expect(store.isUnreadable()).assertTrue();
+
+      let rejected: boolean = false;
+      try {
+        await store.add(buildItem('JBSWY3DPEHPK3PXP', 'x'));
+      } catch (e) {
+        rejected = true;
+      }
+      expect(rejected).assertTrue();
+      expect(await fs.readText(filePath)).assertEqual(fake);
       done();
     })
   })

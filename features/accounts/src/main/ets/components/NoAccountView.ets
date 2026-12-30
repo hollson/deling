@@ -33,7 +33,7 @@ export struct NoAccountView {
           .fontSize($r('app.float.iconHero'))
           .fontWeight(FontWeight.Lighter)
           .fontColor([$r('app.color.brandPrimary')])
-          .margin({ bottom: Constants.NOKEYINJSON_ICON_MARGIN })
+          .margin({ bottom: Constants.NOACCOUNT_ICON_MARGIN })
 
         Text($r('app.string.NoAccount_content'))
           .fontSize($r('app.float.NoAccount_fontsize'))
