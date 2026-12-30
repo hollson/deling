@@ -67,8 +67,6 @@ export class SecretStore {
   private loading: Promise<void> | null = null;
   /** 整份文件解析或解密失败：为免用空数据覆盖原文件，此后拒绝一切写入 */
   private loadOk: boolean = true;
-  /** 读到的是旧版明文：迁移前不能把明文复制成 `.bak`，否则磁盘上还留一份可读数据 */
-  private legacyPlain: boolean = false;
   private listeners: Array<() => void> = [];
   private queue: Promise<void> = Promise.resolve();
 
@@ -122,7 +120,7 @@ export class SecretStore {
     }
   }
 
-  // 读盘并解密；旧版明文数组原样返回，下一次写入自动变成密文
+  // 读盘并解密；不是密文就按损坏处理，不猜测也不降级
   private async readPlain(): Promise<string> {
     const exists: boolean = await fs.access(this.filePath);
     if (!exists) {
@@ -133,40 +131,25 @@ export class SecretStore {
     if (content.length === 0) {
       return "";
     }
-    if (isEncryptedVault(content)) {
-      return await vaultDecrypt(content);
+    if (!isEncryptedVault(content)) {
+      throw new Error("vault file is not encrypted");
     }
-    // 旧版明文照用，并记下"下次写入要做迁移"
-    this.legacyPlain = true;
-    return content;
-  }
-
-  /** 重试出口：重新读盘，解密成功即恢复，失败仍停在不可读状态 */
-  async retryLoad(): Promise<void> {
-    this.loading = null;
-    this.loadOk = true;
-    this.items = [];
-    await this.ensureLoaded();
+    return await vaultDecrypt(content);
   }
 
   /**
-   * 不可读后重建空库：坏文件改名 .broken 留证而不是删除，`.bak` 一并清掉避免回滚复原。
-   * 明文老文件不留证——留证等于把可读数据留在盘上，直接删。
+   * 不可读后重建空库：坏文件一律改名 .broken 留证，`.bak` 一并清掉避免回滚复原。
    * 重建失败必须抛错并保持不可读——放行写入会让空数组覆盖掉那个解不开的文件。
    */
   async rebuildAfterFailure(): Promise<void> {
     try {
       if (await fs.access(this.filePath)) {
-        const text: string = await fs.readText(this.filePath);
-        if (isEncryptedVault(text.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim())) {
-          const broken: string = this.filePath + ".broken";
-          if (await fs.access(broken)) {
-            await fs.unlink(broken);
-          }
-          await fs.moveFile(this.filePath, broken, 0);
-        } else {
-          await fs.unlink(this.filePath);
+        const broken: string = this.filePath + ".broken";
+        if (await fs.access(broken)) {
+          await fs.unlink(broken);
         }
+        // 不论解不开的原因，原文件都改名留证，绝不直接删掉用户数据
+        await fs.moveFile(this.filePath, broken, 0);
       }
       if (await fs.access(this.bakPath)) {
         await fs.unlink(this.bakPath);
@@ -202,17 +185,11 @@ export class SecretStore {
 
       step = "replace";
       const mainExists: boolean = await fs.access(this.filePath);
-      if (mainExists && !this.legacyPlain) {
+      if (mainExists) {
         await fs.copyFile(this.filePath, this.bakPath);
       }
       // mode=0：目标存在时覆盖，替换动作由系统原子完成
       await fs.moveFile(this.tmpPath, this.filePath, 0);
-      if (this.legacyPlain) {
-        // 迁移：旧 .bak 与残留 .tmp 都可能是明文，一律换成刚写入的密文或直接删掉
-        await fs.copyFile(this.filePath, this.bakPath);
-        await this.removeTemp();
-        this.legacyPlain = false;
-      }
     } catch (e) {
       if (fd !== -1) {
         try {
@@ -347,7 +324,7 @@ export class SecretStore {
     });
   }
 
-  /** 删除幂等：密钥不存在时直接返回，不重复写盘；同密钥的历史残留一并删净 */
+  /** 删除幂等：密钥不存在时直接返回，不重复写盘；同密钥的残留条目一并删净 */
   async remove(secret: string): Promise<void> {
     const target: string = normalizeSecret(secret);
     await this.ensureLoaded();
@@ -406,7 +383,7 @@ export class SecretStore {
         const target: string = normalizeSecret(item.secret);
         const index: number = draft.findIndex((it: ISecretItem) => normalizeSecret(it.secret) === target);
         if (index >= 0) {
-          // 本地时间与来源是设备侧事实，旧版备份可能缺 source，覆盖时保留
+          // 本地时间与来源是设备侧事实，备份未携带时沿用本地值
           item.createdAt = draft[index].createdAt;
           if (!item.source) {
             item.source = draft[index].source ?? "";

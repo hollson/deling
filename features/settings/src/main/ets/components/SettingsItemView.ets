@@ -105,11 +105,10 @@ export struct SettingsItemView {
       cancel: () => {
       },
       confirm: () => this.resetApp(),
-      symbol: $r("sys.symbol.exclamationmark_triangle_fill"),
-      symbolColor: $r('app.color.warning'),
       title: $r('app.string.Settings_reset_confirmTitle'),
       content: $r('app.string.Settings_reset_confirmContent'),
       danger: true,
+      confirmLabel: $r('app.string.DialogAction_reset'),
     }),
     customStyle: true
   });
@@ -464,11 +463,10 @@ struct SettingsItem {
       confirm: () => {
         this.confirmDisableAuth();
       },
-      symbol: $r("sys.symbol.exclamationmark_triangle_fill"),
-      symbolColor: $r('app.color.warning'),
       title: $r('app.string.Settings_auth_offTitle'),
       content: $r('app.string.Settings_auth_offContent'),
       danger: true,
+      confirmLabel: $r('app.string.DialogAction_close'),
     }),
     customStyle: true,
   });

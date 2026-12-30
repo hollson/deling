@@ -96,7 +96,7 @@ export function passphraseIssue(passphrase: string): string {
   return "";
 }
 
-/** 顶层是对象且带 version 即为加密备份，数组仍是旧版明文 */
+/** 顶层是对象且带 version 即为加密备份，其余一律非本应用产物 */
 export function isEncryptedBackup(text: string): boolean {
   try {
     const parsed: Object = JSON.parse(text) as Object;

@@ -98,7 +98,7 @@
     },
     {
       "name": "About_update_newContent",
-      "value": "发现新版本，是否前往查看？"
+      "value": "可前往查看更新内容。"
     },
     {
       "name": "Settings_reset_confirmTitle",
@@ -106,7 +106,7 @@
     },
     {
       "name": "Settings_reset_confirmContent",
-      "value": "清空全部账号与设置，且不可恢复。"
+      "value": "将清空全部账号与设置，且无法恢复。"
     },
     {
       "name": "Reward_title",
@@ -146,7 +146,7 @@
     },
     {
       "name": "Settings_auth_offContent",
-      "value": "关闭后任何人拿到手机都能查看验证码。"
+      "value": "关闭后他人可直接查看全部验证码。"
     },
     {
       "name": "Settings_auth_verifyFail",
@@ -299,18 +299,6 @@
     {
       "name": "ImportAndExport_noExport",
       "value": "暂无可导出的账号"
-    },
-    {
-      "name": "ImportAndExport_confirmTitle",
-      "value": "导入备份"
-    },
-    {
-      "name": "ImportAndExport_confirmBody",
-      "value": "导入会覆盖已有的相同账号，谨慎操作！"
-    },
-    {
-      "name": "ImportAndExport_continue",
-      "value": "继续"
     },
     {
       "name": "ImportAndExport_syncDone",

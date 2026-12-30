@@ -1,6 +1,10 @@
 {
   "string": [
     {
+      "name": "AccountToast_authFailed",
+      "value": "Verification failed. Account not deleted."
+    },
+    {
       "name": "NoAccount_content",
       "value": "No accounts yet"
     },
@@ -18,7 +22,7 @@
     },
     {
       "name": "AccountDialog_delete_content",
-      "value": "Permanent. An exported backup can restore it."
+      "value": "Your %s account may become inaccessible."
     },
     {
       "name": "AccountToast_deleted",

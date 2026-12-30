@@ -22,36 +22,25 @@ export struct WarningDialog {
   cancel: Function = () => {};
   confirm: Function = () => {};
 
-  @Prop symbol: Resource;
-  @Prop symbolColor: ResourceStr;
   @Prop title: ResourceStr;
+  // 一句话说清后果；危险/异常操作整句用警示红，普通确认用次级文字色
   @Prop content: ResourceStr;
-  // 危险操作（删除、重置、关闭安全项）确认按钮用警示色，普通确认沿用主色
   @Prop danger: boolean = false;
   // 确认动作不是"确定"时由调用方覆盖，如导入的"继续"
   @Prop confirmLabel: ResourceStr = $r('app.string.Dialog_confirm');
 
   build() {
     Column() {
-      // 标题行：图标 + 标题，垂直居中
-      Row({ space: 10 }) {
-        SymbolGlyph(this.symbol)
-          .fontSize($r('app.float.CustomDialog_Warning_Icon_size'))
-          .fontColor([this.symbolColor])
+      Text(this.title)
+        .fontSize($r('app.float.CustomDialog_Warning_Title_fontsize'))
+        .fontWeight(FontWeight.Medium)
+        .textAlign(TextAlign.Start)
+        .width('100%')
 
-        Text(this.title)
-          .fontSize($r('app.float.CustomDialog_Warning_Title_fontsize'))
-          .fontWeight(FontWeight.Medium)
-          .textAlign(TextAlign.Start)
-          .layoutWeight(1)
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-
-      // 正文说明
+      // 正文即后果：危险操作用红字，普通确认用次级文字色
       Text(this.content)
         .fontSize($r('app.float.fontBody'))
-        .fontColor($r('app.color.secondaryText'))
+        .fontColor(this.danger ? $r('app.color.warning') : $r('app.color.secondaryText'))
         .lineHeight(20)
         .textAlign(TextAlign.Start)
         .width('100%')

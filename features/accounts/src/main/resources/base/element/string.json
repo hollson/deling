@@ -1,6 +1,10 @@
 {
   "string": [
     {
+      "name": "AccountToast_authFailed",
+      "value": "身份验证未通过，账号未删除"
+    },
+    {
       "name": "NoAccount_content",
       "value": "还没有账号"
     },
@@ -18,7 +22,7 @@
     },
     {
       "name": "AccountDialog_delete_content",
-      "value": "删除后无法恢复，已导出的备份仍可找回。"
+      "value": "删除后您的 %s 账号可能无法登录。"
     },
     {
       "name": "AccountToast_deleted",

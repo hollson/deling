@@ -41,10 +41,9 @@ struct About {
       confirm: () => {
         this.jumpToApp.browser(this.updateReleaseUrl);
       },
-      symbol: $r("sys.symbol.arrow_right_up_and_square"),
-      symbolColor: $r('app.color.brandPrimary'),
       title: $r('app.string.About_update_newTitle'),
       content: $r('app.string.About_update_newContent'),
+      confirmLabel: $r('app.string.DialogAction_view'),
     }),
     customStyle: true
   });

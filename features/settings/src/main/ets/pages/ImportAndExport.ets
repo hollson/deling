@@ -35,7 +35,7 @@ import {
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
 import { Constants } from "../common/Constants";
-import { AppButton, BackButton, PassphraseDialog, WarningDialog } from "ui";
+import { AppButton, BackButton, PassphraseDialog } from "ui";
 
 const TAG: string = "ImportAndExport"
 
@@ -179,41 +179,14 @@ struct ImportAndExport {
       return;
     }
 
-    this.pendingText = content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
-    if (isEncryptedBackup(this.pendingText)) {
-      this.pendingEncrypted = this.pendingText;
-      this.pendingText = "";
-      this.unlockDialog.open();
+    const text: string = content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
+    // 只接受加密备份：明文文件无法辨别来路，一律按格式错误拒绝
+    if (!isEncryptedBackup(text)) {
+      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
       return;
     }
-    this.importConfirm.open();
-  }
-
-  /** 已读入待入库的备份文本，确认弹窗关闭后消费 */
-  private pendingText: string = "";
-
-  // 明文旧文件没有口令弹窗可承载风险提示，仍单独确认一次
-  private importConfirm: CustomDialogController = new CustomDialogController({
-    builder: WarningDialog({
-      cancel: () => {
-        this.pendingText = "";
-      },
-      confirm: () => {
-        this.importPlain();
-      },
-      symbol: $r("sys.symbol.arrow_down_to_line"),
-      symbolColor: $r('app.color.brandPrimary'),
-      title: $r('app.string.ImportAndExport_confirmTitle'),
-      content: $r('app.string.ImportAndExport_confirmBody'),
-      confirmLabel: $r('app.string.ImportAndExport_continue')
-    }),
-    customStyle: true
-  });
-
-  private async importPlain(): Promise<void> {
-    const text: string = this.pendingText;
-    this.pendingText = "";
-    await this.applyImport(text);
+    this.pendingEncrypted = text;
+    this.unlockDialog.open();
   }
 
   /** 口令确认后解密；解不开返回 false，由弹窗原地提示而不是关掉重来 */

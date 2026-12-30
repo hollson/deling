@@ -1,6 +1,22 @@
 {
   "string": [
     {
+      "name": "DialogAction_view",
+      "value": "前往查看"
+    },
+    {
+      "name": "DialogAction_delete",
+      "value": "删除"
+    },
+    {
+      "name": "DialogAction_reset",
+      "value": "重置"
+    },
+    {
+      "name": "DialogAction_close",
+      "value": "关闭"
+    },
+    {
       "name": "Dialog_confirm",
       "value": "确定"
     },

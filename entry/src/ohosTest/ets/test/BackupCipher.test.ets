@@ -53,7 +53,7 @@ export default function backupCipherTest() {
       done();
     })
 
-    // 旧版明文是数组，不能被误判成加密格式
+    // 数组不是本应用产物，不能被误判成加密格式
     it('plainArrayIsNotEncrypted', 0, () => {
       expect(isEncryptedBackup(PLAIN)).assertFalse();
       expect(isEncryptedBackup('not json')).assertFalse();

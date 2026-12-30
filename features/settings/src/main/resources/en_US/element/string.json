@@ -98,7 +98,7 @@
     },
     {
       "name": "About_update_newContent",
-      "value": "A new version is available"
+      "value": "View what changed."
     },
     {
       "name": "Settings_reset_confirmTitle",
@@ -106,7 +106,7 @@
     },
     {
       "name": "Settings_reset_confirmContent",
-      "value": "All accounts and settings will be permanently cleared."
+      "value": "Clears all accounts and settings permanently."
     },
     {
       "name": "Reward_title",
@@ -146,7 +146,7 @@
     },
     {
       "name": "Settings_auth_offContent",
-      "value": "Anyone with the phone can view codes."
+      "value": "Anyone can view all codes after this."
     },
     {
       "name": "Settings_auth_verifyFail",
@@ -299,18 +299,6 @@
     {
       "name": "ImportAndExport_noExport",
       "value": "No accounts to export"
-    },
-    {
-      "name": "ImportAndExport_confirmTitle",
-      "value": "Import backup"
-    },
-    {
-      "name": "ImportAndExport_confirmBody",
-      "value": "Import overwrites matching accounts. Proceed with care."
-    },
-    {
-      "name": "ImportAndExport_continue",
-      "value": "Continue"
     },
     {
       "name": "ImportAndExport_syncDone",

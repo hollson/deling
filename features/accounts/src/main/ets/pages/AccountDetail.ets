@@ -95,17 +95,23 @@ export struct AccountDetail {
       confirm: () => {
         this.onDelete();
       },
-      symbol: $r("sys.symbol.exclamationmark_triangle_fill"),
-      symbolColor: $r('app.color.warning'),
       title: $r('app.string.AccountDialog_delete_title'),
-      content: $r('app.string.AccountDialog_delete_content'),
+      content: $r('app.string.AccountDialog_delete_content', this.displayName()),
       danger: true,
+      confirmLabel: $r('app.string.DialogAction_delete'),
     }),
     customStyle: true
   });
 
-  // 删除账号：确认后即时移除，返回列表；列表由 dataVersion 广播自动刷新
+  // 删除账号：弹框确认后再验一次身份，通过才移除；列表由 dataVersion 广播自动刷新
   private async onDelete(): Promise<void> {
+    if (!await this.requireAuth()) {
+      showToastOptionsSafe(this.getUIContext(), {
+        message: $r('app.string.AccountToast_authFailed'),
+        duration: 2000
+      });
+      return;
+    }
     try {
       await this.store.remove(this.item.secret);
       showToastOptionsSafe(this.getUIContext(), {

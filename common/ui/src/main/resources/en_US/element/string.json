@@ -1,6 +1,22 @@
 {
   "string": [
     {
+      "name": "DialogAction_view",
+      "value": "View"
+    },
+    {
+      "name": "DialogAction_delete",
+      "value": "Delete"
+    },
+    {
+      "name": "DialogAction_reset",
+      "value": "Reset"
+    },
+    {
+      "name": "DialogAction_close",
+      "value": "Turn off"
+    },
+    {
       "name": "Dialog_confirm",
       "value": "Confirm"
     },

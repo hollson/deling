@@ -25,7 +25,7 @@ const CIPHER_ALIAS: string = 'open_authenticator_db_cbc';
 const MAC_ALIAS: string = 'open_authenticator_db_mac';
 const IV_BYTES: number = 16;
 
-/** 落盘密文头：顶层是对象且带 iv/cipher/mac 即为密文，数组仍是旧版明文 */
+/** 落盘密文头：顶层对象带 version/iv/cipher/mac，缺字段即非本应用数据 */
 export interface VaultFile {
   version: number;
   iv: string;

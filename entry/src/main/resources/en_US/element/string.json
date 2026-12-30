@@ -203,34 +203,6 @@
     {
       "name": "Onboarding_safe_lock",
       "value": "LOCAL ONLY"
-    },
-    {
-      "name": "EntryVault_title",
-      "value": "Account data cannot be read"
-    },
-    {
-      "name": "EntryVault_desc",
-      "value": "Account data is encrypted with a device key. After switching devices, uninstalling or clearing app data it cannot be decrypted. Retry, restore from a backup, or reset local data."
-    },
-    {
-      "name": "EntryVault_retry",
-      "value": "Retry"
-    },
-    {
-      "name": "EntryVault_import",
-      "value": "Import from backup"
-    },
-    {
-      "name": "EntryVault_reset",
-      "value": "Reset local data"
-    },
-    {
-      "name": "EntryVault_resetContent",
-      "value": "Unreadable data will be cleared and cannot be recovered."
-    },
-    {
-      "name": "EntryVault_stillBroken",
-      "value": "Still unreadable"
     }
   ]
 }

@@ -34,8 +34,7 @@ import {
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Constants } from '../common/Constants';
 import { UserAuthView } from '../components/UserAuthView';
-import { VaultBrokenView } from '../components/VaultBrokenView';
-import { TopBarIconButton, AddMethodDialog, WarningDialog } from "ui"
+import { TopBarIconButton, AddMethodDialog } from "ui"
 const TAG: string = "Index"
 
 // 身份认证宽限时长：离开应用不超过 30 秒回来免重复认证
@@ -66,25 +65,6 @@ struct Index {
   @State isSearching: boolean = false;
   @State searchKeyword: string = "";
   @State showOnboarding: boolean = false;
-  // 本地库解不开时不能退化成空态，否则用户会以为账号丢了
-  @State vaultBroken: boolean = false;
-
-  private resetVaultDialog: CustomDialogController = new CustomDialogController({
-    builder: WarningDialog({
-      cancel: () => {
-      },
-      confirm: () => {
-        this.resetLocalData();
-      },
-      symbol: $r('sys.symbol.exclamationmark_triangle_fill'),
-      symbolColor: $r('app.color.warning'),
-      title: $r('app.string.EntryVault_reset'),
-      content: $r('app.string.EntryVault_resetContent'),
-      danger: true
-    }),
-    customStyle: true
-  });
-
   // 添加方式选择弹窗
   dialogControllerList: CustomDialogController = new CustomDialogController({
     builder: AddMethodDialog({
@@ -120,43 +100,16 @@ struct Index {
     try {
       const all: ISecretItem[] = await this.store.list();
       this.hasKey = all.some((item: ISecretItem) => item.type === "normal");
-      this.vaultBroken = false;
     } catch (e) {
-      this.vaultBroken = this.store.isUnreadable();
       this.logger.error(Constants.DOMAIN, TAG, "refreshHasKey fatal: %{public}s", String(e));
-    }
-  }
-
-  // 重试读盘：解不开就明确告知，不反复弹窗
-  private async retryVault(): Promise<void> {
-    await this.store.retryLoad();
-    if (this.store.isUnreadable()) {
-      showToastOptionsSafe(this.getUIContext(), {
-        message: $r('app.string.EntryVault_stillBroken'),
-        duration: 2000
-      });
-    }
-    await this.refreshHasKey();
-  }
-
-  // 从备份导入前先把坏文件腾开（改名留证），否则仓库一直拒写；notify 会驱动本页刷新
-  private async importFromBackup(): Promise<void> {
-    try {
-      await this.store.rebuildAfterFailure();
-      this.pathStack.pushPath({ name: "ImportAndExport" });
-    } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.DATA_WRITE_FAILED);
-      this.logger.error(Constants.DOMAIN, TAG, "importFromBackup fatal: %{public}s", String(e));
-    }
-  }
-
-  // 重建失败时保持不可读状态，绝不把空库写回去覆盖那个解不开的文件
-  private async resetLocalData(): Promise<void> {
-    try {
-      await this.store.rebuildAfterFailure();
-    } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.DATA_WRITE_FAILED);
-      this.logger.error(Constants.DOMAIN, TAG, "resetLocalData fatal: %{public}s", String(e));
+      // 解不开的数据已无恢复价值，归档坏文件后按空库继续，不给用户做技术选择题
+      if (this.store.isUnreadable()) {
+        try {
+          await this.store.rebuildAfterFailure();
+        } catch (err) {
+          this.logger.error(Constants.DOMAIN, TAG, "rebuild fatal: %{public}s", String(err));
+        }
+      }
     }
   }
 
@@ -435,19 +388,7 @@ struct Index {
     Navigation(this.pathStack) {
       Tabs({ barPosition: BarPosition.End, index: this.currentIndex, controller: this.tabsController }) {
         TabContent() {
-          if (this.vaultBroken) {
-            VaultBrokenView({
-              onRetry: () => {
-                this.retryVault();
-              },
-              onImport: () => {
-                this.importFromBackup();
-              },
-              onReset: () => {
-                this.resetVaultDialog.open();
-              }
-            });
-          } else if (this.hasKey) {
+          if (this.hasKey) {
             AccountsPage({ pathStack: this.pathStack, keyword: this.searchKeyword });
           } else {
             NoAccountView({

@@ -47,7 +47,7 @@
     "**/.sign": true,
     "**/oh-package-lock.json5": true,
     "**/.git": true,
-    "**/.skills": true,
+    // "**/.skills": true,
   },
   "search.exclude": {
     "**/oh_modules": true,
