@@ -1,10 +1,6 @@
 {
   "string": [
     {
-      "name": "AccountToast_authFailed",
-      "value": "身份验证未通过，账号未删除"
-    },
-    {
       "name": "NoAccount_content",
       "value": "还没有账号"
     },

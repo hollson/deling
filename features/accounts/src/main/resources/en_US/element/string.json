@@ -1,10 +1,6 @@
 {
   "string": [
     {
-      "name": "AccountToast_authFailed",
-      "value": "Verification failed. Account not deleted."
-    },
-    {
       "name": "NoAccount_content",
       "value": "No accounts yet"
     },

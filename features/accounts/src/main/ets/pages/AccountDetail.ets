@@ -106,10 +106,6 @@ export struct AccountDetail {
   // 删除账号：弹框确认后再验一次身份，通过才移除；列表由 dataVersion 广播自动刷新
   private async onDelete(): Promise<void> {
     if (!await this.requireAuth()) {
-      showToastOptionsSafe(this.getUIContext(), {
-        message: $r('app.string.AccountToast_authFailed'),
-        duration: 2000
-      });
       return;
     }
     try {
