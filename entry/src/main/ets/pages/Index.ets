@@ -74,7 +74,8 @@ struct Index {
       scanAction: () => this.addTOTPKeyByScan(),
       manualAction: () => this.addTOTPKeyByInput()
     }),
-    customStyle: true
+    customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
   })
 
   // 初始化必要数据

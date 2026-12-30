@@ -8,6 +8,10 @@
     "symbol": "sys.symbol.eye_slash"
   },
   {
+    "key": "showNextCode",
+    "symbol": "sys.symbol.clock"
+  },
+  {
     "key": "importExport",
     "symbol": "sys.symbol.share"
   },

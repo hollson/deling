@@ -153,6 +153,14 @@
       "value": "Verification failed. Auth remains on."
     },
     {
+      "name": "Settings_showNextCode_title",
+      "value": "Show next code"
+    },
+    {
+      "name": "Settings_showNextCode_content",
+      "value": "Preview the next code on the detail page"
+    },
+    {
       "name": "Settings_importExport_title",
       "value": "Import & Export"
     },

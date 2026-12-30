@@ -33,6 +33,7 @@ const DEVELOPER_SETTING_KEYS: Array<string> = ["language", SettingsKeys.BLOCK_SC
 interface SettingsTitleMap {
   auth: Resource;
   hideCode: Resource;
+  showNextCode: Resource;
   importExport: Resource;
   passwordVault: Resource;
   language: Resource;
@@ -46,6 +47,7 @@ interface SettingsTitleMap {
 interface SettingsContentMap {
   auth: Resource;
   hideCode: Resource;
+  showNextCode: Resource;
   importExport: Resource;
   passwordVault: Resource;
   language: Resource;
@@ -72,7 +74,7 @@ export struct SettingsItemView {
 
   // 卡片分组顺序：安全与显示 / 通用 / 数据 / 关于与法律（组名不展示）
   private GROUP_KEYS: string[][] = [
-    [SettingsKeys.AUTH, SettingsKeys.HIDE_CODE],
+    [SettingsKeys.AUTH, SettingsKeys.HIDE_CODE, SettingsKeys.SHOW_NEXT_CODE],
     ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"],
     ["importExport", "passwordVault"],
     ["privacy", "agreement", "about"]
@@ -110,12 +112,14 @@ export struct SettingsItemView {
       danger: true,
       confirmLabel: $r('app.string.DialogAction_reset'),
     }),
-    customStyle: true
+    customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
   });
 
   private titleMap: SettingsTitleMap = {
     auth: $r('app.string.Settings_auth_title'),
     hideCode: $r('app.string.Settings_hideCode_title'),
+    showNextCode: $r('app.string.Settings_showNextCode_title'),
     importExport: $r('app.string.Settings_importExport_title'),
     passwordVault: $r('app.string.Settings_passwordVault_title'),
     language: $r('app.string.Settings_language_title'),
@@ -129,6 +133,7 @@ export struct SettingsItemView {
   private contentMap: SettingsContentMap = {
     auth: $r('app.string.Settings_auth_content'),
     hideCode: $r('app.string.Settings_hideCode_content'),
+    showNextCode: $r('app.string.Settings_showNextCode_content'),
     importExport: $r('app.string.Settings_importExport_content'),
     passwordVault: $r('app.string.Settings_passwordVault_content'),
     language: $r('app.string.Settings_language_content'),
@@ -151,6 +156,8 @@ export struct SettingsItemView {
         return this.titleMap.auth;
       case "hideCode":
         return this.titleMap.hideCode;
+      case "showNextCode":
+        return this.titleMap.showNextCode;
       case "importExport":
         return this.titleMap.importExport;
       case "passwordVault":
@@ -178,6 +185,8 @@ export struct SettingsItemView {
         return this.contentMap.auth;
       case "hideCode":
         return this.contentMap.hideCode;
+      case "showNextCode":
+        return this.contentMap.showNextCode;
       case "importExport":
         return this.contentMap.importExport;
       case "passwordVault":
@@ -469,12 +478,14 @@ struct SettingsItem {
       confirmLabel: $r('app.string.DialogAction_close'),
     }),
     customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
   });
 
   aboutToAppear(): void {
     // 身份认证、隐藏验证码、隐私窗口默认开启
     const defaultValue: boolean = this.settingsItem.key === SettingsKeys.HIDE_CODE ||
-      this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT;
+      this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT ||
+      this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE;
     this.settings.getBool(this.settingsItem.key, defaultValue).then((value: boolean) => {
       this.isOn = value
       if (this.settingsItem.key === SettingsKeys.HIDE_CODE) {
@@ -555,7 +566,8 @@ struct SettingsItem {
       .alignItems(HorizontalAlign.Start)
       .margin({ left: $r('app.float.SettingsItemView_ListItem_Text_left_margin') })
 
-      if (this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.HIDE_CODE || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT) {
+      if (this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.HIDE_CODE ||
+        this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT || this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE) {
         this.Toggle()
       } else {
         this.SwitchPage()
@@ -593,6 +605,10 @@ struct SettingsItem {
         // 隐藏验证码即时生效，联动列表页，不提示重启
         if (this.settingsItem.key === SettingsKeys.HIDE_CODE) {
           this.hideCodeLink = isOn;
+          return;
+        }
+        // 下一组开关只影响详情页渲染，进页面时读取，无需重启
+        if (this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE) {
           return;
         }
         // 禁止截屏即时切换窗口隐私模式

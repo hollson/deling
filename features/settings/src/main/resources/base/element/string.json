@@ -153,6 +153,14 @@
       "value": "身份验证未通过，认证保持开启"
     },
     {
+      "name": "Settings_showNextCode_title",
+      "value": "显示下一组"
+    },
+    {
+      "name": "Settings_showNextCode_content",
+      "value": "详情页预显示下一组验证码"
+    },
+    {
       "name": "Settings_importExport_title",
       "value": "导入和导出"
     },

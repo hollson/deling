@@ -43,6 +43,10 @@
     {
       "name": "onBrandMuted",
       "value": "#BFD9F2"
+    },
+    {
+      "name": "dialogMask",
+      "value": "#66000000"
     }
   ]
 }

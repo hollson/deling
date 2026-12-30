@@ -45,7 +45,8 @@ struct About {
       content: $r('app.string.About_update_newContent'),
       confirmLabel: $r('app.string.DialogAction_view'),
     }),
-    customStyle: true
+    customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
   });
 
   private updateReleaseUrl: string = "";

@@ -74,6 +74,9 @@ export struct AccountDetail {
   @LocalStorageLink("dataVersion") @Watch("onDataChanged") dataVersion: number = 0;
 
   @State code: string = "";
+  @State nextCode: string = "";
+  // 详情页是否预显示下一组，设置项默认开启
+  @State showNextCode: boolean = true;
   @State remainInt: number = 0;
   @State remainValue: number = 0;
   @State showQr: boolean = false;
@@ -105,7 +108,8 @@ export struct AccountDetail {
       danger: true,
       confirmLabel: $r('app.string.DialogAction_delete'),
     }),
-    customStyle: true
+    customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
   });
 
   // 删除账号：弹框确认后再验一次身份，通过才移除；列表由 dataVersion 广播自动刷新
@@ -203,17 +207,35 @@ export struct AccountDetail {
 
   // 环与秒数共用同一颜色判据：尾段转红，其余走品牌色
   private generate(): void {
-    GenerateTOTP(this.item.secret, this.item.digit, this.item.timeStep, this.item.algorithm)
+    const epoch: number = Math.floor(Date.now() / 1000);
+    GenerateTOTP(this.item.secret, this.item.digit, this.item.timeStep, this.item.algorithm, epoch)
       .then((result) => {
         this.code = result.code;
       })
       .catch((e: BusinessError) => {
         this.logger.error(Constants.DOMAIN, TAG, "GenerateTOTP fatal: %{public}s", e.message);
       });
+    if (!this.showNextCode) {
+      return;
+    }
+    // 下一组按"下一个时间窗"算，跨周期后它自然顶上来，像电表翻页
+    GenerateTOTP(this.item.secret, this.item.digit, this.item.timeStep, this.item.algorithm, epoch + this.item.timeStep)
+      .then((result) => {
+        this.nextCode = result.code;
+      })
+      .catch((e: BusinessError) => {
+        this.logger.error(Constants.DOMAIN, TAG, "GenerateTOTP(next) fatal: %{public}s", e.message);
+      });
   }
 
   aboutToAppear(): void {
-    this.generate();
+    this.settings.getBool(SettingsKeys.SHOW_NEXT_CODE, true).then((value: boolean) => {
+      this.showNextCode = value;
+      this.generate();
+    }).catch((e: BusinessError) => {
+      this.logger.error(Constants.DOMAIN, TAG, "read showNextCode fatal: %{public}s", String(e));
+      this.generate();
+    });
     this.remainValue = GetTOTPRemainFloat(this.item.timeStep);
     this.remainInt = Math.ceil(this.remainValue);
     try {
@@ -499,6 +521,22 @@ export struct AccountDetail {
                 .width("100%")
                 .alignItems(VerticalAlign.Center)
 
+                if (this.showNextCode && this.nextCode.length > 0) {
+                  Row({ space: 8 }) {
+                    Text($r('app.string.AccountDetail_nextLabel'))
+                      .fontSize($r('app.float.fontCaption'))
+                      .fontColor($r('app.color.tertiaryText'))
+
+                    Text(this.formatCode(this.nextCode))
+                      .fontSize(18)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor($r('app.color.tertiaryText'))
+                      .letterSpacing(1.2)
+                  }
+                  .width("100%")
+                  .alignItems(VerticalAlign.Center)
+                }
+
                 AppButton({
                   label: $r('app.string.AccountDetail_copy'),
                   variant: 'primary',
@@ -698,7 +736,7 @@ export struct AccountDetail {
           .width("100%")
           .height("100%")
           .justifyContent(FlexAlign.Center)
-          .backgroundColor('#73000000')
+          .backgroundColor($r('app.color.dialogMask'))
         }
       }
       .width("100%")

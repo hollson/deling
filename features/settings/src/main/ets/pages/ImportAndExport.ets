@@ -87,7 +87,8 @@ struct ImportAndExport {
         return true;
       }
     }),
-    customStyle: true
+    customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
   });
 
   /** 发送前同样设口令，但标题与说明换成发送语境，否则用户以为自己在导出 */
@@ -100,7 +101,8 @@ struct ImportAndExport {
         return true;
       }
     }),
-    customStyle: true
+    customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
   });
 
   /** 导入加密备份时输入口令；覆盖风险写在弹窗里，不再单设确认框 */
@@ -115,7 +117,8 @@ struct ImportAndExport {
         return this.onSubmitPassphrase(passphrase);
       }
     }),
-    customStyle: true
+    customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
   });
 
   @Builder

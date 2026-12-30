@@ -22,6 +22,8 @@ export class SettingsKeys {
   static readonly AUTH: string = "auth";
   /** 列表隐藏验证码，开启时列表不显示数字 */
   static readonly HIDE_CODE: string = "hideCode";
+  /** 详情页同时显示下一组验证码，默认开启 */
+  static readonly SHOW_NEXT_CODE: string = "showNextCode";
   /** 禁止截屏 */
   static readonly BLOCK_SCREENSHOT: string = "blockScreenshot";
   /** 界面语言偏好："default" 跟随系统 / "zh-Hans" / "en-US"；缺省视为跟随系统 */

@@ -41,6 +41,10 @@
       "value": "长按条目可拖动排序"
     },
     {
+      "name": "AccountDetail_nextLabel",
+      "value": "下一组"
+    },
+    {
       "name": "AccountDetail_copy",
       "value": "复制验证码"
     },

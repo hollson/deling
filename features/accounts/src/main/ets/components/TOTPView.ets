@@ -88,11 +88,13 @@ export struct TOTPView {
     return ordered.concat(remaining);
   }
 
+  // 标题、发行方、账号、备注任一模糊命中即可，保持用户自定义顺序不做相关度重排
   private getFilteredList(): ISecretItem[] {
     const keyword: string = this.keyword.trim().toLowerCase();
     return keyword === ""
       ? this.TOTPList
-      : this.TOTPList.filter((item: ISecretItem) => buildDisplayName(item).toLowerCase().includes(keyword));
+      : this.TOTPList.filter((item: ISecretItem) =>
+        `${item.note}\n${item.issuer}\n${item.account}\n${item.remark}`.toLowerCase().includes(keyword));
   }
 
   // ForEach 仅在 key 变化时重建条目：列表上会变的字段必须并入 key，否则编辑后仍显示旧值
