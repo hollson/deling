@@ -217,6 +217,10 @@
       "value": "Invalid secret key"
     },
     {
+      "name": "ManualAdd_secretRequired",
+      "value": "Paste the secret key first"
+    },
+    {
       "name": "ManualAdd_secretExists",
       "value": "This key already exists"
     },
@@ -227,10 +231,6 @@
     {
       "name": "AccountDetail_edit",
       "value": "Edit"
-    },
-    {
-      "name": "AccountForm_identityHint",
-      "value": "From the QR code, not editable"
     },
     {
       "name": "AccountForm_editTitle",

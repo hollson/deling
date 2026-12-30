@@ -190,7 +190,7 @@ export struct AccountDetail {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  // 导航标题与发行方判重都基于同一个显示名，避免别名留空时多出一行重复
+  // 导航标题与发行方判重都基于同一个显示名，避免标题留空时多出一行重复
   private displayName(): string {
     return buildDisplayName(this.item);
   }

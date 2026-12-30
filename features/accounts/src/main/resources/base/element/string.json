@@ -217,6 +217,10 @@
       "value": "密钥格式不正确"
     },
     {
+      "name": "ManualAdd_secretRequired",
+      "value": "请粘贴密钥"
+    },
+    {
       "name": "ManualAdd_secretExists",
       "value": "该密钥已存在"
     },
@@ -227,10 +231,6 @@
     {
       "name": "AccountDetail_edit",
       "value": "编辑"
-    },
-    {
-      "name": "AccountForm_identityHint",
-      "value": "服务方与用户名来自二维码，不可修改"
     },
     {
       "name": "AccountForm_editTitle",

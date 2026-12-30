@@ -256,7 +256,7 @@ struct Index {
     this.pathStack.pushPath({ name: "AccountForm", param: param });
   }
 
-  // 扫码后带出的密钥与参数直接进表单页，由用户补别名与备注
+  // 扫码后带出的密钥与参数直接进表单页，由用户补用户名与备注
   private async addTOTPKeyByScan(): Promise<void> {
     try {
       const scanned = await CatchSecretByScan(this.context);
