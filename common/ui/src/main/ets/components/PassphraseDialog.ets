@@ -32,10 +32,12 @@ export struct PassphraseDialog {
   @Prop warnOverwrite: boolean = false;
   cancel: Function = () => {
   };
-  confirm: (passphrase: string) => void = () => {
-  };
+  /** 返回 false 表示口令没解开：unlock 模式下弹窗留在原地并提示，不丢已输入内容 */
+  confirm: (passphrase: string) => Promise<boolean> = async () => true;
   @State inputText: string = "";
   @State emptyError: boolean = false;
+  // unlock 连续失败次数，用来把提示从"口令不对"推进到"检查文件"
+  @State unlockFails: number = 0;
   // 弱口令已告知、等待二次点击：此时按钮文案变为“仍要使用”
   @State weakWarned: boolean = false;
 
@@ -44,6 +46,7 @@ export struct PassphraseDialog {
     this.inputText = "";
     this.emptyError = false;
     this.weakWarned = false;
+    this.unlockFails = 0;
   }
 
   /** 强度问题码；unlock 模式与空输入不评价 */
@@ -66,9 +69,24 @@ export struct PassphraseDialog {
       this.weakWarned = true;
       return;
     }
+    // unlock 要先解开才关：解不开就留在原地，用户不必重选文件
+    if (this.mode === "unlock") {
+      this.verifyUnlock(passphrase);
+      return;
+    }
     hideKeyboard(this.getUIContext());
     this.controller.close();
     this.confirm(passphrase);
+  }
+
+  private async verifyUnlock(passphrase: string): Promise<void> {
+    const unlocked: boolean = await this.confirm(passphrase);
+    if (unlocked) {
+      hideKeyboard(this.getUIContext());
+      this.controller.close();
+      return;
+    }
+    this.unlockFails += 1;
   }
 
   build() {
@@ -125,6 +143,15 @@ export struct PassphraseDialog {
           .fontSize($r('app.float.fontCaption'))
           .fontColor($r('app.color.warning'))
           .width('100%')
+      } else if (this.mode === "unlock") {
+        // 占位常驻，出提示时弹窗不长高跳动
+        Text(this.unlockFails >= 4
+          ? $r('app.string.ImportAndExport_unlockFailRepeat')
+          : $r('app.string.ImportAndExport_unlockFailFirst'))
+          .fontSize($r('app.float.fontCaption'))
+          .fontColor($r('app.color.warning'))
+          .width('100%')
+          .visibility(this.unlockFails > 0 ? Visibility.Visible : Visibility.Hidden)
       }
 
       Row({ space: 12 }) {

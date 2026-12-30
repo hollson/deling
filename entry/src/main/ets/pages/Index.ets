@@ -337,17 +337,24 @@ struct Index {
     .justifyContent(FlexAlign.Center)
   }
 
+  // 认证通过一律回首页列表：上次停在账号详情或设置页时也不续用旧位置
+  private enterApp(): void {
+    this.pathStack.clear();
+    this.currentIndex = 0;
+    this.login = true;
+  }
+
   // 身份认证流程：认证开关关闭 / 宽限内直接进入，否则拉起系统认证
   private startAuth(): void {
     this.settings.getBool(SettingsKeys.AUTH, true).then((enabled: boolean) => {
       if (!enabled) {
-        this.login = true;
+        this.enterApp();
         return;
       }
 
       // 宽限时长内免重复认证
       if (Date.now() - this.lastUnlock <= AUTH_GRACE_MS) {
-        this.login = true;
+        this.enterApp();
         return;
       }
 
@@ -357,7 +364,7 @@ struct Index {
       UserAuth(authTitle, this.context).then((result) => {
         if (result === 12500000) {
           this.lastUnlock = Date.now();
-          this.login = true;
+          this.enterApp();
         } else {
           this.login = false;
         }

@@ -29,10 +29,6 @@
       "value": "Encrypted backup exported"
     },
     {
-      "name": "ImportAndExport_unlockFail",
-      "value": "Wrong passphrase or damaged file"
-    },
-    {
       "name": "About_title",
       "value": "About"
     },
@@ -321,6 +317,14 @@
       "value": "send the encrypted backup via mail or Huawei Share."
     },
     {
+      "name": "ImportAndExport_unlockFailFirst",
+      "value": "Incorrect passphrase. Try again."
+    },
+    {
+      "name": "ImportAndExport_unlockFailRepeat",
+      "value": "Still incorrect. Check the file is complete."
+    },
+    {
       "name": "ImportAndExport_shareHintPrefix",
       "value": "You can also "
     },
@@ -330,7 +334,7 @@
     },
     {
       "name": "Settings_passwordVault_content",
-      "value": "Manage accounts in the system vault, under Settings > Privacy & security"
+      "value": "Opens the system vault: Settings > Privacy & security"
     },
     {
       "name": "Settings_passwordVault_unavailable",

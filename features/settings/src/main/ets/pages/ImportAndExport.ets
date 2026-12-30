@@ -85,8 +85,9 @@ struct ImportAndExport {
     builder: PassphraseDialog({
       mode: "set",
       scene: "export",
-      confirm: (passphrase: string) => {
+      confirm: async (passphrase: string) => {
         this.onExport(passphrase);
+        return true;
       }
     }),
     customStyle: true
@@ -97,8 +98,9 @@ struct ImportAndExport {
     builder: PassphraseDialog({
       mode: "set",
       scene: "share",
-      confirm: (passphrase: string) => {
+      confirm: async (passphrase: string) => {
         this.onShare(passphrase);
+        return true;
       }
     }),
     customStyle: true
@@ -113,7 +115,7 @@ struct ImportAndExport {
         this.pendingEncrypted = "";
       },
       confirm: (passphrase: string) => {
-        this.onSubmitPassphrase(passphrase);
+        return this.onSubmitPassphrase(passphrase);
       }
     }),
     customStyle: true
@@ -217,19 +219,22 @@ struct ImportAndExport {
     await this.applyImport(text);
   }
 
-  /** 口令确认后解密再入库；解密失败多为口令错误或文件损坏 */
-  private async onSubmitPassphrase(passphrase: string): Promise<void> {
-    const encrypted: string = this.pendingEncrypted;
-    this.pendingEncrypted = "";
+  /** 口令确认后解密；解不开返回 false，由弹窗原地提示而不是关掉重来 */
+  private async onSubmitPassphrase(passphrase: string): Promise<boolean> {
     let plain: string = "";
     try {
-      plain = await decryptBackup(encrypted, passphrase);
+      plain = await decryptBackup(this.pendingEncrypted, passphrase);
     } catch (e) {
-      showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_unlockFail'));
       this.logger.error(Constants.DOMAIN, TAG, "decrypt failed: %{public}s", String(e));
-      return;
+      return false;
     }
-    await this.applyImport(plain.trim());
+    const text: string = plain.trim();
+    this.pendingEncrypted = "";
+    // 等弹窗关掉再入库，否则切页时弹窗还挂在窗口上
+    setTimeout(() => {
+      this.applyImport(text);
+    }, 0);
+    return true;
   }
 
   /** 合并入库：格式非法整份拒绝，成功即提示并回首页列表，由 dataVersion 广播刷新 */

@@ -29,10 +29,6 @@
       "value": "已导出加密备份"
     },
     {
-      "name": "ImportAndExport_unlockFail",
-      "value": "口令错误或文件损坏"
-    },
-    {
       "name": "About_title",
       "value": "关于"
     },
@@ -321,6 +317,14 @@
       "value": "发送加密备份文件。"
     },
     {
+      "name": "ImportAndExport_unlockFailFirst",
+      "value": "口令不正确，请重新输入"
+    },
+    {
+      "name": "ImportAndExport_unlockFailRepeat",
+      "value": "仍不正确，请确认备份文件是否完整"
+    },
+    {
       "name": "ImportAndExport_shareHintPrefix",
       "value": "您也可以直接通过邮箱、华为分享等 "
     },
@@ -330,7 +334,7 @@
     },
     {
       "name": "Settings_passwordVault_content",
-      "value": "可结合系统密码保险箱管理账号，入口在设置的隐私和安全页"
+      "value": "快速进入系统密码保险箱，在设置 > 隐私与安全"
     },
     {
       "name": "Settings_passwordVault_unavailable",
