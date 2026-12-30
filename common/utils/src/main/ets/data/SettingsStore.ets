@@ -20,8 +20,8 @@ import { Preference } from '../utils/Preference';
 export class SettingsKeys {
   /** 进入应用需身份认证 */
   static readonly AUTH: string = "auth";
-  /** 列表直接显示验证码 */
-  static readonly SHOW_CODE: string = "showCode";
+  /** 列表隐藏验证码，开启时列表不显示数字 */
+  static readonly HIDE_CODE: string = "hideCode";
   /** 禁止截屏 */
   static readonly BLOCK_SCREENSHOT: string = "blockScreenshot";
   /** 界面语言偏好："default" 跟随系统 / "zh-Hans" / "en-US"；缺省视为跟随系统 */

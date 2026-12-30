@@ -42,7 +42,7 @@ export struct TOTPView {
   @Link pathStack: NavPathStack;
   @Prop keyword: string = "";
   @State TOTPList: Array<ISecretItem> = [];
-  @LocalStorageLink("showCode") showCode: boolean = true;
+  @LocalStorageLink("hideCode") hideCode: boolean = false;
 
   private context: Context = this.getUIContext().getHostContext() as Context;
   private logger: Logger = new Logger();
@@ -50,7 +50,7 @@ export struct TOTPView {
   private settings: SettingsStore = SettingsStore.get(this.context);
 
   async aboutToAppear(): Promise<void> {
-    this.showCode = await this.settings.getBool(SettingsKeys.SHOW_CODE, true);
+    this.hideCode = await this.settings.getBool(SettingsKeys.HIDE_CODE, true);
     await this.reload();
   }
 
@@ -105,7 +105,7 @@ export struct TOTPView {
       List({ space: Constants.TOTPVIEW_LIST_SPACE }) {
         ForEach(this.getFilteredList(), (item: ISecretItem) => {
           ListItem() {
-            TOTPItem({ totpItem: item, showCode: this.showCode, pathStack: this.pathStack })
+            TOTPItem({ totpItem: item, hideCode: this.hideCode, pathStack: this.pathStack })
           }
         }, (item: ISecretItem) => this.itemKey(item))
         .onMove((from: number, to: number) => {
@@ -157,7 +157,7 @@ export struct TOTPView {
 struct TOTPItem {
   @Link pathStack: NavPathStack;
   @Prop totpItem: ISecretItem;
-  @Prop showCode: boolean = true;
+  @Prop hideCode: boolean = false;
   @State code: string = '';
   @State totalTime: number = this.totpItem.timeStep;
   @State currentRemain: number = GetTOTPTimeInfo(this.totpItem.timeStep);
@@ -246,8 +246,8 @@ struct TOTPItem {
             .margin({ top: 2 })
         }
 
-        // 验证码行：仅「显示验证码」开启时展示
-        if (this.showCode) {
+        // 验证码行：仅「隐藏验证码」关闭时展示
+        if (!this.hideCode) {
           Text(this.formatCode(this.code))
             .width('100%')
             .fontSize($r('app.float.TOTPView_ListItem_Secret_fontsize'))
@@ -263,8 +263,8 @@ struct TOTPItem {
       .layoutWeight(1)
       .margin({ right: $r('app.float.TOTPView_ListItem_Text_margin') })
 
-      // 倒计时环：与验证码一体，仅「显示验证码」开启时展示
-      if (this.showCode) {
+      // 倒计时环：与验证码一体，仅「隐藏验证码」关闭时展示
+      if (!this.hideCode) {
         Stack({ alignContent: Alignment.Center }) {
           Progress({ value: this.remainValue, total: this.totalTime, type: ProgressType.Ring })
             .color(ringGradient(this.currentRemain))

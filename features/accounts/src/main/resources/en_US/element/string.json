@@ -1,6 +1,10 @@
 {
   "string": [
     {
+      "name": "AccountDetail_actionShare",
+      "value": "Share"
+    },
+    {
       "name": "AccountDetail_site",
       "value": "Website"
     },
@@ -110,7 +114,7 @@
     },
     {
       "name": "AccountDetail_delete",
-      "value": "Delete account"
+      "value": "Delete"
     },
     {
       "name": "ManualAdd_title",

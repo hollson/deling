@@ -32,7 +32,7 @@ const DEVELOPER_SETTING_KEYS: Array<string> = ["language", SettingsKeys.BLOCK_SC
 
 interface SettingsTitleMap {
   auth: Resource;
-  showCode: Resource;
+  hideCode: Resource;
   importExport: Resource;
   passwordVault: Resource;
   language: Resource;
@@ -45,7 +45,7 @@ interface SettingsTitleMap {
 
 interface SettingsContentMap {
   auth: Resource;
-  showCode: Resource;
+  hideCode: Resource;
   importExport: Resource;
   passwordVault: Resource;
   language: Resource;
@@ -72,7 +72,7 @@ export struct SettingsItemView {
 
   // 卡片分组顺序：安全与显示 / 通用 / 数据 / 关于与法律（组名不展示）
   private GROUP_KEYS: string[][] = [
-    [SettingsKeys.AUTH, SettingsKeys.SHOW_CODE],
+    [SettingsKeys.AUTH, SettingsKeys.HIDE_CODE],
     ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"],
     ["importExport", "passwordVault"],
     ["privacy", "agreement", "about"]
@@ -115,7 +115,7 @@ export struct SettingsItemView {
 
   private titleMap: SettingsTitleMap = {
     auth: $r('app.string.Settings_auth_title'),
-    showCode: $r('app.string.Settings_showCode_title'),
+    hideCode: $r('app.string.Settings_hideCode_title'),
     importExport: $r('app.string.Settings_importExport_title'),
     passwordVault: $r('app.string.Settings_passwordVault_title'),
     language: $r('app.string.Settings_language_title'),
@@ -128,7 +128,7 @@ export struct SettingsItemView {
 
   private contentMap: SettingsContentMap = {
     auth: $r('app.string.Settings_auth_content'),
-    showCode: $r('app.string.Settings_showCode_content'),
+    hideCode: $r('app.string.Settings_hideCode_content'),
     importExport: $r('app.string.Settings_importExport_content'),
     passwordVault: $r('app.string.Settings_passwordVault_content'),
     language: $r('app.string.Settings_language_content'),
@@ -149,8 +149,8 @@ export struct SettingsItemView {
     switch (key) {
       case "auth":
         return this.titleMap.auth;
-      case "showCode":
-        return this.titleMap.showCode;
+      case "hideCode":
+        return this.titleMap.hideCode;
       case "importExport":
         return this.titleMap.importExport;
       case "passwordVault":
@@ -176,8 +176,8 @@ export struct SettingsItemView {
     switch (key) {
       case "auth":
         return this.contentMap.auth;
-      case "showCode":
-        return this.contentMap.showCode;
+      case "hideCode":
+        return this.contentMap.hideCode;
       case "importExport":
         return this.contentMap.importExport;
       case "passwordVault":
@@ -450,7 +450,7 @@ struct SettingsItem {
   @Prop settingsItem: SettingsItemClass;
   @State isOn: boolean = false;
   @State isClick: boolean = false;
-  @LocalStorageLink("showCode") showCodeLink: boolean = true;
+  @LocalStorageLink("hideCode") hideCodeLink: boolean = true;
 
   private settings = SettingsStore.get(this.getUIContext().getHostContext() as Context)
 
@@ -472,13 +472,13 @@ struct SettingsItem {
   });
 
   aboutToAppear(): void {
-    // 身份认证、显示验证码、隐私窗口默认开启
-    const defaultValue: boolean = this.settingsItem.key === SettingsKeys.SHOW_CODE ||
+    // 身份认证、隐藏验证码、隐私窗口默认开启
+    const defaultValue: boolean = this.settingsItem.key === SettingsKeys.HIDE_CODE ||
       this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT;
     this.settings.getBool(this.settingsItem.key, defaultValue).then((value: boolean) => {
       this.isOn = value
-      if (this.settingsItem.key === SettingsKeys.SHOW_CODE) {
-        this.showCodeLink = value
+      if (this.settingsItem.key === SettingsKeys.HIDE_CODE) {
+        this.hideCodeLink = value
       }
     })
   }
@@ -555,7 +555,7 @@ struct SettingsItem {
       .alignItems(HorizontalAlign.Start)
       .margin({ left: $r('app.float.SettingsItemView_ListItem_Text_left_margin') })
 
-      if (this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.SHOW_CODE || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT) {
+      if (this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.HIDE_CODE || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT) {
         this.Toggle()
       } else {
         this.SwitchPage()
@@ -590,9 +590,9 @@ struct SettingsItem {
           return;
         }
         this.putSetting(this.settingsItem.key, isOn);
-        // 显示验证码即时生效，联动列表页，不提示重启
-        if (this.settingsItem.key === SettingsKeys.SHOW_CODE) {
-          this.showCodeLink = isOn;
+        // 隐藏验证码即时生效，联动列表页，不提示重启
+        if (this.settingsItem.key === SettingsKeys.HIDE_CODE) {
+          this.hideCodeLink = isOn;
           return;
         }
         // 禁止截屏即时切换窗口隐私模式

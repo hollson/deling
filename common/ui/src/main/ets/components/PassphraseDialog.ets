@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { hideKeyboard, passphraseIssue } from "utils";
+import { hideKeyboard, passphraseIssue, showToastSafe } from "utils";
 import { AppButton } from "./AppButton";
 
 /**
@@ -24,6 +24,8 @@ import { AppButton } from "./AppButton";
 @CustomDialog
 export struct PassphraseDialog {
   controller: CustomDialogController = new CustomDialogController({ builder: "" });
+  /** unlock 连续失败到这个次数就关窗，不再原地耗着 */
+  static readonly UNLOCK_MAX: number = 3;
   /** set：设置新口令；unlock：输入已备份的口令 */
   @Prop mode: string = "set";
   /** set 的去向：export 存文件 / share 发到其他应用，口令同一套但用户在做不同的事 */
@@ -87,6 +89,13 @@ export struct PassphraseDialog {
       return;
     }
     this.unlockFails += 1;
+    // 连错三次基本是真忘了，留在原地只是耗着：关窗退回导入页，想再试重新导入
+    if (this.unlockFails >= PassphraseDialog.UNLOCK_MAX) {
+      hideKeyboard(this.getUIContext());
+      this.controller.close();
+      showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_unlockFailRepeat', this.unlockFails));
+      this.cancel();
+    }
   }
 
   build() {
@@ -145,9 +154,7 @@ export struct PassphraseDialog {
           .width('100%')
       } else if (this.mode === "unlock") {
         // 占位常驻，出提示时弹窗不长高跳动
-        Text(this.unlockFails >= 4
-          ? $r('app.string.ImportAndExport_unlockFailRepeat')
-          : $r('app.string.ImportAndExport_unlockFailFirst'))
+        Text($r('app.string.ImportAndExport_unlockFailFirst', this.unlockFails))
           .fontSize($r('app.float.fontCaption'))
           .fontColor($r('app.color.warning'))
           .width('100%')

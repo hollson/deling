@@ -35,7 +35,7 @@ import {
   ErrorCode
 } from "utils";
 import { GenerateTOTP, GetTOTPRemainFloat } from "totp";
-import { AppButton, BackButton, WarningDialog } from "ui";
+import { AppButton, BackButton, TopBarIconButton, WarningDialog } from "ui";
 import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
@@ -48,6 +48,8 @@ const QR_SIZE: number = 400;
 const RING_SIZE: number = 56;
 // 详情页内容少，头像放大一档撑住版面
 const AVATAR_SIZE: number = 68;
+// 更多菜单按 Material 3 最小宽度取 112，两字动词够放又不显空
+const MENU_WIDTH: number = 112;
 // 尾段剩余秒数进入该阈值时，环与秒数转警示色
 
 @Builder
@@ -75,6 +77,7 @@ export struct AccountDetail {
   @State remainInt: number = 0;
   @State remainValue: number = 0;
   @State showQr: boolean = false;
+  @State showMenu: boolean = false;
   @State qrPixelMap: image.PixelMap | undefined = undefined;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -354,14 +357,75 @@ export struct AccountDetail {
 
   @Builder
   NavMenus() {
-    Text($r('app.string.AccountDetail_edit'))
-      .fontSize($r('app.float.fontEmphasis'))
-      .fontColor(Color.White)
-      .height("100%")
-      .padding({ left: 8, right: 16 })
-      .onClick(() => {
+    Row() {
+      TopBarIconButton({
+        icon: $r('sys.symbol.more'),
+        onTap: () => {
+          this.showMenu = !this.showMenu;
+        }
+      })
+    }
+    // 与首页标题栏完全同一套数值：高度铺满标题栏并居中，右侧留白同首页标题 Row 的 right 8
+    .height("100%")
+    .padding({ right: 8 })
+    .alignItems(VerticalAlign.Center)
+    .justifyContent(FlexAlign.Center)
+    .bindPopup(this.showMenu, {
+      builder: this.ActionMenu,
+      placement: Placement.BottomRight,
+      popupColor: Color.White,
+      enableArrow: false,
+      radius: 12,
+      width: MENU_WIDTH,
+      onStateChange: (event) => {
+        if (!event.isVisible) {
+          this.showMenu = false;
+        }
+      }
+    })
+  }
+
+  // 编辑、转发、删除都是低频或危险操作，统一收进更多菜单，删除置底标红
+  @Builder
+  ActionMenu() {
+    Column() {
+      this.ActionRow($r('app.string.AccountDetail_edit'), false, () => {
         this.openEdit();
       })
+
+      this.ActionRow($r('app.string.AccountDetail_actionShare'), false, () => {
+        this.onShowQr();
+      })
+
+      Divider()
+        .strokeWidth(0.5)
+        .color($r('app.color.divider'))
+        .margin({ left: 12, right: 12 })
+
+      this.ActionRow($r('app.string.AccountDetail_delete'), true, () => {
+        this.deleteDialog.open();
+      })
+    }
+    .width("100%")
+    .padding({ top: 4, bottom: 4 })
+  }
+
+  @Builder
+  ActionRow(label: Resource, danger: boolean, action: () => void) {
+    Row() {
+      Text(label)
+        .fontSize($r('app.float.fontEmphasis'))
+        .fontColor(danger ? $r('app.color.warning') : $r('app.color.primaryText'))
+        .layoutWeight(1)
+        .textAlign(TextAlign.Start)
+    }
+    .width("100%")
+    .height(48)
+    .padding({ left: 16, right: 16 })
+    .onClick(() => {
+      this.showMenu = false;
+      action();
+    })
   }
 
   @Builder
@@ -576,42 +640,6 @@ export struct AccountDetail {
               .backgroundColor(Color.White)
               .alignItems(HorizontalAlign.Start)
 
-              // 转发二维码是功能入口不是主操作，降为行内一行
-              Row() {
-                SymbolGlyph($r('sys.symbol.qrcode'))
-                  .fontSize($r('app.float.fontHeadline'))
-                  .fontColor([$r('app.color.tertiaryText')])
-
-                Text($r('app.string.AccountDetail_qrcode'))
-                  .fontSize($r('app.float.fontEmphasis'))
-                  .fontColor($r('app.color.primaryText'))
-                  .margin({ left: 10 })
-
-                Blank()
-
-                SymbolGlyph($r('sys.symbol.chevron_right'))
-                  .fontSize($r('app.float.fontBody'))
-                  .fontColor([$r('app.color.placeholder')])
-              }
-              .width("100%")
-              .height(52)
-              .padding({ left: 16, right: 16 })
-              .borderRadius($r('app.float.BorderRadius'))
-              .backgroundColor(Color.White)
-              .onClick(() => {
-                this.onShowQr();
-              })
-
-              // 删除：确认后即时移除
-              AppButton({
-                label: $r('app.string.AccountDetail_delete'),
-                variant: 'danger',
-                buttonSize: 'XL',
-                onTap: () => {
-                  this.deleteDialog.open();
-                }
-              })
-                .width("100%")
             }
             .width("100%")
             .padding({ left: 16, right: 16, top: 16, bottom: 24 })

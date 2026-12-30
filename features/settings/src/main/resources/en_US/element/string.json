@@ -237,12 +237,12 @@
       "value": "Restart to disable this feature"
     },
     {
-      "name": "Settings_showCode_title",
-      "value": "Show verification code"
+      "name": "Settings_hideCode_title",
+      "value": "Hide codes"
     },
     {
-      "name": "Settings_showCode_content",
-      "value": "Show codes directly in the list"
+      "name": "Settings_hideCode_content",
+      "value": "Codes stay hidden in the list when on"
     },
     {
       "name": "Settings_blockScreenshot_title",
@@ -310,11 +310,11 @@
     },
     {
       "name": "ImportAndExport_unlockFailFirst",
-      "value": "Incorrect passphrase. Try again."
+      "value": "Incorrect passphrase (%d). Try again."
     },
     {
       "name": "ImportAndExport_unlockFailRepeat",
-      "value": "Still incorrect. Check the file is complete."
+      "value": "Still incorrect (%d). Check the file is complete."
     },
     {
       "name": "ImportAndExport_shareHintPrefix",
