@@ -26,7 +26,6 @@ const BUTTON_BOTTOM: number = 128;
 @Component
 export struct UserAuthView {
   @LocalStorageLink("login") login: boolean = false;
-  @LocalStorageLink("lastUnlock") lastUnlock: number = 0;
   // 按钮与整页点击共用同一入口，防止冒泡导致重复拉起系统认证
   private authenticating: boolean = false;
 
@@ -40,7 +39,6 @@ export struct UserAuthView {
     UserAuth(authTitle, hostContext).then((result) => {
       this.authenticating = false;
       if (result === 12500000) {
-        this.lastUnlock = Date.now();
         this.login = true
       }
     }).catch(() => {

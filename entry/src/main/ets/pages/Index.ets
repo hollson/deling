@@ -38,7 +38,7 @@ import { VaultBrokenView } from '../components/VaultBrokenView';
 import { TopBarIconButton, AddMethodDialog, WarningDialog } from "ui"
 const TAG: string = "Index"
 
-// 身份认证宽限时长：解锁后 30 秒内切回前台免重复认证
+// 身份认证宽限时长：离开应用不超过 30 秒回来免重复认证
 const AUTH_GRACE_MS: number = 30 * 1000;
 
 // 开发者模式彩蛋：设置页标题栏连点 7 次切换，本组总时长窗口 3 秒
@@ -53,7 +53,8 @@ struct Index {
   @Provide("pathStack") pathStack: NavPathStack = new NavPathStack();;
   @LocalStorageLink("login") login: boolean = false;
   @LocalStorageLink("hasKey") hasKey: boolean = false;
-  @LocalStorageLink("lastUnlock") lastUnlock: number = 0;
+  // 离开前台时刻，用于按离开时长判断是否免验证
+  private leftAt: number = 0;
   @LocalStorageLink("developerMode") developerModeOn: boolean = false;
   // 仓库变更广播：订阅只留在本页一份，各页面用 @Watch 响应
   @LocalStorageLink("dataVersion") dataVersion: number = 0;
@@ -337,24 +338,26 @@ struct Index {
     .justifyContent(FlexAlign.Center)
   }
 
-  // 认证通过一律回首页列表：上次停在账号详情或设置页时也不续用旧位置
+  // 需重新验证后再进入时才回首页列表：短暂切后台免认证的继续停在原页面
   private enterApp(): void {
     this.pathStack.clear();
     this.currentIndex = 0;
     this.login = true;
   }
 
-  // 身份认证流程：认证开关关闭 / 宽限内直接进入，否则拉起系统认证
+  // 身份认证流程：认证开关关闭 / 离开未超宽限直接进入，否则拉起系统认证
   private startAuth(): void {
+    // 按"离开多久"而非"距上次验证多久"判断，连续使用后再短暂切换不该被拦
+    const awayMs: number = this.leftAt === 0 ? 0 : Date.now() - this.leftAt;
+    this.leftAt = 0;
     this.settings.getBool(SettingsKeys.AUTH, true).then((enabled: boolean) => {
       if (!enabled) {
-        this.enterApp();
+        this.login = true;
         return;
       }
 
-      // 宽限时长内免重复认证
-      if (Date.now() - this.lastUnlock <= AUTH_GRACE_MS) {
-        this.enterApp();
+      // 已解锁且离开未超宽限：保持原页面，不打断
+      if (this.login && awayMs <= AUTH_GRACE_MS) {
         return;
       }
 
@@ -363,13 +366,17 @@ struct Index {
       const authTitle: string = getStringSafe(this.context, $r('app.string.UserAuth_title'));
       UserAuth(authTitle, this.context).then((result) => {
         if (result === 12500000) {
-          this.lastUnlock = Date.now();
           this.enterApp();
         } else {
           this.login = false;
         }
       });
     });
+  }
+
+  // 切到后台只记录离开时刻，回前台时由 startAuth 按离开时长决定是否验证
+  onPageHide(): void {
+    this.leftAt = Date.now();
   }
 
   // 首启引导确认：写入同意标记，关闭引导并进入认证流程
