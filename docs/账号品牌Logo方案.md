@@ -130,7 +130,7 @@
 
 - 目录：`features/accounts/src/main/resources/base/media/`（品牌图可放其子目录 `brand/`）。
 - 命名：全小写、下划线分隔，前缀 `brand_`。
-- 格式：PNG，透明底，正方形；列表显示约 40vp，素材按 96×96 出图，多密度后续按需补。
+- 格式：PNG，透明底，正方形；列表显示 44vp，素材按 192×192 出图，适配高分屏及详情页同尺寸头像。
 - 裁切：圆角/圆形由组件 `borderRadius` 处理，素材不预裁圆。
 - 商标：图标归各品牌方所有，仅作标识性使用；保留原始配色与造型，不改色、不重绘变形。
 
@@ -153,9 +153,9 @@
 - 采集脚本：`scripts/brand_assets/fetch_brands.py`，分两组：
   - **color 组（多色）**：thesvg（MIT，jsDelivr `gh/glincker/thesvg@3.1.0`）拉取官方多色 SVG，**保留品牌原色、不注入单色**；
   - **mono 组（单色）**：simple-icons（CC0，jsDelivr @16.41.0）与 Font Awesome Free（CC BY 4.0，unpkg @6.5.2），单色图形注入品牌色。
-  - 两组统一由 Pillow 合成 96×96 透明底 PNG：先裁掉源图标自带的透明边距（trim），再按 5px 安全边距等比缩放、居中贴回，输出到 `features/accounts/src/main/resources/base/media/`。
+  - 两组统一由 Pillow 合成 192×192 透明底 PNG：先按 512px 渲染并裁掉源图标自带的透明边距（trim），再按 10px 安全边距等比缩放、居中贴回；`scripts/pad_brand_icons.py` 进一步规整到 22px 边距，输出到 `features/accounts/src/main/resources/base/media/`。
   - 用法：`python3 fetch_brands.py`（全量）、`--color`（仅多色组）、`--mono`（仅单色组）。
-- 中间产物 SVG 位于 `scripts/brand_assets/svg/`，已被 `.gitignore` 忽略；脚本本身入库以便复现/增补。
+- SVG 源图入库至 `scripts/brand_assets/svg/`，与脚本、成品 PNG 一并版本管理：可离线按任意分辨率重出 PNG，品牌标识变更也能以矢量 diff 审查。
 - 静态映射表 `BRAND_ICONS` 只收录 media 中已存在的 PNG；未收录品牌走兜底头像。
 
 ### 9.1 thesvg 图形图标（保留原色，不注入单色）

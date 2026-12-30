@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Open Authenticator · 账号详情页设计稿 v3</title>
+<title>Open Authenticator · 账号详情页设计稿 v4</title>
 <style>
   :root{
-    --brand:#0067C0;
+    --brand:#0A6FD8;
     --brand-soft:#E8F2FC;
     --ring-light:#87B8E6;
+    --ring-track:#E7EDF4;
     --ink:#1F2329;
     --sub:#6B7280;
-    --line:#E3E9F0;
-    --track:#E7EDF4;
-    --fill:#F1F3F5;
+    --third:#9AA0A6;
+    --line:#E8EAEE;
+    --field:#F1F3F5;
     --page:#F7F8FA;
     --ph:#BFBFBF;
+    --warn:#B45309;
     --danger:#E84026;
     --danger-light:#F0A094;
     --danger-track:#FBE3DF;
@@ -30,9 +32,9 @@
   .page{max-width:1200px;margin:0 auto;padding:0 24px 88px}
 
   .masthead{
-    position:relative;margin:0 -24px 60px;padding:52px 48px 44px;
+    position:relative;margin:0 -24px 56px;padding:52px 48px 44px;
     border-radius:0 0 30px 30px;overflow:hidden;color:#fff;
-    background:radial-gradient(115% 130% at 88% -10%,#2A93E6 0%,#0067C0 40%,#082F58 100%);
+    background:radial-gradient(115% 130% at 88% -10%,#2A93E6 0%,#0A6FD8 42%,#082F58 100%);
     box-shadow:0 24px 48px -28px rgba(8,47,88,.55);
   }
   .masthead::after{
@@ -53,21 +55,21 @@
     border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.08);
   }
   h1{margin-top:26px;font-size:40px;line-height:1.1;font-weight:700;letter-spacing:.10em;text-shadow:0 6px 24px rgba(4,26,50,.35)}
-  .mh-sub{margin-top:12px;font-size:13.5px;letter-spacing:.02em;color:rgba(255,255,255,.74)}
+  .mh-sub{margin-top:12px;font-size:13.5px;letter-spacing:.02em;color:rgba(255,255,255,.76)}
   .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
   .tags span{
     font-size:12px;letter-spacing:.02em;padding:6px 12px;border-radius:999px;
     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.92);
   }
 
-  .block{margin-top:64px}
+  .block{margin-top:60px}
   .block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
   .block h2{font-size:20px;font-weight:700;letter-spacing:.03em}
   .num-tag{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--brand);padding:2px 8px;border-radius:5px;background:var(--brand-soft)}
-  .lead{margin-top:10px;font-size:13.5px;line-height:1.75;color:var(--sub);max-width:840px}
+  .lead{margin-top:10px;font-size:13.5px;line-height:1.75;color:var(--sub);max-width:860px}
 
   /* 手机 */
-  .stage{display:flex;flex-wrap:wrap;gap:48px;justify-content:center;margin-top:38px}
+  .stage{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;margin-top:36px}
   .unit{width:390px}
   .phone{
     width:390px;height:844px;padding:9px;border-radius:48px;background:#0E1319;
@@ -80,9 +82,9 @@
   .navbar{height:54px;display:flex;align-items:center;gap:6px;padding:0 12px}
   .back{width:32px;height:32px;display:grid;place-items:center;color:#fff;font-size:24px;line-height:1;font-weight:300;flex:0 0 32px}
   .navtitle{font-size:17px;font-weight:500;letter-spacing:.02em;color:#fff;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .navaction{font-size:15px;color:#fff;padding:0 8px;flex:0 0 auto;letter-spacing:.02em}
+  .more{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;color:#fff;font-size:20px;letter-spacing:1px;border-radius:50%;background:rgba(255,255,255,.12)}
 
-  .screen{flex:1;min-height:0;overflow:hidden;background:var(--page);padding:14px 16px 0}
+  .screen{flex:1;min-height:0;overflow:hidden;background:var(--page);padding:16px 16px 0}
   .scrim{
     position:absolute;left:0;right:0;bottom:0;height:96px;
     background:linear-gradient(180deg,rgba(247,248,250,0) 0%,#F7F8FA 80%);
@@ -90,101 +92,142 @@
   }
   .scrim i{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;color:#9AA5B4;letter-spacing:.06em}
 
-  .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+  .card{background:#fff;border-radius:16px;padding:2px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
 
-  /* hero：品牌行左上，码与环同一行 */
+  /* hero：高度固定，按钮沉底在拇指区 */
   .hero{
-    background:#fff;border-radius:16px;margin-bottom:16px;padding:26px 18px 24px;
-    min-height:340px;display:flex;flex-direction:column;justify-content:space-between;
+    background:#fff;border-radius:16px;margin-bottom:18px;padding:24px 18px;
+    min-height:310px;display:flex;flex-direction:column;justify-content:space-between;
     box-shadow:0 1px 3px rgba(16,30,50,.05);
   }
   .hero-top{display:flex;align-items:center;gap:12px}
-  .avatar-l{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;color:#fff;font-size:28px;font-weight:800;flex:0 0 68px}
-  .g-logo{
-    position:relative;border-radius:50%!important;
-    background:conic-gradient(#4285F4 0 25%,#34A853 0 50%,#FBBC05 0 75%,#EA4335 0);
-  }
-  .g-logo::after{
-    content:"G";position:absolute;inset:5.7px;border-radius:50%;background:#fff;
-    display:grid;place-items:center;font-size:28px;font-weight:900;color:#4285F4;
-  }
+  /* 内嵌真实透明底品牌 PNG（与 BrandAvatar 同源），脱离路径依赖，任何预览环境都能显示 */
+  .avatar-l{width:56px;height:56px;flex:0 0 56px;border-radius:12px;
+    background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAo7UlEQVR4nO2dCZxcVZX/z13eUlWvlu6q7k7SSTpkX0zIhpAQEnYXJoPACOoEHEFgUBwcF/yof0cckZlRVBRw9K+goqjMgAgIgyADYQtbCJCYkJCtSSrd1V3dXcurqrfc9+58bnU3sgQIoWvt+/18mg7d1XXfe3V+95577j3nAkgkEolEIpFIJBKJRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRSOoPVOsLGA8PlyCEFYxImJBgVKHRFkpaJmjqpBaFtIYpCQcICuVcbyjH/IzpeeaQ6w2lHDeVcVm26PmW4/uux7nPAUB8ScYOKYAxeogUIaxhTGMKCc8LBeatbW/96OntrRd1aArF4gV82Hh98cUBfMTL30d/Ll6C0Mj3smgAMKDhD0j8HCEYchg8NJi9657+oVs2ZMyHe22nv+T7DuPcL7+X5B0jBXCYDy1Cidaq0PCR4dCSz0yb8G8nxmPLRp+mxzgUuA8F5lmm55tcGLzve+J3GCNCMFAKmGKE6Ovf2/d9xoAzj3Pm++BhDKQsBQQQwEgPU2JoGIOOR9WCobtgse/sSV7y0FD2vpTtprOuZ7mcC61J3gYpgENE9PDTg3r73FBg5pkTWi8+d1JiHUYYmO9BlnGWdtiA7TOLAwcd05CGka5hoisY6Ggv/gqH0lsf5PWOD4xxzmzfsyzPL7jgWxoiepSSaFyhhk5x+Q9fNIvp7+7p+fQLZmHj1nxpn+l5zqHe53hDCuAtwAjQknBo5knx2HEfbI9ddGxL5Gjx86LL4IDNkg73mIKwHsQ4FFKIUXZhOAKOhv0aXsEPTLhEAs45iHlCyfNNi3sFBQiNEhJt1YihUwLJksN+nez/2oZM/tF705knbN9nFbishkUK4CC0KtT4yozOL6xqiZ6yIBxYKfrVjOOaJR8sxrmnIxQKKsQQPx+lli746weLkhCE75vAwRPijKrEoIBhd9HasaVQfPDKXfv/Y0u+uKeGl1w3SAG86kEsMIIzfr1o9p0zQ9p84bAXPMY8HzGP+4wgRHWC9dEHVu9zzpF5N7g+MMf3LI44wxzRmEoNihAMOG7ys9v2XnhH39C9nhhGxinjXgAUIbS6NXL0A+9dsMH2fMgyBkXmmxolZWOnCN4wUW1UhJV7HFjJc03MsZ7QFT2EMXxu297P/Ghf6j/tkYn6eGLcCkDDmBzXGll299J5T4pZanfJMh0OVlylidHes9k/9DzzzILHstMCgc6QQuDCzbvW/fZA+r8KnufCOAGNx2jOSYno0psWznq6XaWwJV/sVjAKJVQlAU1u+K8Hlb8QDLpOxvZ5YVYw0Cl+eM5z29f8T3/2sfEwIowrAZwUjy792swp1x7XEl6507SSjHParisdIqQ+nheS0IjwBxyWRoC8I0JKx56i3X3hlt1/+/Bg7gVoYsaFABKqYlw/v+u6D3UkPp5nHqRtloooNK4RoOPZ8A9mDC4HlnHZQFxV4hoC+ni2cOt5z+84v99x89CENLUAxM1dMrXjvO/Pn/7LQcdlJvMzOkZGgGBd2v1bPzfL8y3b982ooiSCBMGXt7984Q+7e37WbM+taQXQrirGC6sWD4UIor22mzGoCP81T0SnWjAOzGLMatNUw+U+THvo2WCWeSVoEl69ltM0il7b3rImdfJ783nGMgO2a7YqNCaN//CgCGhYoUaf7Zp51zP7TlpePDkRXd4sPWdTCSBEiHLzolm/+v3SOQ9tyZrJqEIThkINuSvs3cEBIKoQQyFY35wrbr3vqAVP/3DB9KvEGgo0OA1/A6McEdDatq5e3FdinB2w7dREXev0x+8CZ0WNpcdyk10hrfP5rPnw6c9u/+CgywrQoDSFAE5ra1l925I56w9YbtpHHm2haswfVxH96oLFVgqbpSMUGRQT+v6nty54JmfugAakoV0god7vzOm66r+WzF7fXbJTKgEjRhVp/BXG5xxaVZJwOUDWdTOPrXjP9nWdib+BBqRhRwCCENp4zMIXp4f02X2Ok4mpSkx6PNU3noLnW4OOu3txLDx/xoMb23aXrDQ0EA0pABUjvP/45QWRUZVhjil6fenwVN9wiqychzAwPaR1Tl+/Kb7PsgehwWg4AegYk9SJy0XieJZzHgorxJDGX10QEklBvuVy35ysq4mu9c9Ge203Bw1IQwkggDHduWbJ3iLjgDAPxSiVPX8NDMZ0PdMHsNo0JTHtoY2hAZcVoUFBjbR9eetxS7Yyn4dUBNGIQmR8vwbGkneZKRJqgpQY09c/G8gyz4IGpiGiQApC+OXjlyYx8HZh/MLtkYtb1Tf+LHMzQUJ1UbWi66FntUY3/oYQgEhM33fCchsDdAAXy/KN6fOjd/FVa5DIiWYsE6GKsdeyX5z/6PNtzVJpou43h929dO6fRMZWgflWIxn/cKGr4Z32opyJ63NW8jyTcd8WPajP4ZXqDK/PQMMIKAFEKcKajpAu0jMVJLblIBBlV6r1DPiIgaSZm4krivFCrvjU+57ZutrxedMkytS1AC7rmnjxsa2RU/ocN9MIE97RDCuxCp1lLGMylvUAsQAiekJTOtpUklARAlwed0cKWwn4yD9GyqmMLja5PoeSDzDIWDrvulnxvmFC4yFCDY0gKnLZK/lMKCDod9z0RF1N/Dmd+cPZz710lqhCB01EPYywB2VZxJj9yDHv2b7PstNxhSbq2fhHe/AcY5mS5xUMrETjGjUMgsvduaiH+FQ2t+s3Bwau2WoWN/babk/e80zH564H3BMLeMLVw1CuIUpDhITaVdo+2wgs/GCi5dz3t8VO0CgRZePA8jj0246Zc1lWV0goSmmsEjnMeMT4pwTUxK096RvP37L7k81YPaIuBZBQldDe1Yt7d1l2ql3Ruiiuz5FK7JUXFlEo+8c0EaQEQhiJQlXwvb09V/482Xd9r+2kXZ97wnj4YX5AGCEkcplbFBJe29Z6xrfnTL0xplCwOIecwyDvsYyCCFUJ1sdi2zcaSY+cElASP9vXd/Vnt+293G/SdGlUj6u8e1cvyxZ9XlAQD4Voffn9aKTwlM85UzHWg7Rc4xP6Hdb91e3dn/tDavAuy/fFNpmKIgSxIhZe9sN5026cHgrMxcBp3vOZ6/kWHqlhdNjG77L01ICauGZPz9e+suPlK+vp+Te9AL45a+rXP9c14Yp9tptOqPXj+ghPRiz9Fzw/26HSDo0QeKlY3HJ7augX1+w58J8Z5tVsMSiAsfKlGRM/e2qi5W8WG6HVts9BlFcPERx9J+mfaMT4uwJq4ls7k5/75q7934cmp64EsCwSmv3UsYu2b8kXuifrelc97Ocf9a/7LZaKUBzqDGrG3X2Dd92wv++7d/UNPVJPk0IMgE6IR5d8rmviFae2xdambNfMMa/Qrikdb/ckEULQZ7upmUG14/LtL19wzd6eG2EcUDcCCBCsFE852tmSKyYnBtROXie9ft7xzEGXHVgcC89+Zii/4/Pb95zxWMbc5tfxhFDMGY6KGrPvXDb3xQQlsNUsJeOq2qFioAe7aIwQvFyyuheFg12f2rrnYz95OfVbGCfUjQB+v2TO7YvCwRUhQuIUv7Fufi0eTNph6YSmxEIY0TM2bV/x53T2qXrq8Q9lPrW2reWkW5fOu29fsWSKcFNEpcarS8FgAEhabnJ+WO9c9/zO9/2uJ30fjCPqQgAntkaX37ls7tO9Yl9/HcT7Rf3MIdcdmBnSOx4dzD3+gWdeXGM1cFnxVoUGn1+5aCCqEv2A7abjipoYDer02m5ynhHoPOe5HSfc1jvwEIwzai4AFSGya82SNOMcdFL70iVF5plBQg1DwfCBp7ce9dBg7hlokg/6010Tzv/BvOk37CxY6SBBRp55A/OMYOeHNr143B2pwUdhHFLzvUCf7ppwXpQq5VBnrYx/tBcYdFhKlA8/4Dgb2x94Wm8W4xeI53tdd++Nq5/cvOCIoJYwfZaaawQ7/3bjtlXj1fhrPgK0qYqxa/XSfMpx0wYhsVoteIkFrYzjpibraudvetLfv2Trns/X8yT33TJBUyJ/XD7/vi9u23vJg4PZTTCOqam78U9HTPiMy/2MMDVxlhavUQ8w5DipI0Ja5yc37znj5gP9f4AmR2RvrXj8hZXyIL0ajgAdihrpXXNU9gU71z1J1btqcQ3DCz9u+oiAnjj5qa3LHh7KPVuL65CMszmAMLwbv0h/eaB9KBUuBeNI7IJE1b/xtOumZwQDiRUbNs+Vxj8+qckIkIgho38Dye/eiLrbn5/SVXq8DZAi/CBxoG7l2xdblvtsJznL0DuPeXzz3I25wvbKtyqpR2oigKd+Qp+ZORHPIIpPjbBvWE+2QeneKeBbFJDOhkMWo3vkK7C6myo5yRlGoPNvntm28v6B7IaKNCRpCKruAoWDoB+1HC0zi7xgqMjwSwS0Ff1gfGIHkEkF8AvKsC7J2B+0KyTVb7vpqUG98ys7ui+Vxi+pugB+ejn5sTMELN4CHWVvBwHwPAU61YTwJ3aAvrwfuEWBu3jYJRpDBl2WjlPFWD+Yvet7e3quH9M3lzQkVXWBKAFceECxsxkw42GIveZ4Ig8BUn0AzMHa0A6l+ycDdzCggFf+3bvF9rnl+r5Z9Pz9ix9/fpnrN86eHkmTrANccBr+OzHJDWigv+FsLsLLBi8EEDguBXRiCQp3dIHXEwBkeCPzgsNv2/GZFVfVxHGPPDdPGr+kJi7Qug+iCzAAfdMV37Lfj8AvUFCm5yB8wXbQlgwCN+mw8ePDU0DJ41arosau3t3zhf2W01DFWyVN4gJ1dUD8L79W9jMXWEgF4y1fPBIFGnWJSusngvXAJAAfAeje8Pd3oIWMw9IKxt4R6zdOaNr9DZL6HgHOPB6fGgqBfkiGW84E58BdVHaLAicmwVj3EuAWe3g0EAtnhzAaiJBnn+WmZhp64tgnNy+Qxi+piQBEyY+TlqOz7SIw8k42vI3kI3JTAWVeFozzd4CyYAi4CJWKUUC4TG9TxzKiELh+b+8Pk5YzMEa3I2kiquICHTERxXffRtPpfkhHQ5A4rEaZiAgx4B6C0kOTwF4/EcQmOqQfPEokVnuTtkjzC3WF7ntSLXq+Oxb3ImkuqjICzOmC6R4CxlzwhFtyWCg+cIuU5wbB9+2H0Ed3Ao64wy7R69yhcjqj66ZnBYKdF7yw6yPS+CU1E4Aoj3nGcehc5AJVKGiHHcosZ8zwcm/PixTUhYMQPn87KLNzI/OCv96NKwpW+WCLGpv/nRq4fSzvR9JcVNwFigRBzTyg2r09PNkSgg5KxmDtQYjBF+6PD8AQFB/oBOvRCSB2lSKVl08w7Apoic9u3bPux/tSN4/JjUiakoqPAC1RZKAAgGMDU+gYLbwJ2QpvyCZlLQRP2wfG2bsBBxmIvUWAwLO5b92TzvzPmLQnaVoqLoBFM9AisDmQsej5X4/w/X0EvEBBXdpfjhK5U7JWuxvouGX/wE9fLjXeoW2SJhKA8P+/dA7+lpMDywhCtDKNjKwZ5FUgE0sQXLeTRY7rgz8NDf2+Iu1JmoqKzgEUCth5UvFSeyEVj0IHVBjmIOYSnw0UUXLBOWx+0eFNcYqJpEE3w6kKEBH+NC0w22LQ8YYNcGMN4aLEor75JW9Doxk/phrlvu+XFzAkZRDCyGc2a1gBJGIoRsq7oMuHjVS8wrzNwNJD3PjzE/xeaCAw1fAp//FyT/5A334SjLXV+npqDwJWHOqPTGqffP+XpnT4zPEbUgBLZ6HF4AAEAxCqdJUdMd9wXWCWC+ym+/zGiv2Lh0PaEz70D1ISiDfpWRSHDEKUeiydFc+EaJGgz9ImNKIAPnoCfALs8hBQlbwDTIDmLBjImtBYBzcjhBABIIqiUSWgSwEgUEKRuOgHjAkL5w3tevDphosCiR75pOXkA4USWEENjEp3ai4DFg2C0Z+CnvHdfzY+XAyIJBDyHA86Fp21rpJtVU4AAKi1HWKFEpiKUtmqb0JslgsWUQFuuJvJXN+GhwNRArrnFFjbgtM/VslgZcUEQAigst9fpe7YcqAACsDtj/C7qtOipJIgqlDPNc1A6+REuYdrNAHoKqjisj0fKn6ocnkC7AATM43eQZD7/psE7nnlECjC4rzZylCxN44EUQiqhBhpqNhnxAEcVnnBSSpP+cBxzobPUKaaKBbVWAJIxKBVmKJCQIMqQCkQ0V6FD0+X1ACqRd86h7weBdAe44lync8qrGuKFWZVBR3c4dFA0iQQpZw/QoMtsYYTwMQ4migEQJVh16RSCH2JCFBAAT2Z4qnKtSSpJuJ8EoIwcN8HNZSIN5wAWgxoFd9JNY49EiOAAnRrN3+h4m1JqgihYkhXg/FEwwlAbH+oqjeOAAYyIEeAJgJhIQAfqJFoPAHUBLmPsungYhKsGJGGE0CxBIWqGqQPkKhCzoGkyoi5AFW1hhPAkAmDo4dOQ6VBAI4LbNF0tKTibUmqDvMcq+EEcCDND4jEdVELtJIjgRgidQV0kXTT3oEq5itKagPCGHynVGw4AfRlUH/53aswERbFtjwPGMfD2yIkzQH3GRMfKCsOpBtOAANZyIh3dz2REVB5mAceEkXiZEphE+Ez4d+6jSiAXJEXoEqIXp8xYKPrAdVqV1JBRirgI4TBKaQHGk4AlgOOuAGCxUygsojtD5oKmtgLNKUdyUhQs2yGY7Zd9iJKg9mGE4DnAS/741XyyVUFdJF//NET4ZzqtCipFszK5RtOAKKs/2Afz4QCYIhkdVThEUBXQbcsYB97Hz2/gk1JqoTY1IsRIaIT9V3LaTwBcIAHn+V/CumgF20wKz0SiLqj+QKYra3QLiNBzQIq/5f7bsVyPCo6Yfzdg/yXZ70PzmGDVVgMGx51WEyH2KQ4ak2meSPVBeUecyzPY7bn2Va9VoUgRNOr1pg4/IQQKjpSzitXUq2iAnh6O38G1OFtEYkYJCq5V39kIqwrGOinzkCf+OpP+XehYUBIDap6sKVrNlFEIl29CQCVr8l3beC8Ggl3CDxWsogSNgq9LyUr+TgqKoCBDM945RD9cIiy0mgU9JKF4KiFaBUANIwAuM/8nXdf+Rk7ny8SJRiEugIJ0+cYU7XjyHMu06KdXeCLwxkq7NNyD4gWpAM777utkh1CRQVgu8CI2M2qg1HxuqACjKnneubRs+H4lhYSGRryctAAcJ/x7Xd+7Tqoc/SW6UdOOLLr466Ts4gSrGgBL8+xTC1M9IFtd99WsUYqvR2aecAffsR/uCUC0bwFZiU7DQ8w6MQtb4r7BVkS05ZPWVO51sYnLTNWHc+cIsNEGTm5vEIgsQZgFbACYPb+ZWvDCkD45f/+3/5X1QjohSJUZDGDC38REGjIhr3MgMtLK/XrB2dD8JhpF4qSg5Voc1yCEFAtGPLcgonKAqhgU0Jcvs/K5W5KgxUdxSueELN1N2wFDVUkWV3UEhcS0JADD9qT4aLMGniEd+qRQjY98ZgJawOTIxPHvtXxiWp0tGDFiIlaJZWez4l8YExVXeR4cOawhhbAYI6bYleQpgF1xH6dMYCPuDwqEsvNPvyo8B74bHYF9Ho6tGIbGCfUtT3WumrKR8eiPQnA5BWX/AMgSqlmxCodpRIRINXo6Bjq3rzL91nFSqNXRQBmCZzrbmNXt7VAR7EEJhqDXt8fcXkOeDp8PrsCvm8uBBX5EERiTzQCGlJiVq+ZnHLewqtpRK2zqEpj0jJ91Qm+Y5Z3Z1YUsf3ZzmdJIET3PXrNV0VOcEMLQLg+f3yM/9bXgLkM7MN9fuUyi4DLR6Fq2IHHnUlwwdDxcJ89BRLYGvn9yJsjAKySkFdwrfZTZsqtEe8SPTYlHpmy/BSPuZZYnIJK47kWJh7L7H3s4Uo3VZWk+B3dsBf7QBUFiAghHw5u2eVxy1PeGwrz4dLsSuj2DUggq/y71wzKophSWE9YKTM17ZJl15KgUr0VzCZkwtJzTqdaeCTsWen4PxfVIMQyMHUK6UxTCKA7xYfuWO/fEg5BzHbhHeV3ikcucip1bEOfF4DLs8fAd8xF5UhBDDkg9sse9CPhHJSI3mElc+nplx710zG7mXEGpjqduOS8zzjmoIkJpZVfAS5aNJToyOx+7jlWytpNIQBRr/OhTfwONQj0nSTJjw4WOnLgSWcCXJhdDfdYU8uGrwAH582MfwSsUd0ruV7ihGnrAlMiXe/+TsYfLTPWLAlPXrjYd4oWJnrFR1LPLmYVPaLv33Ddt8QKeaXbq1pdoFv/17/XLIB1KC0O9/rC5fGBIAa/Ks6FSzOrYDeLQAt2ysIQo8LbDsY+B6Ul0FFM5jPzrz75RVk36J2BiYrnn33DPcXB/SmiVz76M7wDDgGmCPK9mzdBFaiaAJJpGHp6u39/SAODeW8+CogIjzfi8mR8Bb6SPQauNJeUa54baLjEhFj8OmRPVMwHVKIjRPSp/7j8O2N2Q+OA+JxTVwbikxKcueVjXCvdHvdcRjQjamVSmWLfi/uhClS1MtzP7+I/9QFY0QHzzaI8wmJ17MBzdhtckFkDt9lHQAuyyxV2X4nyvEOQSnTXtDMdJx/xBX1yeMpY3EuzQ9SQsuziux4xD7zUrRvtHdUou+1zxqga0g88c9O3mZWzm04Av7nf/+NIhjAVpUxejYjkUMRARQx+U5wFl2SPg60sBu2oVDb8d/v4FZUarulkZn99zT1YEWEGyVsx78wfXFMa6ktTPRavVq0Z7nGGiQa5fU9vqEqD1RaA5wP/1d3efxpB0IsuWOjVG9mQDaZP4eu55XBlfilYHEPrSJRnTKCIijJ1NKROm/OvJ9wpCwi9Oa2zTl7eecwFn/KZQxU9bIitCdWpAQRQGNy5I73tnuYUgOCya/0vqDGgQxkYEEV8+Miq7hY3Dhdn1sDvSjPBQAw0JAoKvXWU550iVoj9nFUw5sY/OPncRVeM4Vs3DVSP6Msuvv9pM7UnpQRbY7zCK7GvmatphlFKbXvKcwpVcX9qIoBCCZw/P+LfHwqjUNHyTQU7cLs1Ay7KroEX3FZowWKxWMRKx9b4X3nILcEOu7eQ7Dxr7tdbV035wFg30dAghJZedO+f7MKApQZa4tU7bgeB55UshDHb+9DV34MqUpPy6Of8i39G62QvlhxEqavMZfCV3HIocgKRcohzeK9PxbxOzkFrDXSWDhSSsy5fdU9kYfvySjXVaMw780ffinQuXw2+xyq95fk1iA9b7PxEHhva/UhVwp81FcBQjhd+ckfg1qvISuP/p2eaUeHygD8mk91DQfi0aqveWerLp+deddLT4QWJxTDOmX7K1y6evPKiL5cyyRRVQxU7lO5geFYuQ/Qg3fvA1d+odj50zRJGSFQPL/zt2Tm0t6+btoa6apIGLsqq56y03hFObL9i/crssz1Vm3zVE1OP/dTZc8+69pZCandSi0zqrKoRIgJWZl8yOnlW558+p1GfOVU95rZmJ8R4WSs/9NtNXyZt4bhbcNI1kaKoJRrWE/aBfGrOv6x+vO39M/4exhlTV1/20blnXX+L2buzW4tW1/jLNV2trKlGJ8S7H/7xtdU2/pofkZS8Y8e1CIOBMBcx0qrUDjoYSkzvsHsKyWkXLv31jMuO+QHC4yOVcs7aq78890PX/KbQvyelRyd3Vf+MWQysMJgKRMP6jj9+6YtVbnzkCmoIy9mFfTdt/rgSCcSY5b1hdbiaKC1apztQTLUeN+Wfjvzxac828xZqhAlaeN7vbuha8/mrSv370ppY6a12LSKERNXndKBtetfuP1/3/Wqt/L7hMmrR6GsugGKy5Ma1vdznOlGoDkRU+a8dnsVMomAdh1S6/RvrV2Q39T4BTYQWmRQ9+rKN22kw3MEs06SqUdUJ7ysgBNbgvl1G54wZD351QtAtDpRqcRk1PyWSM9/b+Z0nTlViuuHZbDi1q4YQnRpAMLV786l53zx+w4Lvn7oJa0SBRgchSKye+cFjr78547sYuO0zqum1MX5A4Jj9qdCEOTN23fsfX66V8Q9fSZ0w+/+tvj00I7YKqySGCK79IRciNzVvpRVDj6EAoS9d9eiqzDM9G7h3uDlttUNrD7XO+uKx6435sfcUUz3pkH96Qu/7B8BeK3AsqtXQqpqC2PbAnEKG+8XBJ7531JGslKnYIXgNIwCsEuW9d33EKe4aSqrxYGf1J2QHASHwio7JCk7KmNk6w3xpcFf3T549Pb+1fyv36+EC3xqlRQ+3nTL949M+ueTaUp9p8iK3lGgg4eFBoKW5EOi7GGhhAQDNj8wAxB7Byt+WW8yktdikxEt//OIF3eu/eyPUkLoRgCA0s3X2wmvfv72we6hbT4S6qrEJ620ZLj0ELFNKIUMJ6a0hY+iZ5D199+7+9tCT+x/hXrU2yxw6Wnuore2UI86eeOa86xDFYB8wkySkxLFOdPDFDRHgOAfIi4CePhe0zGnAkQWARBn+ym6U5R5jPnjMySX/8sT3lhzFfa+mH3JdCUAw+e8XfXnimXOvcgeLaRrRE3UxEoyW67OZ5Vtulsb0DqxSKCXNLZknX76p5/fbf8RMp1Dj60ORBW1LJpw5759jC9vXgYLBHSqmfVGMwFBjb+jYOQWO7bLRK9n3QbDvE4D8IHBsjoigEqYhSp5kTS0y0XjimuVz8vs37qhAI+/wiuoMRDFeetPfZrntWYCQjnWlRhO1N8d3Pau8d11EizRCxVm2LGcnu3/+/D8Nbdh3l+94bjWuQ6xX6JPCU6d/5r2/CUyNzMYaTYizJFjRzYhKhuWomtgGzt86BsJxDkhpLgT7Pg2kNAs4ESLgYxwjEQnvBQsRjWZ2P/yH525c+2GoA+pOAAIlqoWO/MWHep2eXEqNBrpqHRp9U7zhMoHMdjM0oCRIgAJoRERYoOf3267su3/39e5QKS0iXeU5w+EOZmjY2BHBhIbVSGzZxNOmnL/4JiWiiyiaGJnAztkZQtCw0b/T58UJcGoCYmEI9F8AavYk4MIdEiMEH5tHz32P2WY6pcfi8Qe/Gg/W2vWpawGMzgcWfPfU7U5vPkWjen2f/Dg6Tyg6Gd/yCzRAojSiGzhAARFczgTKv5jeNfDwy9cUuzMb3SGrxyu5Jme+y33ulw/EEmCEMUEUUaKSkBJR4oEpoWmxo1pXTb00ND3WiRQC3PfBtzzwTdty8u4AVkCjhp4YvYbDg5cjQcIlQuCCOrQW9PTHAHkh4DQ/IoLDNxVx1GkxvXdXpGvejEevmj+1kNq2D+qEuhWAYMLaWedP/oclN7BMKUMP5sfWG6KnFjtaOQdWcDPMcrPI54woiq7E1A6kUyompUDQcOHq0UJ2I8b7yu2Jf/tcpAgCEieAl1zLt5jpFtwsx4hSjYRoQKQVjYSLx2SexF+JAvkkC0pxCQRSFwGxZgCnWeEnHZ5LhDDY+Z6U0dbVsfW2yz6y77Hrb4E6oq4FIJh9xfF/isyLn8hKrkUDilH3Ini9GMS/mc+45zPPYabvcJuLE9CF+/Sq15YZvTeM6PDfY4pVpBGVGEi4Nnj0PV+tlgpcOIxEiVgcAv2fADV7InBcAkDsnYkAIXALg2kaiOj9f7ntpi2/veDT9Xb8U90LQDzEJb86PY8VYngFNyPSGuvsGVb+afNaHNNOgGMRGvVBH1wLWvrcYVcIF0dEgA6pyrMYDMGzrUf/fdZE3y3VbMNj3W6FeFs4h+c+fmcUAFKIDC9MNYBs39yQD+erFheKGCCulb+s+K1QmPyv4Gs95bWDv97MW7+HZ+UG9HDCeOq6Y+fWo/E3hgDKiye+v2nd7Z0IoE8UDvCKrimrOlQDb1gLXgxY8FkoTP4qsMijgDwRmRYFbN/cpu1cbzI4YXrnU9euWmANdQ9AndJQfSlWCV18w9qd3PGoDxA66AKPpEJQAFwSZ/aCPvhh0AY/DMhXhtcM+F/3CorJfWkomQxPntW56WdnHd+3+ffr6/kjaSgBCLBCyPLfnWF6BZb1mR8ioQaaGDc0XKzQlEcFTnKg5FeA3vdJIM5k4DRXjhIhRKA0tK873Dm76/lffOTk3udueQDqnIYTwKtXixERJQ8dU44E1YIPuz4cgU9yQJxJEOj7JCjmCuCkCFZmfzLcObvzuZ+ffVLq+f/+X2gAGlIAArEy+p4fnLpFnxSZ72SsjBLSqlC9WPKaKBEpAOIEtPSHAe1dkzQ6O4Xxn9D7/K0PQYPQsAIogwCmnnvk1yecOfcKt89MoYAaxSrWpQ6qBQHftSyPZbKR8Ic7tv/rPcf1vfA/j0ID0dgCGCG2fOKq2f+y+hE2UEp7PqeqocXqYit1E4OwyOqyMxgTqrToxl8uv3dOYXum5rs7x6UABFp7KH7kT9emucOY3V9KqfFAfSTVNKnxu4OlFE0EO9igldz6lQcWOuniEDQgDbEOcCjYfYWBZ865VR166sDNgSnhTmegmGwuidcBaPib1Wd261OiHYOPvfyTFy69Z1qjGn9zmgcCaDmqc/X8q05Yb76cK++Lp0HVkKPBu8dnnuVk7WR4VnzGnh88+ZHee166pdHnW80ngBGUqGYsvP4D/SSo6u5QKUNHqj3U+roaEo8zZjNLCasG94Bt+ed7J1s9ZgqagKYVQBkE0H7a7POm/+OyX7oZm3HHzQAlBtaIjBQdwrMDVjZ8U2S+0bCmZzf1/mHHNx8+sxEKAhwqzS2AEWhEM6Z96qjrEisnf5yVWDnBnRhqHFFCpWt0cIsQx0khDEyLBxOlfbmNO7+z4e+KezN7ockYFwIYJbq4Y+nkjy26NrKwfWUpmU1x5oESC3aUN9Y1T6f2LiwBgThM0C+5A6Gu2AxWdGHfTc+f03fvrlvrsfrFWDCuBCBABOHIkROOnPXFFc/SFh2KezLdQFBIjeqJ8gvGmw7QSBGwgmN6RWcgMCnShVUC3T9/7sL+e3fdzEynZlXbqsG4E8Ao4qTI8IL2JXO/cfzTiCKwUqYJHrdoWHuX+bUNBAKRbmly17OUaDChtOqw/+bN/3bgtm1XspwtMl+annErgFEQQSiysP3o+f920gbf8UVPCL7lmkQbqQ5drxUp3m1Ux2Em55yqEd1QIhr03rnjZ903brrUK7o1qdJcK8a9AF79JIJTozNmfmnVPfqE4GxxZhWzGRNJ7b7nM1GvFCtEb6jRYfRaRT6y64n8RiF4SjSiI0pEOZV0713bv5f8r23fFncJ4xApgINADTXUefaCL4Tf035qcFp0pXhKIimfW8zkru8hlYSIKNg1uo5eL4J4VXK9Z5XLrljI5x7SlRAOUgNTUS3OShd2DN7Zc+f26/Jb+zfVzbXXCCmAt3w6CIWmx6ZHl0xcE1s+8YLIgvZRMYA3ZKWY61mYIB1rNERExQo0fLpl2aYqHVUaaWu4KZF/65rc8gqe71uEUIoNEqWGbhAFgTNkQfrBvVfkt/Y/lHm2d4NvMVEEVCIFcOgggrE2IdQWnByd1XLclIsTa7rWIZWA73jAi4yxrDXAXCaqIICo24MUomOCqfg+GmL8K29R1uQ1XdLr6qWIP3M9y2eccY9ZzPYK4AOjGjFoWI2KVW+s0bL4zO0DO3r/+NKXit2Zzdb+3H6vxMaVb3+oyBHgcEAAJKhoNKQawSNaFnecPutbscUTj0YKBhAFrVwPfNsTp81Yvs1MYZC+O+xjI4oIYEwxRqKm6Bsm2GK+wflwyUXuevZonm357wjWqaroSCdUtCXClaPFAXLPp7b23bvzG/lt6fUsb+e8oivql45zB+ftkQIYC8q1OzFCCqY0pIb1yZE5rSs610WPmnSenggagMVC21/dIlH1TUyyh/9nuC5i2aERL0N82OBHK8eNntc3cph0aX8uOfhM8tf551J3lfblXvRMJ+8PF94SJRYl7xApgEojjBkDFoVtSYAGqaFGSUiNKi36RBpW4+X5Q1Bt8Ut2juVZv+8wixXcITdjpTzTyXg2K3HHc7kn+vN3UWBXIpFIJBKJRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRSCQSiUQigUbh/wBFnfsVkPQ5bgAAAABJRU5ErkJggg==);
+    background-size:contain;background-repeat:no-repeat;background-position:center}
+  .brand-text{flex:1;min-width:0}
   .hero-name{
-    font-size:19px;font-weight:600;letter-spacing:.01em;color:var(--ink);
-    flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+    font-size:17px;font-weight:500;letter-spacing:.01em;color:var(--ink);
+    overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
   }
+  .brand-sub{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+  .code-zone{display:flex;flex-direction:column;gap:20px}
   .code-row{display:flex;align-items:center;gap:12px}
-  .code{
-    font-size:34px;font-weight:600;color:var(--brand);letter-spacing:.06em;line-height:1;
-    font-variant-numeric:tabular-nums;flex:1;min-width:0;white-space:nowrap;
+  .code-plain{
+    flex:1;min-width:0;font-size:42px;font-weight:600;color:var(--brand);
+    letter-spacing:.03em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;
   }
-  .code.eight{font-size:29px;letter-spacing:.03em}
-  .ring-sm{position:relative;width:56px;height:56px;border-radius:50%;flex:0 0 56px}
-  .ring-sm i{
+  .code-plain.eight{font-size:36px}
+  /* 逐位滚轮槽：仅变化的数字滚一格 */
+  .wheel{display:inline-flex;align-items:center;font-variant-numeric:tabular-nums;flex:1;min-width:0}
+  .wheel .slot{position:relative;width:27px;height:50px;overflow:hidden}
+  .wheel .strip{position:absolute;left:0;top:0;width:100%;display:flex;flex-direction:column;will-change:transform}
+  .wheel .strip b{
+    display:block;height:50px;line-height:50px;text-align:center;
+    font-size:42px;font-weight:600;color:var(--brand);letter-spacing:0;
+  }
+  .wheel .strip b.dim{color:var(--third)}
+  .wheel .strip b.warn{color:var(--danger)}
+  .wheel .gap{width:11px;flex:0 0 11px}
+  .wheel.eight .slot{width:24px;height:46px}
+  .wheel.eight .strip b{font-size:36px;line-height:46px;height:46px}
+
+  /* 倒计时环：与列表完全同源 44 / 4 / 13 */
+  .ring{position:relative;width:44px;height:44px;border-radius:50%;flex:0 0 44px;
+    background:conic-gradient(from -90deg,var(--ring-light) 0%,var(--brand) 76%,var(--ring-track) 76% 100%)}
+  .ring.tail{background:conic-gradient(from -90deg,var(--danger-light) 0%,var(--danger) 12%,var(--danger-track) 12% 100%)}
+  .ring i{
     position:absolute;inset:4px;border-radius:50%;background:#fff;
-    display:grid;place-items:center;font-style:normal;
-    font-size:13px;font-weight:600;color:var(--brand);font-variant-numeric:tabular-nums;
+    display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:500;
+    color:var(--brand);font-variant-numeric:tabular-nums;
   }
+  .ring.tail i{color:var(--danger)}
+
+  .next-row{display:flex;align-items:baseline;gap:10px}
+  .next-row .lb{font-size:12px;color:var(--third)}
+  .next-row .val{font-size:15px;font-weight:500;color:var(--third);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+
   .copy{
     width:100%;height:48px;border-radius:24px;background:var(--brand);
     color:#fff;font-size:15px;font-weight:500;letter-spacing:.05em;
-    display:flex;align-items:center;justify-content:center;gap:7px;
-    box-shadow:0 10px 22px -10px rgba(0,103,192,.62);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 22px -10px rgba(10,111,216,.55);
   }
+  .copy.done{background:#1E8E5A;box-shadow:0 10px 22px -10px rgba(30,142,90,.45)}
 
-  /* info rows */
+  /* 信息行 / 备注卡：与上半同步放松 */
   .rows{display:flex;flex-direction:column}
-  .row{display:flex;align-items:flex-start;gap:12px;padding:13px 0;min-height:46px}
+  .row{display:flex;align-items:flex-start;gap:12px;padding:16px 0;min-height:50px}
   .row+.row{border-top:.5px solid var(--line)}
   .row .k{font-size:14px;color:var(--sub);flex:0 0 76px;line-height:1.45}
-  .row .v{font-size:15px;color:var(--ink);flex:1;min-width:0;word-break:break-word;line-height:1.45}
-  .row .v.dim{color:var(--sub);font-size:14px}
+  .row .v{font-size:15px;font-weight:500;color:var(--ink);flex:1;min-width:0;word-break:break-word;line-height:1.45}
+  .row .v.dim{color:var(--sub);font-weight:400}
+  .row .v.link{color:var(--brand)}
 
-  /* 备注卡 */
   .cardhead{display:flex;align-items:center;gap:8px}
   .cardhead .t{font-size:14px;color:var(--sub)}
-  .note-body{margin-top:10px;font-size:14px;line-height:1.72;color:var(--ink)}
-  .note-empty{margin-top:10px;font-size:14px;color:var(--ph)}
+  .note-card{background:#fff;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+  .note-body{margin-top:10px;font-size:15px;line-height:26px;color:var(--ink)}
+  .note-empty{margin-top:10px;font-size:15px;line-height:26px;color:var(--ph)}
 
-  /* 行内入口 */
-  .link-row{
-    background:#fff;border-radius:16px;height:52px;padding:0 16px;
-    display:flex;align-items:center;gap:10px;margin-bottom:16px;
-    box-shadow:0 1px 3px rgba(16,30,50,.05);
+  /* 更多菜单浮层 */
+  .overlay-menu{position:absolute;inset:0;background:rgba(14,19,25,.18);pointer-events:none}
+  .menu{
+    position:absolute;top:88px;right:12px;width:112px;background:#fff;border-radius:12px;
+    box-shadow:0 12px 32px -10px rgba(10,28,52,.28);padding:4px 0;overflow:hidden;pointer-events:auto;
   }
-  .link-row .ic{width:20px;height:20px;color:#8A94A3;display:grid;place-items:center;flex:0 0 20px}
-  .link-row .tx{font-size:15px;color:var(--ink)}
-  .link-row .chev{margin-left:auto;color:#C2CAD4;font-size:15px}
-
-  .del{
-    height:48px;border-radius:24px;background:#fff;border:1px solid #F2D7D3;
-    color:var(--danger);font-size:15px;font-weight:500;letter-spacing:.04em;
-    display:grid;place-items:center;
-  }
+  .menu .mi{height:48px;display:flex;align-items:center;padding:0 16px;font-size:15px;font-weight:500;color:var(--ink)}
+  .menu .mi.danger{color:var(--danger)}
+  .menu .md{height:.5px;background:var(--line);margin:0 12px}
 
   /* 二维码弹层 */
   .overlay{position:absolute;inset:0;background:rgba(14,19,25,.52);display:grid;place-items:center;padding:24px}
-  .qrcard{width:300px;background:#fff;border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .qrcard{width:84%;background:#fff;border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
   .qrcard h4{font-size:17px;font-weight:500;letter-spacing:.02em}
-  .qrbox{width:220px;height:220px;border-radius:10px;background:#fff;display:grid;place-items:center;border:1px solid #EEF2F6}
+  .qrbox{width:240px;height:240px;border-radius:8px;background:#fff;display:grid;place-items:center}
   .qrgrid{
     width:196px;height:196px;
     background-image:
       linear-gradient(90deg,#12212E 12%,transparent 12% 24%,#12212E 24% 36%,transparent 36% 48%,#12212E 48% 60%,transparent 60% 72%,#12212E 72% 84%,transparent 84%),
       linear-gradient(#12212E 12%,transparent 12% 24%,#12212E 24% 36%,transparent 36% 48%,#12212E 48% 60%,transparent 60% 72%,#12212E 72% 84%,transparent 84%);
-    background-size:28px 28px;
-    opacity:.86;
+    background-size:28px 28px;opacity:.86;
   }
   .qrtip{font-size:12px;color:var(--sub);text-align:center;line-height:1.6}
-  .qrwarn{font-size:12px;color:var(--danger);text-align:center;line-height:1.6}
+  .qrwarn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--warn);text-align:center;line-height:1.4;width:100%}
+  .qrwarn svg{flex:0 0 16px}
+  .qrclose{width:240px;height:40px;border-radius:20px;background:#fff;border:1px solid #D9D9D9;color:var(--brand);font-size:15px;font-weight:500;display:grid;place-items:center}
 
   /* 说明 */
-  .cap{margin-top:26px}
+  .cap{margin-top:24px}
   .cap h3{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;letter-spacing:.01em}
   .badge{width:21px;height:21px;flex:0 0 21px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800;display:grid;place-items:center}
   .cap ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
   .cap li{position:relative;padding-left:15px;font-size:13px;line-height:1.68;color:#48505E}
   .cap li::before{content:"";position:absolute;left:0;top:8.5px;width:4px;height:4px;border-radius:50%;background:#B7C2D0}
   .cap li em{font-style:normal;color:var(--brand);font-weight:600}
+
+  /* 交互演示 + 逐帧 */
+  .demo{
+    margin-top:28px;background:#fff;border:1px solid #E7EDF4;border-radius:18px;
+    padding:26px 28px;box-shadow:0 1px 3px rgba(16,30,50,.05);
+    display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between;
+  }
+  .demo-left{min-width:300px;flex:1}
+  .demo-title{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase}
+  .demo-stage{display:flex;align-items:center;gap:18px;margin-top:18px;flex-wrap:wrap}
+  .demo-next{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+  .demo-next .lb{font-size:12px;color:var(--third)}
+  .demo-next .val{font-size:15px;color:var(--third);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .demo-actions{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+  .btn{border:0;border-radius:20px;padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;background:var(--brand);color:#fff;font-family:inherit}
+  .btn.ghost{background:var(--field);color:var(--ink)}
+  .demo-hint{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.7}
+  .frames{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+  .frame{flex:1;min-width:220px;background:#fff;border:1px solid #E7EDF4;border-radius:16px;padding:20px}
+  .frame .ft{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+  .frame .fv{margin-top:16px;height:56px;display:flex;align-items:center}
+  .frame .fd{margin-top:12px;font-size:12px;line-height:1.7;color:var(--sub)}
 
   .detail{display:flex;flex-wrap:wrap;gap:18px;margin-top:34px}
   .dcard{flex:1;min-width:300px;background:#fff;border-radius:18px;padding:24px;border:1px solid #E7EDF4;box-shadow:0 1px 3px rgba(16,30,50,.05)}
@@ -193,15 +236,24 @@
   .dmeta{margin-top:18px;font-size:12.5px;line-height:1.8;color:var(--sub)}
   .spec{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#3C4553;background:#F5F7FA;padding:1px 6px;border-radius:5px}
   .demo-code{font-size:26px;font-weight:600;color:var(--brand);letter-spacing:.05em;font-variant-numeric:tabular-nums;line-height:1}
+  .scale{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px 22px;margin-top:18px;padding:14px 0;border-bottom:1px solid #EEF2F6}
+  .scale .item{display:flex;flex-direction:column;gap:6px;align-items:center}
+  .dcard:first-child .scale .item:first-child{flex:0 0 100%;align-items:flex-start}
+  .scale .item b{font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+  .scale .item span{font-size:10.5px;color:var(--sub)}
+  .s-main{font-size:42px;color:var(--brand)}
+  .s-next{font-size:15px;color:var(--third)}
+  .s-lb{font-size:12px;color:var(--third)}
 
   .table-wrap{margin-top:30px;border-radius:18px;overflow:hidden;border:1px solid #E7EDF4;box-shadow:0 1px 3px rgba(16,30,50,.05)}
   table{width:100%;border-collapse:collapse;background:#fff}
   th{background:#F7F9FC;text-align:left;padding:13px 20px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#5A6474;text-transform:uppercase}
   td{padding:13px 20px;font-size:13px;border-top:1px solid #EFF2F6;color:#2A3240;vertical-align:top}
   td.k{color:#1F2329;font-weight:500;white-space:nowrap}
+
   .sw{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-  .swi{width:86px}
-  .swi i{display:block;height:46px;border-radius:11px;border:1px solid rgba(16,30,50,.06)}
+  .swi{width:118px}
+  .swi i{display:block;height:40px;border-radius:11px;border:1px solid rgba(16,30,50,.06)}
   .swi span{display:block;margin-top:7px;font-size:10.5px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
 
   .notes{margin-top:26px;display:flex;flex-direction:column;gap:14px}
@@ -217,9 +269,12 @@
     .masthead{padding:38px 26px 34px}
     h1{font-size:30px;letter-spacing:.06em}
     .page{padding:0 16px 60px}
-    .stage{gap:36px}
+    .stage{gap:32px}
     .phone{width:100%;max-width:390px;height:auto;min-height:820px}
     .unit{width:100%;max-width:390px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .wheel .strip{transition-duration:0ms!important}
   }
 </style>
 </head>
@@ -230,16 +285,17 @@
     <div class="mh-inner">
       <div class="mh-top">
         <span class="kicker">Open Authenticator · 界面设计稿</span>
-        <span class="pill">v3 · 2026-12</span>
+        <span class="pill">v4 · 2026-12</span>
       </div>
       <h1>账号详情</h1>
-      <p class="mh-sub">品牌收到左上，验证码放开，环跟列表走</p>
+      <p class="mh-sub">主码与候补分层 · 滚轮翻码 · 上下同节奏 · 低频操作收进更多</p>
       <div class="tags">
-        <span>品牌行左上</span>
-        <span>验证码 34 号</span>
-        <span>环与列表同源</span>
-        <span>标题排在账号前</span>
-        <span>备注独立成卡</span>
+        <span>主码 42 / 下一组弱化</span>
+        <span>逐位滚轮切换</span>
+        <span>环 44 / 4 与列表同源</span>
+        <span>按钮沉底单手可达</span>
+        <span>上下留白一致</span>
+        <span>更多菜单收口</span>
       </div>
     </div>
   </header>
@@ -254,77 +310,70 @@
             <div class="statusbar">
               <span>9:41</span>
               <span class="sb-icons">
-                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
                 <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
-                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" width="17.2" height="9.8" rx="3" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5"/></svg>
               </span>
             </div>
             <div class="navbar">
               <div class="back">‹</div>
               <div class="navtitle">工作邮箱</div>
-              <div class="navaction">编辑</div>
+              <div class="more">⋯</div>
             </div>
           </div>
 
           <div class="screen">
-            <!-- hero -->
             <div class="hero">
               <div class="hero-top">
-                <div class="avatar-l g-logo"></div>
-                <div class="hero-name">Google</div>
+                <div class="avatar-l"></div>
+                <div class="brand-text">
+                  <div class="hero-name">Google</div>
+                  <div class="brand-sub">hollson@gmail.com</div>
+                </div>
               </div>
 
-              <div class="code-row">
-                <div class="code">416 902</div>
-                <div class="ring-sm" style="background:conic-gradient(from -90deg,#87B8E6 0%,#0067C0 76%,#E7EDF4 76% 100%)"><i>23</i></div>
+              <div class="code-zone">
+                <div class="code-row">
+                  <div class="wheel" id="phoneWheel"></div>
+                  <div class="ring"><i>23</i></div>
+                </div>
+                <div class="next-row"><span class="lb">下一组</span><span class="val">816 305</span></div>
               </div>
 
               <div class="copy">复制验证码</div>
             </div>
 
-            <!-- 信息：标题 → 账号 → 参数 → 时间 -->
             <div class="card">
               <div class="rows">
                 <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
+                <div class="row"><span class="k">官网</span><span class="v link">google.com</span></div>
                 <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
                 <div class="row"><span class="k">参数</span><span class="v">TOTP · 6 位 · 30 秒 · SHA1</span></div>
                 <div class="row"><span class="k">添加时间</span><span class="v dim">2026-12-18 14:32</span></div>
               </div>
             </div>
 
-            <!-- 备注 -->
-            <div class="card">
+            <div class="note-card">
               <div class="cardhead"><span class="t">备注</span></div>
               <div class="note-body">备用恢复码存在公司保险柜第二层。2026-12 换过手机，旧手机已解绑。</div>
             </div>
-
-            <!-- 转发 -->
-            <div class="link-row">
-              <span class="ic">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><path d="M13.5 17h7M17 13.5v7" stroke="#8A94A3" stroke-width="1.8" stroke-linecap="round"/></svg>
-              </span>
-              <span class="tx">转发二维码</span>
-              <span class="chev">›</span>
-            </div>
-
-            <div class="del">删除账号</div>
           </div>
           <div class="scrim"><i>· 向下滚动 ·</i></div>
         </div>
       </div>
 
       <div class="cap">
-        <h3><span class="badge">1</span>默认态 · 品牌左上，码放开</h3>
+        <h3><span class="badge">1</span>默认态 · 主码当主角，按钮留拇指区</h3>
         <ul>
-          <li>品牌 logo 和发行方收在<em>左上角一行</em>，不再垂直堆叠占掉半屏。</li>
-          <li>验证码因此能左对齐、放到 <em>34 号</em>——不被大环圈住，字就能大。</li>
-          <li>环缩到 56 放到码的右侧，渐变与线宽直接沿用列表卡片那一套。</li>
-          <li>信息卡顺序改为 <em>标题 → 账号 → 参数 → 添加时间</em>，先认名字再认账号。</li>
+          <li>品牌行左上：<em>56 头像 + 17 发行方 + 12 账号</em>，192 高清素材保证不虚化。</li>
+          <li>主码 <em>42 号逐位滚轮</em>，下一组降到 15 号三级色，一眼分清现在抄哪个。</li>
+          <li>环 <em>44 / 4</em> 与列表完全同源，只管倒计时；复制按钮沉在卡底，单手够得到。</li>
+          <li>hero 最小高 <em>310</em> 且关掉「下一组」也不缩，切换设置时按钮不跳动。</li>
         </ul>
       </div>
     </div>
 
-    <!-- ========== 屏 2：标题为空 + 临近归零 ========== -->
+    <!-- ========== 屏 2：标题为空 + 尾段 + 关闭下一组 ========== -->
     <div class="unit">
       <div class="phone">
         <div class="inner">
@@ -332,28 +381,31 @@
             <div class="statusbar">
               <span>9:41</span>
               <span class="sb-icons">
-                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
                 <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
-                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" width="17.2" height="9.8" rx="3" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5"/></svg>
               </span>
             </div>
             <div class="navbar">
               <div class="back">‹</div>
               <div class="navtitle">Google</div>
-              <div class="navaction">编辑</div>
+              <div class="more">⋯</div>
             </div>
           </div>
 
           <div class="screen">
             <div class="hero">
               <div class="hero-top">
-                <div class="avatar-l g-logo"></div>
-                <div class="hero-name">Google</div>
+                <div class="avatar-l"></div>
+                <div class="brand-text">
+                  <div class="hero-name">Google</div>
+                  <div class="brand-sub">hollson@gmail.com</div>
+                </div>
               </div>
 
               <div class="code-row">
-                <div class="code">819 274</div>
-                <div class="ring-sm" style="background:conic-gradient(from -90deg,#F0A094 0%,#E84026 11%,#FBE3DF 11% 100%)"><i style="color:#E84026">3</i></div>
+                <div class="code-plain">819 274</div>
+                <div class="ring tail"><i>3</i></div>
               </div>
 
               <div class="copy">复制验证码</div>
@@ -361,14 +413,15 @@
 
             <div class="card">
               <div class="rows">
-                <div class="row"><span class="k">标题</span><span class="v dim">Google</span></div>
+                <div class="row"><span class="k">标题</span><span class="v">Google</span></div>
+                <div class="row"><span class="k">官网</span><span class="v link">google.com</span></div>
                 <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
                 <div class="row"><span class="k">参数</span><span class="v">TOTP · 6 位 · 30 秒 · SHA1</span></div>
                 <div class="row"><span class="k">添加时间</span><span class="v dim">2026-12-18 14:32</span></div>
               </div>
             </div>
 
-            <div class="card">
+            <div class="note-card">
               <div class="cardhead"><span class="t">备注</span></div>
               <div class="note-empty">点击编辑可添加备注</div>
             </div>
@@ -378,17 +431,16 @@
       </div>
 
       <div class="cap">
-        <h3><span class="badge">2</span>两个边界 · 标题留空、最后 5 秒</h3>
+        <h3><span class="badge">2</span>三个边界 · 空标题、尾段 5 秒、关闭下一组</h3>
         <ul>
-          <li>标题没填时，这一行<em>直接显示发行方</em>，用次级色告诉你这是回落值，不是你自己起的名字。</li>
-          <li>导航栏标题同样回落到发行方，与上半的品牌行一致，不会一个显示 Google 一个显示空。</li>
-          <li>尾段环从品牌蓝切到红，<em>弧只剩一截、秒数一起变红</em>，验证码本身始终品牌蓝。</li>
-          <li>环用真实时钟算比例，切后台再回来不会错位；归零瞬间重新长满，不做闪烁。</li>
+          <li>标题留空这一行<em>回落显示发行方</em>，与其他字段同样的 15 Medium 主色，不再单独灰显。</li>
+          <li>最后 5 秒环与秒数一起转红，<em>弧只剩一截</em>；验证码本身始终品牌蓝。</li>
+          <li>关掉「显示下一组」后 hero 仍保持 <em>310 高</em>，复制按钮位置不变，不挤到上方也不跳动。</li>
         </ul>
       </div>
     </div>
 
-    <!-- ========== 屏 3：转发二维码 ========== -->
+    <!-- ========== 屏 3：更多菜单 ========== -->
     <div class="unit">
       <div class="phone">
         <div class="inner">
@@ -396,28 +448,91 @@
             <div class="statusbar">
               <span>9:41</span>
               <span class="sb-icons">
-                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
                 <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
-                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" width="17.2" height="9.8" rx="3" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5"/></svg>
               </span>
             </div>
             <div class="navbar">
               <div class="back">‹</div>
               <div class="navtitle">工作邮箱</div>
-              <div class="navaction">编辑</div>
+              <div class="more">⋯</div>
+            </div>
+          </div>
+
+          <div class="screen">
+            <div class="hero">
+              <div class="hero-top">
+                <div class="avatar-l"></div>
+                <div class="brand-text">
+                  <div class="hero-name">Google</div>
+                  <div class="brand-sub">hollson@gmail.com</div>
+                </div>
+              </div>
+              <div class="code-zone">
+                <div class="code-row">
+                  <div class="wheel" data-code="416902"></div>
+                  <div class="ring"><i>23</i></div>
+                </div>
+                <div class="next-row"><span class="lb">下一组</span><span class="val">816 305</span></div>
+              </div>
+              <div class="copy">复制验证码</div>
+            </div>
+            <div class="card">
+              <div class="rows">
+                <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
+                <div class="row"><span class="k">官网</span><span class="v link">google.com</span></div>
+                <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="overlay-menu">
+            <div class="menu">
+              <div class="mi">编辑</div>
+              <div class="mi">转发二维码</div>
+              <div class="md"></div>
+              <div class="mi danger">删除账号</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap">
+        <h3><span class="badge">3</span>更多菜单 · 低频与危险操作收口</h3>
+        <ul>
+          <li>编辑、转发二维码、删除都<em>收进右上角 ⋯ 菜单</em>，页面主体只留「看码 + 复制」。</li>
+          <li>菜单 <em>112 宽</em>，行高 48；删除置底并用红字，与确认弹窗的危险色一致。</li>
+          <li>删除确认后才拉起锁屏密码二次验证，不再在页面底部摆整宽危险按钮。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== 屏 4：转发二维码 ========== -->
+    <div class="unit">
+      <div class="phone">
+        <div class="inner">
+          <div class="appbar">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="sb-icons">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" width="17.2" height="9.8" rx="3" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5"/></svg>
+              </span>
+            </div>
+            <div class="navbar">
+              <div class="back">‹</div>
+              <div class="navtitle">工作邮箱</div>
+              <div class="more">⋯</div>
             </div>
           </div>
 
           <div class="screen" style="padding:0">
-            <div class="hero" style="margin:14px 16px">
-              <div class="hero-top">
-                <div class="avatar-l g-logo"></div>
-                <div class="hero-name">Google</div>
-              </div>
-              <div class="code-row">
-                <div class="code">558 031</div>
-                <div class="ring-sm" style="background:conic-gradient(from -90deg,#87B8E6 0%,#0067C0 55%,#E7EDF4 55% 100%)"><i>17</i></div>
-              </div>
+            <div class="hero" style="margin:16px">
+              <div class="hero-top"><div class="avatar-l"></div><div class="brand-text"><div class="hero-name">Google</div></div></div>
+              <div class="code-row"><div class="code-plain">558 031</div><div class="ring"><i>17</i></div></div>
+              <div class="copy">复制验证码</div>
             </div>
           </div>
 
@@ -426,107 +541,135 @@
               <h4>转发二维码</h4>
               <div class="qrbox"><div class="qrgrid"></div></div>
               <div class="qrtip">在另一台设备上扫码即可添加同一账号</div>
-              <div class="qrwarn">二维码等同于密钥，任何人扫到都能生成验证码。用完请立即关闭。</div>
-              <div style="width:100%;height:44px;border-radius:22px;background:#fff;border:1px solid #DCE3EB;color:var(--brand);font-size:15px;font-weight:500;display:grid;place-items:center">关闭</div>
+              <div class="qrwarn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3 2.6 19.5h18.8L12 3Z" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4.5M12 16.6v.4" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>为防止账号泄露，请勿截图、分享或转发。</span>
+              </div>
+              <div class="qrclose">关闭</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="cap">
-        <h3><span class="badge">3</span>转发二维码 · 行内入口，弹层带风险提示</h3>
+        <h3><span class="badge">4</span>转发二维码 · 风险提示居中</h3>
         <ul>
-          <li>入口是行内一行，不是全宽按钮——它不是主操作，和删除之间隔着备注。</li>
-          <li>弹层沿用现状：需身份认证后才生成、展示期间临时禁截屏、关闭即释放。</li>
-          <li>红字风险提示紧贴二维码下方，一句说清后果，不另开说明页。</li>
+          <li>弹层宽 <em>84%</em> 不变；琥珀色警示整体<em>水平居中</em>，与「下一组」等风险告知统一语气。</li>
+          <li>「关闭」与二维码同宽 <em>240</em>，比弹层内容略窄，对齐上下边界。</li>
+          <li>需身份认证后才生成、展示期间临时禁截屏、关闭即释放内存中的二维码。</li>
         </ul>
       </div>
     </div>
 
   </section>
 
-  <!-- ========== 特写 ========== -->
+  <!-- ========== 局部特写 ========== -->
   <section class="block">
     <div class="block-head">
       <h2>局部特写</h2>
       <span class="num-tag">DETAIL</span>
     </div>
-    <p class="lead">四件事拆开看：码与环的关系、信息行的顺序、备注卡的收敛、操作层级。</p>
+    <p class="lead">四件事拆开看：码与环与候补的层级、切换动效、信息行的节奏、操作收敛。</p>
 
     <div class="detail">
       <div class="dcard">
-        <div class="dtitle">Code Row</div>
-        <div class="dbody">
-          <div class="demo-code">416 902</div>
-          <div class="ring-sm" style="background:conic-gradient(from -90deg,#87B8E6 0%,#0067C0 76%,#E7EDF4 76% 100%)"><i>23</i></div>
-          <div class="ring-sm" style="background:conic-gradient(from -90deg,#87B8E6 0%,#0067C0 45%,#E7EDF4 45% 100%)"><i>14</i></div>
-          <div class="ring-sm" style="background:conic-gradient(from -90deg,#F0A094 0%,#E84026 11%,#FBE3DF 11% 100%)"><i style="color:#E84026">3</i></div>
-          <div class="demo-code" style="font-size:21px;letter-spacing:.03em">416 902 33</div>
+        <div class="dtitle">Hierarchy</div>
+        <div class="scale">
+          <div class="item"><b class="s-main">416 902</b><span>主码 42 / 品牌色</span></div>
+          <div class="item"><b class="s-next">816 305</b><span>下一组 15 / 三级色</span></div>
+          <div class="item"><b class="s-lb">下一组</b><span>标签 12 / 三级色</span></div>
         </div>
         <div class="dmeta">
-          码 <span class="spec">34</span> Semibold tabular · 6 位三三分段 · 8 位降 <span class="spec">29</span> 四四分段<br>
-          环 <span class="spec">56</span>·环宽 <span class="spec">4</span>（列表是 44 / 4，同一套只放大直径）<br>
-          渐变 <span class="spec">#87B8E6</span> → <span class="spec">#0067C0</span> · 轨道 <span class="spec">#E7EDF4</span><br>
-          尾段 <span class="spec">#F0A094</span> → <span class="spec">#E84026</span> · 轨道 <span class="spec">#FBE3DF</span> · 环内秒数 <span class="spec">13</span>
+          主码与下一组拉开 <span class="spec">27 号字差 + 2 个色阶</span>，一眼分清「现在抄哪个」<br>
+          候补行无底色、无边框、不可点，避免误认为输入框或第二个复制目标<br>
+          逐位槽宽 <span class="spec">27</span> · 槽高 <span class="spec">50</span> · 分组空 <span class="spec">11</span>；8 位降 <span class="spec">36</span> / 槽 <span class="spec">24×46</span>
+        </div>
+      </div>
+
+      <div class="dcard">
+        <div class="dtitle">Ring &amp; Avatar</div>
+        <div class="dbody" style="align-items:center">
+          <div class="ring"><i>23</i></div>
+          <div class="ring tail"><i>3</i></div>
+          <div class="avatar-l"></div>
+        </div>
+        <div class="dmeta">
+          环 <span class="spec">44 · 环宽 4 · 秒数 13</span>，与列表 <span class="spec">TOTPView_ListItem_Progress_size</span> 同源<br>
+          渐变 <span class="spec">#87B8E6 → #0A6FD8</span>、轨道 <span class="spec">#E7EDF4</span>；尾段 5 秒 <span class="spec">#F0A094 → #E84026</span><br>
+          头像 <span class="spec">56 · 圆角 12</span>，透明底 PNG 不套色块；素材 <span class="spec">192×192</span> 矢量重出，3× 屏放大到 56 仍清晰
         </div>
       </div>
 
       <div class="dcard">
         <div class="dtitle">Info Rows</div>
         <div class="dbody" style="align-items:stretch;gap:0">
-          <div style="display:flex;flex-direction:column;gap:14px;width:100%">
-            <div style="border:1px solid #EEF2F6;border-radius:14px;padding:2px 14px">
-              <div class="rows">
-                <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
-                <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
-              </div>
-            </div>
-            <div style="border:1px solid #EEF2F6;border-radius:14px;padding:2px 14px">
-              <div class="rows">
-                <div class="row"><span class="k">标题</span><span class="v dim">Google</span></div>
-                <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
-              </div>
+          <div style="border:1px solid #EEF2F6;border-radius:14px;padding:2px 18px;width:100%">
+            <div class="rows">
+              <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
+              <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
             </div>
           </div>
         </div>
         <div class="dmeta">
-          上：用户起过名字 · 下：留空，显示发行方并用次级色<br>
-          顺序 <span class="spec">标题 → 账号 → 参数 → 添加时间</span><br>
-          标题与“发行方”是两件事：标题是用户起的，发行方是二维码或手输带来的
+          标签 <span class="spec">14</span> 次级 / 值 <span class="spec">15</span> 主色 Medium，字号不硬拉大<br>
+          上下内边距 <span class="spec">13 → 16</span>、内边距 <span class="spec">18</span>、卡间距 <span class="spec">18</span><br>
+          标题留空则回落显示发行方，与其他值同样 15 Medium 主色，层级一致
         </div>
       </div>
 
       <div class="dcard">
-        <div class="dtitle">Note Card</div>
-        <div class="dbody" style="flex-direction:column;align-items:stretch;gap:0">
-          <div class="card" style="margin:0;box-shadow:none;border:1px solid #EEF2F6">
-            <div class="cardhead"><span class="t">备注</span></div>
-            <div class="note-body">备用恢复码存在公司保险柜第二层。2026-12 换过手机，旧手机已解绑。</div>
+        <div class="dtitle">More Menu</div>
+        <div class="dbody" style="align-items:stretch;gap:0">
+          <div class="menu" style="position:static;box-shadow:none;border:1px solid #EEF2F6;width:112px">
+            <div class="mi">编辑</div>
+            <div class="mi">转发二维码</div>
+            <div class="md"></div>
+            <div class="mi danger">删除账号</div>
           </div>
         </div>
         <div class="dmeta">
-          独立成卡，不并进信息行 · 正文 <span class="spec">14</span> / 行高 <span class="spec">1.72</span><br>
-          完整展示不折叠：备注上限 200 字（约 10 行），页面本身可滚动<br>
-          为空时显示占位 <span class="spec">#BFBFBF</span>，整卡不隐藏，避免布局跳变
+          宽 <span class="spec">112</span> · 圆角 <span class="spec">12</span> · 行高 <span class="spec">48</span> · 15 Medium<br>
+          删除置底标红，与 <span class="spec">WarningDialog</span> 的危险色同源<br>
+          页面只剩一个实心按钮（复制），所有低频与危险操作都收进这里
         </div>
       </div>
+    </div>
 
-      <div class="dcard">
-        <div class="dtitle">Action Hierarchy</div>
-        <div class="dbody" style="flex-direction:column;align-items:stretch;gap:10px">
-          <div class="link-row" style="margin:0;box-shadow:none;border:1px solid #EEF2F6">
-            <span class="ic">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="#8A94A3" stroke-width="1.8"/><path d="M13.5 17h7M17 13.5v7" stroke="#8A94A3" stroke-width="1.8" stroke-linecap="round"/></svg>
-            </span>
-            <span class="tx">转发二维码</span>
-            <span class="chev">›</span>
-          </div>
-          <div class="del">删除账号</div>
+    <div class="demo">
+      <div class="demo-left">
+        <div class="demo-title">Motion · Live Demo</div>
+        <div class="demo-stage">
+          <div class="wheel" id="demoWheel"></div>
+          <div class="ring" id="demoRing"><i id="demoSec">23</i></div>
         </div>
-        <div class="dmeta">
-          转发 = 行内入口 <span class="spec">52</span> 高，无底色，图标 <span class="spec">20</span> 灰<br>
-          删除 = 白底 + 1px 淡红边 + 红字，不用实心红<br>
-          复制 = 上半唯一蓝底按钮，页面只有它一个实心色块
+        <div class="demo-next"><span class="lb">下一组</span><span class="val" id="demoNext">816 305</span></div>
+        <div class="demo-actions">
+          <button class="btn" id="rollBtn">模拟周期切换</button>
+          <button class="btn ghost" id="tailBtn">预览尾段 5 秒</button>
+        </div>
+        <div class="demo-hint">
+          触发点：<span class="spec">remainInt === 1 && remainInt === timeStep</span>，与现有 <span class="spec">crossedBoundary</span> 判据一致<br>
+          时长 <span class="spec">240ms</span> · 同步翻转、无逐位延迟 · 未变位不动 · 结束瞬时复位不回弹
+        </div>
+      </div>
+      <div style="min-width:260px;flex:1">
+        <div class="demo-title">Frame by Frame</div>
+        <div class="frames">
+          <div class="frame">
+            <div class="ft">01 切换前</div>
+            <div class="fv"><div class="wheel" data-code="416902"></div></div>
+            <div class="fd">主码 416 902，下一组 816 305 静默待命</div>
+          </div>
+          <div class="frame">
+            <div class="ft">02 滚动中</div>
+            <div class="fv"><div class="wheel mid-roll" data-code="416902" data-next="816305"></div></div>
+            <div class="fd">仅第 1 / 4 / 6 位（4→8、9→3、2→5）滚动，其余静止</div>
+          </div>
+          <div class="frame">
+            <div class="ft">03 切换后</div>
+            <div class="fv"><div class="wheel" data-code="816305"></div></div>
+            <div class="fd">816 305 上位，下一组刷新为新的候补</div>
+          </div>
         </div>
       </div>
     </div>
@@ -538,40 +681,42 @@
       <h2>规格</h2>
       <span class="num-tag">SPEC</span>
     </div>
-    <p class="lead">字号走现有阶梯（19 / 17 / 15 / 14 / 13 / 12），验证码 34 是页面唯一的展示级大字。</p>
+    <p class="lead">字号沿用现有阶梯（12 / 13 / 14 / 15 / 17 / 18），主码 42 是页面唯一的展示级大字；下半不放大字号，靠间距与字重追平层次。</p>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th style="width:24%">位置</th><th style="width:32%">规格</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td class="k">导航标题</td><td>17 / Medium / 白字</td><td>标题 → 发行方 → 账号 的回落结果，超长省略</td></tr>
-          <tr><td class="k">品牌 logo</td><td>68 · 圆角 20 · 左上</td><td>与列表卡片同一套品牌素材，与发行方同行</td></tr>
-          <tr><td class="k">发行方</td><td>19 / Semibold / 主色</td><td>永远显示，空则回落到标题、再回落到账号</td></tr>
-          <tr><td class="k">验证码</td><td>34 / Semibold / 品牌色</td><td>6 位三三分段；8 位降 29 号四四分段；tabular 等宽</td></tr>
-          <tr><td class="k">倒计时环</td><td>直径 56 · 环宽 4</td><td>渐变与线宽沿用列表（44 / 4），只放大直径</td></tr>
-          <tr><td class="k">环内秒数</td><td>13 / Semibold / 同环色</td><td>尾段与环一起转红</td></tr>
-          <tr><td class="k">hero 卡</td><td>最小高 340 · 三段 space-between</td><td>内容少也不许挤在上半，按钮自然落到卡底</td></tr>
-          <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一蓝底按钮，纯文字不带图标</td></tr>
-          <tr><td class="k">信息行</td><td>标签 14 次级 / 值 15 主色</td><td>标题 → 账号 → 参数 → 添加时间，行间 .5px</td></tr>
-          <tr><td class="k">标题（留空）</td><td>值 14 / 次级色</td><td>回落显示发行方，用色差标出“这不是名字”</td></tr>
-          <tr><td class="k">备注卡</td><td>正文 14 / 行高 1.72</td><td>独立成卡，完整展示（上限 200 字）</td></tr>
-          <tr><td class="k">转发入口</td><td>高 52 · 图标 20 · 15 主色</td><td>行内，右侧 chevron</td></tr>
-          <tr><td class="k">删除按钮</td><td>高 48 · 圆角 24</td><td>白底 + 1px 淡红边 + 红字，确认后即时删除</td></tr>
+          <tr><td class="k">导航标题</td><td>17 / Medium / 白字</td><td>标题 → 发行方 → 账号 回落，右侧 ⋯ 更多图标</td></tr>
+          <tr><td class="k">品牌头像</td><td>56 · 圆角 12 · 透明底 · 左上</td><td>192×192 矢量源，3× 屏不虚化；不加色块，与发行方、账号同行</td></tr>
+          <tr><td class="k">发行方 / 账号</td><td>17 Medium / 12 secondaryText</td><td>发行方必显，空则回落；账号为空时不占位</td></tr>
+          <tr><td class="k">主验证码</td><td>42 / Semibold / brandPrimary</td><td>逐位滚轮槽 27×50；6 位三三分段、8 位 36 / 槽 24×46</td></tr>
+          <tr><td class="k">倒计时环</td><td>44 · 环宽 4 · 秒数 13</td><td>与列表 <span class="spec">TOTPView_ListItem_Progress_size</span> 同源，渐变与尾段判据共用</td></tr>
+          <tr><td class="k">下一组</td><td>「下一组」12 + 码 15 / tertiaryText</td><td>替补定位，无底色、不可点击；关闭时不缩 hero 高度</td></tr>
+          <tr><td class="k">切换动效</td><td>仅变化位同步上滚 · 240ms</td><td>无逐位延迟、结束不回弹；未变位不动</td></tr>
+          <tr><td class="k">hero 卡</td><td>最小高 310 · 内边距 24/18 · 固定间距 20</td><td>不用 SpaceBetween 摊空白；复制按钮始终沉底在拇指区</td></tr>
+          <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一实心按钮，点击主码区亦可复制</td></tr>
+          <tr><td class="k">信息行</td><td>标签 14 次级 / 值 15 主色 Medium</td><td>行上下内边距 16、卡内左右 18、卡间距 18，行间 .5px</td></tr>
+          <tr><td class="k">备注卡</td><td>标签 14 / 正文 15 · 行高 26 · 内边距 18</td><td>独立成卡，完整展示（上限 200 字），空时显示占位</td></tr>
+          <tr><td class="k">更多菜单</td><td>宽 112 · 圆角 12 · 行高 48 · 15 Medium</td><td>编辑 / 转发二维码 / 分割线 / 删除账号（红字）</td></tr>
+          <tr><td class="k">二维码弹层</td><td>宽 84% · 警示居中 · 关闭 240</td><td>琥珀色风险告知，关闭按钮与二维码同宽</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="sw">
-      <div class="swi"><i style="background:#0067C0"></i><span>#0067C0 brand</span></div>
+      <div class="swi"><i style="background:#0A6FD8"></i><span>#0A6FD8 brand</span></div>
       <div class="swi"><i style="background:#87B8E6"></i><span>#87B8E6 ring</span></div>
       <div class="swi"><i style="background:#E7EDF4"></i><span>#E7EDF4 track</span></div>
+      <div class="swi"><i style="background:#9AA0A6"></i><span>#9AA0A6 next</span></div>
+      <div class="swi"><i style="background:#B45309"></i><span>#B45309 hint</span></div>
       <div class="swi"><i style="background:#E84026"></i><span>#E84026 danger</span></div>
       <div class="swi"><i style="background:#F0A094"></i><span>#F0A094 ring-tail</span></div>
       <div class="swi"><i style="background:#FBE3DF"></i><span>#FBE3DF track-tail</span></div>
       <div class="swi"><i style="background:#1F2329"></i><span>#1F2329 ink</span></div>
       <div class="swi"><i style="background:#6B7280"></i><span>#6B7280 sub</span></div>
+      <div class="swi"><i style="background:#E8EAEE"></i><span>#E8EAEE line</span></div>
       <div class="swi"><i style="background:#F7F8FA"></i><span>#F7F8FA page</span></div>
-      <div class="swi"><i style="background:#E3E9F0"></i><span>#E3E9F0 line</span></div>
     </div>
   </section>
 
@@ -586,58 +731,147 @@
       <div class="note">
         <span class="n">01</span>
         <div>
-          <h4>品牌行挪到左上，是为了把中间腾给码</h4>
-          <p>原版把 logo、码、发行方、按钮全部垂直居中堆在一列，视觉重心在正中间，品牌反而成了装饰。改成<b>左上角一行「logo + 发行方」</b>之后，下面的码和环可以左对齐排进一行，整张卡从“海报”变成“读数面板”。</p>
+          <h4>空白不是靠压高度消掉的</h4>
+          <p>上半维持 <b>310 最小高</b>、块间距固定 20，剩余呼吸放在卡片上下；关掉「下一组」也不缩高，<b>复制按钮始终留在拇指区</b>，切换设置不跳动。元素上则用 56 头像与 42 主码把视觉填实，而不是塞进更多说明。</p>
         </div>
       </div>
-
       <div class="note">
         <span class="n">02</span>
         <div>
-          <h4>环不再圈住验证码，才谈得上和列表一致</h4>
-          <p>原版是 184 的环把码圈在中间，为了塞进去码只能压到 31 号，而且和列表那张 44 的小环完全两种语言。现在<b>环缩到 56 挪到码右侧</b>，渐变（<span class="spec">#87B8E6 → #0067C0</span>）和线宽（4）直接沿用列表那套，只有直径按详情页层级放大一档；码也因此能放到 34 号，读、抄都更快。</p>
+          <h4>主码与下一组必须拉开层级</h4>
+          <p>两组并排且字号接近时容易抄错。现在主码 <b>42 品牌色</b>、下一组 <b>15 三级灰</b>，差 27 号与 2 个色阶；滚轮只在周期边界滚动变化的数字位，呼应「下一组顶上来」的语义，不喧宾夺主。</p>
         </div>
       </div>
-
       <div class="note">
         <span class="n">03</span>
         <div>
-          <h4>标题排在账号前面</h4>
-          <p>看详情页的第一反应是“这是哪个账号”，而人脑先认的是<b>自己起的名字</b>（工作邮箱、备用号），再往下核对具体账号。标题在上、账号在下，符合从模糊到精确的顺序；两条都留着，因为改名之后仍要能核对是哪一个。</p>
+          <h4>环彻底与列表同源，不再各写一套</h4>
+          <p>详情页原来是 56、列表是 44，两套直径却共用渐变。现在统一到 <b>44 / 4 / 13</b>，直接读列表那组资源与 <span class="spec">ringGradient</span>，计时退到次要位置，权重回到品牌与验证码。</p>
         </div>
       </div>
-
       <div class="note">
         <span class="n">04</span>
         <div>
-          <h4>标题留空就显示发行方，用灰字说明它是回落值</h4>
-          <p>标题是可选字段。留空时这一行不能空着——直接填发行方（Google），但改用<b>次级色 14 号</b>，和用户真正起过的名字在色阶上分开。这样既满足了“不填也有东西看”，也不会让人误以为 Google 是他自己起的名字。</p>
+          <h4>上下同节奏，不出现「上大下挤」</h4>
+          <p>下半信息行刻意不放大字号，而是把行内边距 <b>13 → 16</b>、卡内 <b>16 → 18</b>、卡间距 <b>16 → 18</b>、备注行高 <b>24 → 26</b>，值文字加 Medium。核对字段依旧克制，但留白和分量接得住上半。</p>
         </div>
       </div>
-
       <div class="note">
         <span class="n">05</span>
         <div>
-          <h4>备注独立成卡，而不是子面板</h4>
-          <p>备注可能长到 200 字，塞进行高 46 的信息行会把整张卡撑变形。子面板要跳一次才看得到，<b>查看型页面多一跳不划算</b>——独立成卡、完整展示，字段有 200 字上限兜底，最多十行，不为它单独加折叠状态。</p>
+          <h4>编辑、转发、删除统一收进 ⋯ 菜单</h4>
+          <p>低频与危险操作不再占页面底部两行，主体只剩「看码 + 复制」一件事。<b>全页仅一个实心按钮（复制）</b>，删除在菜单内置底标红，并仍需二次身份认证，权重关系一眼清楚。</p>
         </div>
       </div>
-
       <div class="note">
         <span class="n">06</span>
         <div>
-          <h4>复制仍是唯一实心按钮，转发继续降级</h4>
-          <p>“转发二维码”原来和“删除”并排两个全宽按钮，视觉上像两个平级操作。它其实是个功能入口，不是操作，降成行内一行之后<b>页面只剩一个实心按钮（复制）和一个危险操作（删除）</b>，权重关系立刻清楚。</p>
+          <h4>风险提示用同一套琥珀色语气</h4>
+          <p>二维码弹层的「为防止账号泄露……」、口令设置后果提示、导入覆盖提示统一走 <b>警告图标 + 琥珀色 <span class="spec">warningHint</span></b>；二维码弹层内整体居中、关闭按钮与二维码同宽 240，与确认类弹窗的红色危险色分开。</p>
         </div>
       </div>
     </div>
   </section>
 
   <footer>
-    <span>OPEN AUTHENTICATOR · 账号详情页设计稿 v3</span>
+    <span>OPEN AUTHENTICATOR · 账号详情页设计稿 v4（终版）</span>
     <span>2026-12 · 对应 features/accounts · AccountDetail.ets</span>
   </footer>
 
 </div>
+
+<script>
+(function(){
+  const PAIRS = [
+    ['416902','816305'],['816305','273941'],['273941','590184'],
+    ['590184','047826'],['047826','731509'],['731509','416902']
+  ];
+  let idx = 0;
+  let tail = false;
+
+  function padGroup(code){ return code.length === 8 ? code.slice(0,4)+' '+code.slice(4) : code.slice(0,3)+' '+code.slice(3); }
+
+  function renderWheel(el, code, nextCode, animate){
+    const split = code.length === 8 ? 4 : 3;
+    el.classList.toggle('eight', code.length === 8);
+    el.innerHTML = '';
+    for (let i = 0; i < code.length; i++){
+      if (i === split) {
+        const gap = document.createElement('span');
+        gap.className = 'gap';
+        el.appendChild(gap);
+      }
+      const slot = document.createElement('span');
+      slot.className = 'slot';
+      const strip = document.createElement('span');
+      strip.className = 'strip';
+      const b = document.createElement('b');
+      b.textContent = code[i];
+      if (tail) b.className = 'warn';
+      strip.appendChild(b);
+      slot.appendChild(strip);
+      el.appendChild(slot);
+
+      if (animate && nextCode && nextCode[i] !== code[i]){
+        const b2 = document.createElement('b');
+        b2.textContent = nextCode[i];
+        if (tail) b2.className = 'warn';
+        strip.appendChild(b2);
+        void strip.offsetWidth;
+        strip.style.transition = 'transform 240ms cubic-bezier(.22,1,.36,1)';
+        strip.style.transform = 'translateY(-50%)';
+        setTimeout(function(){ strip.style.transition = ''; strip.style.transform = ''; }, 420 + i * 20);
+      }
+    }
+  }
+
+  document.querySelectorAll('[data-code]').forEach(function(el){
+    const code = el.getAttribute('data-code');
+    const next = el.getAttribute('data-next');
+    renderWheel(el, code, null, false);
+    if (next){
+      let di = 0;
+      el.querySelectorAll('.slot').forEach(function(s){
+        const i = di++;
+        if (next[i] !== code[i]){
+          const strip = s.querySelector('.strip');
+          const b = document.createElement('b');
+          b.textContent = next[i];
+          strip.appendChild(b);
+          strip.style.transform = 'translateY(-25%)';
+        }
+      });
+    }
+  });
+  renderWheel(document.getElementById('phoneWheel'), '416902', null, false);
+
+  const demoWheel = document.getElementById('demoWheel');
+  const demoNext = document.getElementById('demoNext');
+  const demoRing = document.getElementById('demoRing');
+  const demoSec = document.getElementById('demoSec');
+  renderWheel(demoWheel, PAIRS[idx][0], null, false);
+
+  function roll(){
+    const from = PAIRS[idx][0];
+    const to = PAIRS[idx][1];
+    renderWheel(demoWheel, from, to, true);
+    setTimeout(function(){
+      idx = (idx + 1) % PAIRS.length;
+      renderWheel(demoWheel, PAIRS[idx][0], null, false);
+      demoNext.textContent = padGroup(PAIRS[idx][1]);
+      demoSec.textContent = '30';
+      demoRing.classList.remove('tail');
+    }, 320);
+  }
+  document.getElementById('rollBtn').addEventListener('click', roll);
+  document.getElementById('tailBtn').addEventListener('click', function(){
+    tail = !tail;
+    demoRing.classList.toggle('tail', tail);
+    demoSec.textContent = tail ? '3' : '23';
+    renderWheel(demoWheel, PAIRS[idx][0], null, false);
+    this.textContent = tail ? '恢复常态' : '预览尾段 5 秒';
+  });
+})();
+</script>
 </body>
 </html>

@@ -45,9 +45,10 @@ import { ringGradient, ringTextColor } from "../common/TotpRing";
 const TAG: string = "AccountDetail";
 const AUTH_SUCCESS: number = 12500000;
 const QR_SIZE: number = 400;
-const RING_SIZE: number = 56;
-// 详情页内容少，头像放大一档撑住版面
-const AVATAR_SIZE: number = 68;
+// 品牌素材 192×192，56vp 在 3× 屏仍不放大，与 42 主码构成上半视觉重心
+const AVATAR_SIZE: number = 56;
+const SLOT_HEIGHT_6: number = 50;
+const SLOT_HEIGHT_8: number = 46;
 // 更多菜单按 Material 3 最小宽度取 112，两字动词够放又不显空
 const MENU_WIDTH: number = 112;
 // 尾段剩余秒数进入该阈值时，环与秒数转警示色
@@ -82,6 +83,13 @@ export struct AccountDetail {
   @State showQr: boolean = false;
   @State showMenu: boolean = false;
   @State qrPixelMap: image.PixelMap | undefined = undefined;
+  // 周期切换时的逐位滚轮：仅变化的数字位向上滚一格
+  @State rollFrom: string = '';
+  @State rollTo: string = '';
+  @State rollOffset: number = 0;
+  @State rolling: boolean = false;
+  private rollStartTimerId: number = -1;
+  private rollEndTimerId: number = -1;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
@@ -193,10 +201,6 @@ export struct AccountDetail {
     return issuer.length > 0 ? issuer : this.displayName();
   }
 
-  private hasTitle(): boolean {
-    return (this.item.note ?? "").trim().length > 0;
-  }
-
   private formatParams(): string {
     const digitUnit: string = getStringSafe(this.context, $r('app.string.ManualAdd_digitUnit'), "");
     const secondUnit: string = getStringSafe(this.context, $r('app.string.ManualAdd_secondUnit'), "");
@@ -208,12 +212,55 @@ export struct AccountDetail {
     return matchSite(this.brandLabel());
   }
 
+  private slotHeight(): number {
+    return this.item.digit === 8 ? SLOT_HEIGHT_8 : SLOT_HEIGHT_6;
+  }
+
+  private codeFontSize(): number {
+    return this.item.digit === 8 ? 36 : 42;
+  }
+
+  private slotWidth(): number {
+    return this.item.digit === 8 ? 24 : 27;
+  }
+
+  private clearRollTimers(): void {
+    if (this.rollStartTimerId !== -1) {
+      clearTimeout(this.rollStartTimerId);
+      this.rollStartTimerId = -1;
+    }
+    if (this.rollEndTimerId !== -1) {
+      clearTimeout(this.rollEndTimerId);
+      this.rollEndTimerId = -1;
+    }
+  }
+
+  private startRoll(from: string, to: string): void {
+    this.clearRollTimers();
+    this.rollFrom = from;
+    this.rollTo = to;
+    this.rollOffset = 0;
+    this.rolling = true;
+    this.rollStartTimerId = setTimeout(() => {
+      this.rollOffset = -this.slotHeight();
+    }, 16);
+    this.rollEndTimerId = setTimeout(() => {
+      // 结束时不带动画复位，避免回弹闪烁
+      this.rolling = false;
+      this.rollOffset = 0;
+    }, 300);
+  }
+
   // 环与秒数共用同一颜色判据：尾段转红，其余走品牌色
-  private generate(): void {
+  private generate(withRoll: boolean = false): void {
     const epoch: number = Math.floor(Date.now() / 1000);
+    const previous: string = this.code;
     GenerateTOTP(this.item.secret, this.item.digit, this.item.timeStep, this.item.algorithm, epoch)
       .then((result) => {
         this.code = result.code;
+        if (withRoll && previous.length === result.code.length && previous !== result.code) {
+          this.startRoll(previous, result.code);
+        }
       })
       .catch((e: BusinessError) => {
         this.logger.error(Constants.DOMAIN, TAG, "GenerateTOTP fatal: %{public}s", e.message);
@@ -249,7 +296,7 @@ export struct AccountDetail {
         this.remainValue = remain;
         this.remainInt = remainInt;
         if (crossedBoundary) {
-          this.generate();
+          this.generate(true);
         }
       }, 50);
     } catch (e) {
@@ -262,6 +309,7 @@ export struct AccountDetail {
       clearInterval(this.timerId);
       this.timerId = -1;
     }
+    this.clearRollTimers();
     this.releaseQr();
   }
 
@@ -473,73 +521,136 @@ export struct AccountDetail {
     .justifyContent(FlexAlign.Start)
   }
 
+  @Builder
+  DigitSlot(digit: string, index: number) {
+    Stack() {
+      Column() {
+        Text(digit)
+          .fontSize(this.codeFontSize())
+          .fontWeight(600)
+          .fontColor($r('app.color.brandPrimary'))
+          .height(this.slotHeight())
+          .lineHeight(this.slotHeight())
+
+        if (this.rolling) {
+          Text(this.rollTo[index] ?? digit)
+            .fontSize(this.codeFontSize())
+            .fontWeight(600)
+            .fontColor($r('app.color.brandPrimary'))
+            .height(this.slotHeight())
+            .lineHeight(this.slotHeight())
+        }
+      }
+      .translate({
+        y: this.rolling && this.rollFrom[index] !== this.rollTo[index] ? this.rollOffset : 0
+      })
+      .animation(this.rolling ? { duration: 240, curve: Curve.EaseOut } : { duration: 0 })
+    }
+    .width(this.slotWidth())
+    .height(this.slotHeight())
+    .clip(true)
+  }
+
+  @Builder
+  CodeWheel() {
+    Row() {
+      ForEach((this.rolling ? this.rollFrom : this.code).split(''), (digit: string, index: number) => {
+        Row() {
+          if (index === (this.item.digit === 8 ? 4 : 3)) {
+            Row().width(11)
+          }
+          this.DigitSlot(digit, index)
+        }
+      }, (digit: string, index: number) => `${index}`)
+    }
+    .alignItems(VerticalAlign.Center)
+    .layoutWeight(1)
+  }
+
   build() {
     NavDestination() {
       Stack() {
         Column() {
           Scroll() {
-            Column({ space: 16 }) {
-              // 上半：品牌行靠左上，码与环并排——这页内容不多，版面留给呼吸
+            Column({ space: 18 }) {
+              // 上半：信息块内部固定间距 20，SpaceBetween 只落在码区与按钮之间，按钮始终沉底
               Column() {
-                Row() {
-                  BrandAvatar({ label: this.brandLabel(), avatarSize: AVATAR_SIZE })
+                Column({ space: 20 }) {
+                  Row() {
+                    BrandAvatar({ label: this.brandLabel(), avatarSize: AVATAR_SIZE })
 
-                  Text(this.brandLabel())
-                    .fontSize(19)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.primaryText'))
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    Column() {
+                      Text(this.brandLabel())
+                        .fontSize($r('app.float.fontTitle'))
+                        .fontWeight(FontWeight.Medium)
+                        .fontColor($r('app.color.primaryText'))
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+                      if (this.item.account.length > 0) {
+                        Text(this.item.account)
+                          .fontSize($r('app.float.fontCaption'))
+                          .fontColor($r('app.color.secondaryText'))
+                          .maxLines(1)
+                          .textOverflow({ overflow: TextOverflow.Ellipsis })
+                          .margin({ top: 2 })
+                      }
+                    }
                     .layoutWeight(1)
-                    .margin({ left: 14 })
-                }
-                .width("100%")
-                .alignItems(VerticalAlign.Center)
-
-                // 码左对齐放大，环只留剩余秒数，与列表卡同一套渐变与线宽
-                Row() {
-                  Text(this.formatCode(this.code))
-                    .fontSize(this.item.digit === 8 ? 30 : 34)
-                    .fontWeight(600)
-                    .fontColor($r('app.color.brandPrimary'))
-                    .letterSpacing(1.6)
-                    .maxLines(1)
-                    .layoutWeight(1)
-
-                  Stack({ alignContent: Alignment.Center }) {
-                    Progress({ value: this.remainValue, total: this.item.timeStep, type: ProgressType.Ring })
-                      .color(ringGradient(this.remainInt))
-                      .style({ strokeWidth: 4, shadow: false, enableScanEffect: false })
-                      .width(RING_SIZE)
-                      .height(RING_SIZE)
-
-                    Text(`${this.remainInt}`)
-                      .fontSize($r('app.float.fontLabel'))
-                      .fontWeight(FontWeight.Medium)
-                      .fontColor(ringTextColor(this.remainInt))
-                  }
-                  .width(RING_SIZE)
-                  .height(RING_SIZE)
-                  .margin({ left: 12 })
-                }
-                .width("100%")
-                .alignItems(VerticalAlign.Center)
-
-                if (this.showNextCode && this.nextCode.length > 0) {
-                  Row({ space: 8 }) {
-                    Text($r('app.string.AccountDetail_nextLabel'))
-                      .fontSize($r('app.float.fontCaption'))
-                      .fontColor($r('app.color.tertiaryText'))
-
-                    Text(this.formatCode(this.nextCode))
-                      .fontSize(18)
-                      .fontWeight(FontWeight.Medium)
-                      .fontColor($r('app.color.tertiaryText'))
-                      .letterSpacing(1.2)
+                    .alignItems(HorizontalAlign.Start)
+                    .margin({ left: 12 })
                   }
                   .width("100%")
                   .alignItems(VerticalAlign.Center)
+
+                  Column({ space: 20 }) {
+                  // 主码逐位滚轮，环与列表卡完全同源（44 / 4 / 13）
+                  Row() {
+                    this.CodeWheel()
+
+                    Stack({ alignContent: Alignment.Center }) {
+                      Progress({ value: this.remainValue, total: this.item.timeStep, type: ProgressType.Ring })
+                        .color(ringGradient(this.remainInt))
+                        .style({
+                          strokeWidth: $r('app.float.TOTPView_ListItem_Progress_strokeWidth'),
+                          shadow: false,
+                          enableScanEffect: false
+                        })
+                        .width($r('app.float.TOTPView_ListItem_Progress_size'))
+                        .height($r('app.float.TOTPView_ListItem_Progress_size'))
+
+                      Text(`${this.remainInt}`)
+                        .fontSize($r('app.float.TOTPView_ListItem_Progress_fontsize'))
+                        .fontWeight(FontWeight.Medium)
+                        .fontColor(ringTextColor(this.remainInt))
+                    }
+                    .width($r('app.float.TOTPView_ListItem_Progress_size'))
+                    .height($r('app.float.TOTPView_ListItem_Progress_size'))
+                    .margin({ left: 12 })
+                  }
+                  .width("100%")
+                  .alignItems(VerticalAlign.Center)
+
+                  // 下一组是替补项：小字、三级色、不可点击
+                  if (this.showNextCode && this.nextCode.length > 0) {
+                    Row({ space: 10 }) {
+                      Text($r('app.string.AccountDetail_nextLabel'))
+                        .fontSize($r('app.float.fontCaption'))
+                        .fontColor($r('app.color.tertiaryText'))
+
+                      Text(this.formatCode(this.nextCode))
+                        .fontSize($r('app.float.fontEmphasis'))
+                        .fontWeight(FontWeight.Medium)
+                        .fontColor($r('app.color.tertiaryText'))
+                        .letterSpacing(1.2)
+                    }
+                    .width("100%")
+                    .alignItems(VerticalAlign.Center)
+                  }
+                  }
+                  .width("100%")
                 }
+                .width("100%")
 
                 AppButton({
                   label: $r('app.string.AccountDetail_copy'),
@@ -552,9 +663,9 @@ export struct AccountDetail {
                   .width("100%")
               }
               .width("100%")
-              .constraintSize({ minHeight: 340 })
+              .constraintSize({ minHeight: 310 })
               .justifyContent(FlexAlign.SpaceBetween)
-              .padding({ left: 18, right: 18, top: 26, bottom: 24 })
+              .padding({ left: 18, right: 18, top: 24, bottom: 24 })
               .borderRadius($r('app.float.BorderRadius'))
               .backgroundColor(Color.White)
               .alignItems(HorizontalAlign.Start)
@@ -568,15 +679,16 @@ export struct AccountDetail {
                     .width(76)
 
                   Text(this.displayName())
-                    .fontSize(this.hasTitle() ? 15 : 14)
-                    .fontColor(this.hasTitle() ? $r('app.color.primaryText') : $r('app.color.secondaryText'))
+                    .fontSize($r('app.float.fontEmphasis'))
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.primaryText'))
                     .layoutWeight(1)
                     .maxLines(3)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
                 }
                 .width("100%")
                 .alignItems(VerticalAlign.Top)
-                .padding({ top: 13, bottom: 13 })
+                .padding({ top: 16, bottom: 16 })
 
                 Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
@@ -589,6 +701,7 @@ export struct AccountDetail {
 
                     Text(this.siteDomain())
                       .fontSize($r('app.float.fontEmphasis'))
+                      .fontWeight(FontWeight.Medium)
                       .fontColor($r('app.color.brandPrimary'))
                       .layoutWeight(1)
                       .maxLines(1)
@@ -596,7 +709,7 @@ export struct AccountDetail {
                   }
                   .width("100%")
                   .alignItems(VerticalAlign.Top)
-                  .padding({ top: 13, bottom: 13 })
+                  .padding({ top: 16, bottom: 16 })
                   .onClick(() => {
                     this.jumpToApp.browser(`https://${this.siteDomain()}`);
                   })
@@ -612,6 +725,7 @@ export struct AccountDetail {
 
                   Text(this.valueOrEmpty(this.item.account))
                     .fontSize($r('app.float.fontEmphasis'))
+                    .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.primaryText'))
                     .layoutWeight(1)
                     .maxLines(3)
@@ -619,7 +733,7 @@ export struct AccountDetail {
                 }
                 .width("100%")
                 .alignItems(VerticalAlign.Top)
-                .padding({ top: 13, bottom: 13 })
+                .padding({ top: 16, bottom: 16 })
 
                 Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
@@ -631,6 +745,7 @@ export struct AccountDetail {
 
                   Text(this.formatParams())
                     .fontSize($r('app.float.fontEmphasis'))
+                    .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.primaryText'))
                     .layoutWeight(1)
                     .maxLines(3)
@@ -638,7 +753,7 @@ export struct AccountDetail {
                 }
                 .width("100%")
                 .alignItems(VerticalAlign.Top)
-                .padding({ top: 13, bottom: 13 })
+                .padding({ top: 16, bottom: 16 })
 
                 Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
@@ -650,6 +765,7 @@ export struct AccountDetail {
 
                   Text(this.formatTime(this.item.createdAt))
                     .fontSize($r('app.float.fontEmphasis'))
+                    .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.primaryText'))
                     .layoutWeight(1)
                     .maxLines(2)
@@ -657,27 +773,27 @@ export struct AccountDetail {
                 }
                 .width("100%")
                 .alignItems(VerticalAlign.Top)
-                .padding({ top: 13, bottom: 13 })
+                .padding({ top: 16, bottom: 16 })
               }
               .width("100%")
-              .padding({ left: 16, right: 16, top: 2, bottom: 2 })
+              .padding({ left: 18, right: 18, top: 2, bottom: 2 })
               .borderRadius($r('app.float.BorderRadius'))
               .backgroundColor(Color.White)
 
               // 备注：唯一可能很长的字段，独立成卡，不挤进信息行
-              Column({ space: 8 }) {
+              Column({ space: 10 }) {
                 Text($r('app.string.AccountDetail_remark'))
                   .fontSize($r('app.float.fontBody'))
                   .fontColor($r('app.color.secondaryText'))
 
                 Text(this.valueOrEmpty(this.item.remark))
-                  .fontSize($r('app.float.fontBody'))
+                  .fontSize($r('app.float.fontEmphasis'))
                   .fontColor($r('app.color.primaryText'))
-                  .lineHeight(24)
+                  .lineHeight(26)
                   .width("100%")
               }
               .width("100%")
-              .padding(16)
+              .padding(18)
               .borderRadius($r('app.float.BorderRadius'))
               .backgroundColor(Color.White)
               .alignItems(HorizontalAlign.Start)
@@ -725,7 +841,8 @@ export struct AccountDetail {
                   this.closeQr();
                 }
               })
-                .width('88%')
+                // 与二维码同宽，仍窄于弹层内容宽
+                .width(240)
             }
             .width("84%")
             .padding(20)

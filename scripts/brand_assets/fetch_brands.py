@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 采集品牌 Logo 素材并统一合成 96×96 透明底 PNG 到 accounts media。
+# 采集品牌 Logo 素材并统一合成 192×192 透明底 PNG 到 accounts media。
 #   color 组：thesvg 多色官方图标，保留品牌原色，不注入单色；
 #   mono  组：Simple Icons / Font Awesome 单色图标，注入品牌色。
 # 用法：
@@ -128,10 +128,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SVG_DIR = os.path.join(HERE, "svg")
 MEDIA = os.path.abspath(os.path.join(HERE, "..", "..", "features", "accounts",
                                        "src", "main", "resources", "base", "media"))
-SIZE = 96          # 画布边长
-PADDING = 5       # 四周安全边距，图标最大边长 = SIZE - 2*PADDING
+SIZE = 192         # 画布边长（2× 于列表 44vp，适配高分屏与更大头像）
+PADDING = 10      # 四周安全边距，图标最大边长 = SIZE - 2*PADDING
 INNER = SIZE - 2 * PADDING
-RENDER = 256      # 先按高分辨率转位图，裁剪透明边距后再缩放，边缘更平滑
+RENDER = 512      # 先按高分辨率转位图，裁剪透明边距后再缩放，边缘更平滑
 
 os.makedirs(SVG_DIR, exist_ok=True)
 os.makedirs(MEDIA, exist_ok=True)

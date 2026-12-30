@@ -2,9 +2,9 @@
 """
 统一规整品牌图标 PNG 的四周留白。
 
-现有素材为 96x96 透明底，图形紧贴 bbox 边缘（边距仅 5px），在小头像圆角
+现有素材为 192x192 透明底，按 fetch_brands 的 10px 安全边距出图；在小头像圆角
 裁切下外角容易被蹭到。本脚本裁出图形内容，等比缩放到四周保留统一安全边距，
-再居中贴回 96x96 透明画布，使圆角只切在透明留白区。
+再居中贴回 192x192 透明画布，使圆角只切在透明留白区。
 
 仅处理 features/accounts 模块 media 下的 brand_*.png，不改动 SVG 源。
 """
@@ -13,8 +13,8 @@ import glob
 import os
 from PIL import Image
 
-CANVAS = 96
-PADDING = 11  # 目标四周安全边距（px），圆角裁切落在透明区内
+CANVAS = 192
+PADDING = 22  # 目标四周安全边距（px），圆角裁切落在透明区内
 
 MEDIA_DIR = os.path.join(
     os.path.dirname(__file__),
