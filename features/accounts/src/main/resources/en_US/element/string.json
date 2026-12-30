@@ -1,6 +1,10 @@
 {
   "string": [
     {
+      "name": "AccountDetail_site",
+      "value": "Website"
+    },
+    {
       "name": "NoAccount_content",
       "value": "No accounts yet"
     },

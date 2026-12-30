@@ -1,6 +1,10 @@
 {
   "string": [
     {
+      "name": "AccountDetail_site",
+      "value": "网址"
+    },
+    {
       "name": "NoAccount_content",
       "value": "还没有账号"
     },

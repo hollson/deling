@@ -31,6 +31,7 @@ import {
   showToastOptionsSafe,
   showErrorToast,
   isManualItem,
+  JumpToApp,
   ErrorCode
 } from "utils";
 import { GenerateTOTP, GetTOTPRemainFloat } from "totp";
@@ -38,7 +39,7 @@ import { AppButton, BackButton, WarningDialog } from "ui";
 import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
-import { extractIssuer } from "../common/BrandLogo";
+import { extractIssuer, matchSite } from "../common/BrandLogo";
 import { ringGradient, ringTextColor } from "../common/TotpRing";
 
 const TAG: string = "AccountDetail";
@@ -78,6 +79,7 @@ export struct AccountDetail {
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
+  private jumpToApp = new JumpToApp(this.context);
   private settings: SettingsStore = SettingsStore.get(this.context);
   private store: SecretStore = SecretStore.get(this.context);
   private timerId: number = -1;
@@ -189,6 +191,11 @@ export struct AccountDetail {
     const digitUnit: string = getStringSafe(this.context, $r('app.string.ManualAdd_digitUnit'), "");
     const secondUnit: string = getStringSafe(this.context, $r('app.string.ManualAdd_secondUnit'), "");
     return `TOTP · ${this.item.digit} ${digitUnit} · ${this.item.timeStep} ${secondUnit} · ${this.item.algorithm}`;
+  }
+
+  // 官网只从品牌表取，匹配不到就不显示，避免猜错域名
+  private siteDomain(): string {
+    return matchSite(this.brandLabel());
   }
 
   // 环与秒数共用同一颜色判据：尾段转红，其余走品牌色
@@ -485,6 +492,30 @@ export struct AccountDetail {
                 .padding({ top: 13, bottom: 13 })
 
                 Divider().strokeWidth(0.5).color($r('app.color.divider'))
+
+                if (this.siteDomain().length > 0) {
+                  Row() {
+                    Text($r('app.string.AccountDetail_site'))
+                      .fontSize($r('app.float.fontBody'))
+                      .fontColor($r('app.color.secondaryText'))
+                      .width(76)
+
+                    Text(this.siteDomain())
+                      .fontSize($r('app.float.fontEmphasis'))
+                      .fontColor($r('app.color.brandPrimary'))
+                      .layoutWeight(1)
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  }
+                  .width("100%")
+                  .alignItems(VerticalAlign.Top)
+                  .padding({ top: 13, bottom: 13 })
+                  .onClick(() => {
+                    this.jumpToApp.browser(`https://${this.siteDomain()}`);
+                  })
+
+                  Divider().strokeWidth(0.5).color($r('app.color.divider'))
+                }
 
                 Row() {
                   Text($r('app.string.AccountDetail_param'))

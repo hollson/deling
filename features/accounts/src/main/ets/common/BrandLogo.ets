@@ -133,6 +133,45 @@ export const BRAND_LIST: BrandEntry[] = [
 ];
 
 /**
+ * 品牌官网：resource → 域名，仅收录可确认的官方站点；未收录不展示，避免指错。
+ */
+export const BRAND_SITES: Record<string, string> = {
+  'brand_google': 'google.com', 'brand_microsoft': 'microsoft.com', 'brand_apple': 'apple.com',
+  'brand_facebook': 'facebook.com', 'brand_instagram': 'instagram.com', 'brand_x': 'x.com',
+  'brand_linkedin': 'linkedin.com', 'brand_reddit': 'reddit.com', 'brand_telegram': 'telegram.org',
+  'brand_discord': 'discord.com', 'brand_slack': 'slack.com', 'brand_spotify': 'spotify.com',
+  'brand_yahoo': 'yahoo.com', 'brand_firefox': 'mozilla.org', 'brand_mailru': 'mail.ru',
+  'brand_yandex': 'yandex.com', 'brand_notion': 'notion.so', 'brand_zoom': 'zoom.us',
+  'brand_dropbox': 'dropbox.com', 'brand_pinterest': 'pinterest.com', 'brand_tiktok': 'tiktok.com',
+  'brand_line': 'line.me', 'brand_wechat': 'weixin.qq.com', 'brand_weibo': 'weibo.com',
+  'brand_bilibili': 'bilibili.com', 'brand_zhihu': 'zhihu.com', 'brand_baidu': 'baidu.com',
+  'brand_xiaomi': 'mi.com', 'brand_alipay': 'alipay.com',
+  'brand_github': 'github.com', 'brand_gitlab': 'gitlab.com', 'brand_bitbucket': 'bitbucket.org',
+  'brand_docker': 'docker.com', 'brand_aws': 'aws.amazon.com', 'brand_amazon': 'amazon.com',
+  'brand_azure': 'azure.microsoft.com', 'brand_gcp': 'cloud.google.com', 'brand_cloudflare': 'cloudflare.com',
+  'brand_aliyun': 'aliyun.com', 'brand_tencentcloud': 'cloud.tencent.com', 'brand_huaweicloud': 'huaweicloud.com',
+  'brand_okta': 'okta.com', 'brand_salesforce': 'salesforce.com', 'brand_digitalocean': 'digitalocean.com',
+  'brand_vercel': 'vercel.com', 'brand_netlify': 'netlify.com', 'brand_jira': 'atlassian.com',
+  'brand_asana': 'asana.com', 'brand_gitee': 'gitee.com', 'brand_heroku': 'heroku.com',
+  'brand_supabase': 'supabase.com', 'brand_mongodb': 'mongodb.com', 'brand_redis': 'redis.io',
+  'brand_npm': 'npmjs.com', 'brand_jetbrains': 'jetbrains.com', 'brand_pypi': 'pypi.org',
+  'brand_hetzner': 'hetzner.com', 'brand_render': 'render.com', 'brand_backblaze': 'backblaze.com',
+  'brand_vultr': 'vultr.com', 'brand_neon': 'neon.tech', 'brand_planetscale': 'planetscale.com',
+  'brand_railway': 'railway.app', 'brand_elastic': 'elastic.co', 'brand_snowflake': 'snowflake.com',
+  'brand_databricks': 'databricks.com', 'brand_datadog': 'datadoghq.com', 'brand_sentry': 'sentry.io',
+  'brand_openai': 'openai.com', 'brand_deepseek': 'deepseek.com', 'brand_claude': 'claude.ai',
+  'brand_kimi': 'kimi.com', 'brand_zhipu': 'zhipuai.cn', 'brand_qwen': 'tongyi.aliyun.com',
+  'brand_doubao': 'doubao.com',
+  'brand_coinbase': 'coinbase.com', 'brand_binance': 'binance.com', 'brand_kraken': 'kraken.com',
+  'brand_kucoin': 'kucoin.com', 'brand_cryptocom': 'crypto.com', 'brand_paypal': 'paypal.com',
+  'brand_stripe': 'stripe.com', 'brand_shopify': 'shopify.com', 'brand_bitwarden': 'bitwarden.com',
+  'brand_1password': '1password.com', 'brand_lastpass': 'lastpass.com', 'brand_proton': 'proton.me',
+  'brand_tutanota': 'tutanota.com', 'brand_fastmail': 'fastmail.com', 'brand_nordpass': 'nordpass.com',
+  'brand_dashlane': 'dashlane.com', 'brand_twitch': 'twitch.tv', 'brand_epic': 'epicgames.com',
+  'brand_xbox': 'xbox.com', 'brand_playstation': 'playstation.com', 'brand_nintendo': 'nintendo.com',
+};
+
+/**
  * 品牌素材静态映射：resource → 图片资源。
  * 仅收录 media 目录已存在的 brand_xxx.png；未命中映射时回退兜底头像（色块 + 首字母）。
  */
@@ -285,6 +324,12 @@ export function matchBrand(label: string): BrandEntry | null {
     }
   }
   return null;
+}
+
+/** 品牌官网域名，未命中或未收录返回空串；调用方据此决定是否展示 */
+export function matchSite(label: string): string {
+  const brand: BrandEntry | null = matchBrand(label);
+  return brand ? (BRAND_SITES[brand.resource] ?? '') : '';
 }
 
 /** 候选展示名：取首个关键词并首字母大写，与 matchBrand 用的是同一份关键词表 */
