@@ -15,6 +15,7 @@
  */
 
 import { scanBarcode, scanCore } from "@kit.ScanKit";
+import { BusinessError } from "@kit.BasicServicesKit";
 import { Logger } from "./Logger";
 import { ProcessSecret, ISecretParams } from "./ProcessSecret"
 import { Constants } from "../common/Constants"
@@ -27,7 +28,10 @@ interface IScanParam {
   SecretParams: ISecretParams;
 }
 
-export async function CatchSecretByScan(context: Context): Promise<IScanParam> {
+/** 用户没扫就退出：扫码页正常关闭，调用方按取消处理，不报错 */
+const SCAN_CANCELED: number = 1000500002;
+
+export async function CatchSecretByScan(context: Context): Promise<IScanParam | undefined> {
   const logger = new Logger();
   hilog.info(Constants.DOMAIN, TAG, "CatchSecretByScan Start")
 
@@ -52,6 +56,11 @@ export async function CatchSecretByScan(context: Context): Promise<IScanParam> {
     logger.info(Constants.DOMAIN, TAG, "CatchSecretByScan Succeed")
     return { raw: result.originalValue, SecretParams: params };
   } catch (e) {
+    // 取消是用户主动退出，不是故障：返回 undefined 由调用方静默返回
+    if ((e as BusinessError).code === SCAN_CANCELED) {
+      logger.info(Constants.DOMAIN, TAG, "CatchSecretByScan canceled")
+      return undefined;
+    }
     logger.error(Constants.DOMAIN, TAG, "CatchSecretByScan Fatal: %{public}s", String(e))
     throw new Error(`CatchSecretByScan: ${e}`);
   }

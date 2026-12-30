@@ -260,6 +260,10 @@ struct Index {
   private async addTOTPKeyByScan(): Promise<void> {
     try {
       const scanned = await CatchSecretByScan(this.context);
+      // 扫码页直接退出算取消，什么都不提示
+      if (!scanned) {
+        return;
+      }
       const secretParam = scanned.SecretParams;
       const item: ISecretItem = {
         type: "normal",
@@ -278,7 +282,7 @@ struct Index {
       this.pathStack.pushPath({ name: "AccountForm", param: param });
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "addTOTPKeyByScan failed: %{public}s", String(e));
-      showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.DATA_WRITE_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.SCAN_FAILED);
     }
   }
 
