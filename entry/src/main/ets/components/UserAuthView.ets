@@ -15,7 +15,7 @@
  */
 
 import { AppButton } from "ui";
-import { UserAuth, getStringSafe } from "utils"
+import { UserAuth, getStringSafe, SettingsKeys, SettingsStore } from "utils"
 
 const CONTAINER_SIZE: string = '100%';
 const LOGO_SIZE: number = 120;
@@ -36,11 +36,16 @@ export struct UserAuthView {
     this.authenticating = true;
     const hostContext = this.getUIContext().getHostContext() as Context;
     const authTitle: string = getStringSafe(hostContext, $r('app.string.UserAuth_title'));
-    UserAuth(authTitle, hostContext).then((result) => {
-      this.authenticating = false;
-      if (result === 12500000) {
-        this.login = true
-      }
+    const settings: SettingsStore = SettingsStore.get(hostContext);
+    settings.getBool(SettingsKeys.PIN_UNLOCK, false).then((pinOnly: boolean) => {
+      UserAuth(authTitle, hostContext, pinOnly).then((result) => {
+        this.authenticating = false;
+        if (result === 12500000) {
+          this.login = true
+        }
+      }).catch(() => {
+        this.authenticating = false;
+      })
     }).catch(() => {
       this.authenticating = false;
     })

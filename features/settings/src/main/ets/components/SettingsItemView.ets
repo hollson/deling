@@ -32,6 +32,7 @@ const DEVELOPER_SETTING_KEYS: Array<string> = ["language", SettingsKeys.BLOCK_SC
 
 interface SettingsTitleMap {
   auth: Resource;
+  pinUnlock: Resource;
   hideCode: Resource;
   showNextCode: Resource;
   importExport: Resource;
@@ -46,6 +47,7 @@ interface SettingsTitleMap {
 
 interface SettingsContentMap {
   auth: Resource;
+  pinUnlock: Resource;
   hideCode: Resource;
   showNextCode: Resource;
   importExport: Resource;
@@ -74,7 +76,7 @@ export struct SettingsItemView {
 
   // 卡片分组顺序：安全与显示 / 通用 / 数据 / 关于与法律（组名不展示）
   private GROUP_KEYS: string[][] = [
-    [SettingsKeys.AUTH, SettingsKeys.HIDE_CODE, SettingsKeys.SHOW_NEXT_CODE],
+    [SettingsKeys.AUTH, SettingsKeys.PIN_UNLOCK, SettingsKeys.HIDE_CODE, SettingsKeys.SHOW_NEXT_CODE],
     ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"],
     ["importExport", "passwordVault"],
     ["privacy", "agreement", "about"]
@@ -118,6 +120,7 @@ export struct SettingsItemView {
 
   private titleMap: SettingsTitleMap = {
     auth: $r('app.string.Settings_auth_title'),
+    pinUnlock: $r('app.string.Settings_pinUnlock_title'),
     hideCode: $r('app.string.Settings_hideCode_title'),
     showNextCode: $r('app.string.Settings_showNextCode_title'),
     importExport: $r('app.string.Settings_importExport_title'),
@@ -132,6 +135,7 @@ export struct SettingsItemView {
 
   private contentMap: SettingsContentMap = {
     auth: $r('app.string.Settings_auth_content'),
+    pinUnlock: $r('app.string.Settings_pinUnlock_content'),
     hideCode: $r('app.string.Settings_hideCode_content'),
     showNextCode: $r('app.string.Settings_showNextCode_content'),
     importExport: $r('app.string.Settings_importExport_content'),
@@ -154,6 +158,8 @@ export struct SettingsItemView {
     switch (key) {
       case "auth":
         return this.titleMap.auth;
+      case "pinUnlock":
+        return this.titleMap.pinUnlock;
       case "hideCode":
         return this.titleMap.hideCode;
       case "showNextCode":
@@ -183,6 +189,8 @@ export struct SettingsItemView {
     switch (key) {
       case "auth":
         return this.contentMap.auth;
+      case "pinUnlock":
+        return this.contentMap.pinUnlock;
       case "hideCode":
         return this.contentMap.hideCode;
       case "showNextCode":
@@ -498,7 +506,8 @@ struct SettingsItem {
   private confirmDisableAuth(): void {
     const hostContext = this.getUIContext().getHostContext() as Context;
     const authTitle: string = getStringSafe(hostContext, $r('app.string.Settings_auth_title'));
-    UserAuth(authTitle, hostContext).then((result: number) => {
+    // 关闭身份认证属降级操作，只认锁屏密码
+    UserAuth(authTitle, hostContext, true).then((result: number) => {
       if (result === 12500000) {
         this.settings.putBool(SettingsKeys.AUTH, false).catch((e: BusinessError) => {
           showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
@@ -566,8 +575,9 @@ struct SettingsItem {
       .alignItems(HorizontalAlign.Start)
       .margin({ left: $r('app.float.SettingsItemView_ListItem_Text_left_margin') })
 
-      if (this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.HIDE_CODE ||
-        this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT || this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE) {
+      if (this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.PIN_UNLOCK ||
+        this.settingsItem.key === SettingsKeys.HIDE_CODE || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT ||
+        this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE) {
         this.Toggle()
       } else {
         this.SwitchPage()

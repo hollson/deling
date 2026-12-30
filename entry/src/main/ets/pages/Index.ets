@@ -63,6 +63,8 @@ struct Index {
   private devGroupStartTime: number = 0;
   @LocalStorageLink("tabIndex") currentIndex: number = 0;
   @State isSearching: boolean = false;
+  // 只在用户主动点搜索图标那一次聚焦，从详情页返回不弹键盘
+  private searchFocusPending: boolean = false;
   @State searchKeyword: string = "";
   @State showOnboarding: boolean = false;
   // 添加方式选择弹窗
@@ -117,6 +119,7 @@ struct Index {
   // 退出搜索态，清空关键字，回到主页导航栏
   private exitSearch(): void {
     this.isSearching = false;
+    this.searchFocusPending = false;
     this.searchKeyword = "";
   }
 
@@ -167,7 +170,10 @@ struct Index {
             .placeholderColor('rgba(255,255,255,0.6)')
             .caretColor(Color.White)
             .onAppear(() => {
-              this.getUIContext().getFocusController().requestFocus('search_input');
+              if (this.searchFocusPending) {
+                this.searchFocusPending = false;
+                this.getUIContext().getFocusController().requestFocus('search_input');
+              }
             })
             .onChange((value: string) => {
               this.searchKeyword = value;
@@ -222,6 +228,7 @@ struct Index {
           TopBarIconButton({
             icon: $r('sys.symbol.magnifyingglass'),
             onTap: () => {
+              this.searchFocusPending = true;
               this.isSearching = true;
             }
           })
@@ -304,7 +311,7 @@ struct Index {
     // 按"离开多久"而非"距上次验证多久"判断，连续使用后再短暂切换不该被拦
     const awayMs: number = this.leftAt === 0 ? 0 : Date.now() - this.leftAt;
     this.leftAt = 0;
-    this.settings.getBool(SettingsKeys.AUTH, true).then((enabled: boolean) => {
+    this.settings.getBool(SettingsKeys.AUTH, true).then(async (enabled: boolean): Promise<void> => {
       if (!enabled) {
         this.login = true;
         return;
@@ -318,7 +325,8 @@ struct Index {
       // 超出宽限：先上锁，认证通过后再进入；失败 / 取消保持锁定
       this.login = false;
       const authTitle: string = getStringSafe(this.context, $r('app.string.UserAuth_title'));
-      UserAuth(authTitle, this.context).then((result) => {
+      const pinOnly: boolean = await this.settings.getBool(SettingsKeys.PIN_UNLOCK, false);
+      UserAuth(authTitle, this.context, pinOnly).then((result) => {
         if (result === 12500000) {
           this.enterApp();
         } else {

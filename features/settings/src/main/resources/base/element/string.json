@@ -1,6 +1,14 @@
 {
   "string": [
     {
+      "name": "Settings_pinUnlock_content",
+      "value": "开启后进入应用只能输入锁屏密码"
+    },
+    {
+      "name": "Settings_pinUnlock_title",
+      "value": "仅密码解锁"
+    },
+    {
       "name": "ImportAndExport_explanation_1",
       "value": "导出与导入使用同一口令，请妥善保管。"
     },

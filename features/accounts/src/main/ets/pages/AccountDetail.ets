@@ -114,7 +114,7 @@ export struct AccountDetail {
 
   // 删除账号：弹框确认后再验一次身份，通过才移除；列表由 dataVersion 广播自动刷新
   private async onDelete(): Promise<void> {
-    if (!await this.requireAuth()) {
+    if (!await this.requireAuth(true)) {
       return;
     }
     try {
@@ -294,10 +294,11 @@ export struct AccountDetail {
     return `otpauth://totp/${label}?${params}`;
   }
 
-  private async requireAuth(): Promise<boolean> {
+  // pinOnly 用于删除这类破坏性操作，只认锁屏密码
+  private async requireAuth(pinOnly: boolean = false): Promise<boolean> {
     const title: string = getStringSafe(this.context, $r('app.string.AccountDetail_authTitle'), "");
     try {
-      const result: number = await UserAuth(title, this.context);
+      const result: number = await UserAuth(title, this.context, pinOnly);
       return result === AUTH_SUCCESS;
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "auth failed: %{public}s", String(e));

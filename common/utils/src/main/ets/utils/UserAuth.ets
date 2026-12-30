@@ -34,18 +34,21 @@ function generateChallenge(): Uint8Array {
  * 拉起系统身份认证（PIN / 人脸 / 指纹，ATL2）。
  * @param title 认证弹窗标题（由调用方传入已解析的字符串，避免工具模块引用业务资源）
  * @param uiContext 宿主 UI 上下文，传入后认证弹窗以应用模态展示
+ * @param pinOnly 破坏性操作置 true，只接受锁屏密码：面容在手机已解锁时可被动通过，挡不住误删
  * @returns 12500000 表示认证成功，其余为失败/取消码
  */
-export function UserAuth(title: string, uiContext?: Context): Promise<number> {
+export function UserAuth(title: string, uiContext?: Context, pinOnly: boolean = false): Promise<number> {
   return new Promise<number>((resolve, reject) => {
     try {
       const authParam: userAuth.AuthParam = {
         challenge: generateChallenge(),
-        authType: [
-          userAuth.UserAuthType.PIN,
-          userAuth.UserAuthType.FACE,
-          userAuth.UserAuthType.FINGERPRINT,
-        ],
+        authType: pinOnly
+          ? [userAuth.UserAuthType.PIN]
+          : [
+            userAuth.UserAuthType.PIN,
+            userAuth.UserAuthType.FACE,
+            userAuth.UserAuthType.FINGERPRINT,
+          ],
         authTrustLevel: userAuth.AuthTrustLevel.ATL2,
       };
       const widgetParam: userAuth.WidgetParam = {

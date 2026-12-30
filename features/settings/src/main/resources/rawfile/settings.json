@@ -4,6 +4,10 @@
     "symbol": "sys.symbol.person_shield"
   },
   {
+    "key": "pinUnlock",
+    "symbol": "sys.symbol.lock"
+  },
+  {
     "key": "hideCode",
     "symbol": "sys.symbol.eye_slash"
   },
