@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "Settings_pinUnlock_content",
-      "value": "Enter the app with the screen lock password only"
+      "value": "Disable face and fingerprint unlock"
     },
     {
       "name": "Settings_pinUnlock_title",
@@ -198,7 +198,7 @@
     },
     {
       "name": "Settings_privacy_content",
-      "value": "How the app handles local account data"
+      "value": "How the app handles local data"
     },
     {
       "name": "Settings_agreement_title",
@@ -214,7 +214,7 @@
     },
     {
       "name": "Settings_about_content",
-      "value": "Feedback, issues, or help"
+      "value": "Send feedback or get help"
     },
     {
       "name": "Settings_language_sheetTitle",
@@ -258,7 +258,7 @@
     },
     {
       "name": "Settings_hideCode_content",
-      "value": "Codes stay hidden in the list when on"
+      "value": "Hide codes in the account list"
     },
     {
       "name": "Settings_blockScreenshot_title",
@@ -266,7 +266,7 @@
     },
     {
       "name": "Settings_blockScreenshot_content",
-      "value": "Disallow screenshots and screen recording"
+      "value": "Block screenshots and screen recording"
     },
     {
       "name": "SettingsToast_error",
@@ -342,7 +342,7 @@
     },
     {
       "name": "Settings_passwordVault_content",
-      "value": "Opens the system vault: Settings > Privacy & security"
+      "value": "Open system vault: Settings > Privacy & security"
     },
     {
       "name": "Settings_passwordVault_unavailable",

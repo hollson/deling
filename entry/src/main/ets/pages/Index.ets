@@ -325,7 +325,7 @@ struct Index {
       // 超出宽限：先上锁，认证通过后再进入；失败 / 取消保持锁定
       this.login = false;
       const authTitle: string = getStringSafe(this.context, $r('app.string.UserAuth_title'));
-      const pinOnly: boolean = await this.settings.getBool(SettingsKeys.PIN_UNLOCK, false);
+      const pinOnly: boolean = await this.settings.getBool(SettingsKeys.PIN_UNLOCK, true);
       UserAuth(authTitle, this.context, pinOnly).then((result) => {
         if (result === 12500000) {
           this.enterApp();

@@ -491,9 +491,10 @@ struct SettingsItem {
 
   aboutToAppear(): void {
     // 身份认证、隐藏验证码、隐私窗口默认开启
+    // 身份认证、仅密码解锁、隐藏验证码、禁止截屏、显示下一个验证码默认开启
     const defaultValue: boolean = this.settingsItem.key === SettingsKeys.HIDE_CODE ||
-      this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT ||
-      this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE;
+      this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.PIN_UNLOCK ||
+      this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT || this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE;
     this.settings.getBool(this.settingsItem.key, defaultValue).then((value: boolean) => {
       this.isOn = value
       if (this.settingsItem.key === SettingsKeys.HIDE_CODE) {

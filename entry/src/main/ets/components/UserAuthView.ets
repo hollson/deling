@@ -37,7 +37,7 @@ export struct UserAuthView {
     const hostContext = this.getUIContext().getHostContext() as Context;
     const authTitle: string = getStringSafe(hostContext, $r('app.string.UserAuth_title'));
     const settings: SettingsStore = SettingsStore.get(hostContext);
-    settings.getBool(SettingsKeys.PIN_UNLOCK, false).then((pinOnly: boolean) => {
+    settings.getBool(SettingsKeys.PIN_UNLOCK, true).then((pinOnly: boolean) => {
       UserAuth(authTitle, hostContext, pinOnly).then((result) => {
         this.authenticating = false;
         if (result === 12500000) {

@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "Settings_pinUnlock_content",
-      "value": "开启后进入应用只能输入锁屏密码"
+      "value": "开启后，面容或指纹解锁将不可用"
     },
     {
       "name": "Settings_pinUnlock_title",
@@ -146,7 +146,7 @@
     },
     {
       "name": "Settings_auth_content",
-      "value": "开启后，进入应用前进行身份认证"
+      "value": "开启后，进入应用前须进行身份认证"
     },
     {
       "name": "Settings_auth_offTitle",
@@ -258,7 +258,7 @@
     },
     {
       "name": "Settings_hideCode_content",
-      "value": "开启后列表中不显示验证码"
+      "value": "开启后，列表中将不显示验证码"
     },
     {
       "name": "Settings_blockScreenshot_title",
@@ -266,7 +266,7 @@
     },
     {
       "name": "Settings_blockScreenshot_content",
-      "value": "开启后不允许截屏与录屏"
+      "value": "开启后，将不允许截屏与录屏"
     },
     {
       "name": "SettingsToast_error",
