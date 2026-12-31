@@ -50,7 +50,8 @@ export struct PasteLinkPage {
       algorithm: parsed.algorithm,
       raw: raw,
       remark: "",
-      source: "scan"
+      source: "scan",
+      sort: 0
     };
   }
 

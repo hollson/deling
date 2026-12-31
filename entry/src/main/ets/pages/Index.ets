@@ -283,7 +283,8 @@ struct Index {
         algorithm: secretParam.algorithm,
         raw: scanned.raw,
         remark: "",
-        source: "scan"
+        source: "scan",
+        sort: 0
       };
       const param: AccountFormParam = { mode: "add", source: "scan", item: item };
       this.pathStack.pushPath({ name: "AccountForm", param: param });

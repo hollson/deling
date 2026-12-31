@@ -71,7 +71,8 @@ export struct AccountDetail {
     digit: 6,
     timeStep: 30,
     algorithm: "SHA1",
-    raw: ""
+    raw: "",
+    sort: 0
   };
   @LocalStorageLink("dataVersion") @Watch("onDataChanged") dataVersion: number = 0;
 

@@ -48,6 +48,11 @@ function isValidImportItem(item: Record<string, Object>): boolean {
     (item.remark === undefined || typeof item.remark === "string");
 }
 
+// 新条目的排序值排在现有全部条目之后；排序值仅由仓库层分配，界面传入值一律忽略
+function nextSort(items: ISecretItem[]): number {
+  return items.reduce((max: number, it: ISecretItem) => Math.max(max, it.sort), 0) + 1;
+}
+
 /**
  * 账号数据仓库：全应用唯一的 secret.json 读写入口。
  * 启动后数据常驻内存，界面只读内存；写入走「临时文件 + 整体替换 + 上一版备份」，
@@ -306,6 +311,8 @@ export class SecretStore {
       if (!added.createdAt) {
         added.createdAt = Date.now();
       }
+      // 新账号排在列表末尾
+      added.sort = nextSort(draft);
       draft.push(added);
     });
   }
@@ -323,7 +330,33 @@ export class SecretStore {
       }
       const merged: ISecretItem = cloneItem(next);
       merged.createdAt = next.createdAt ?? draft[index].createdAt ?? Date.now();
+      // 排序值是列表位置，不随编辑改动：一律沿用原条目，避免编辑保存弄丢拖拽顺序
+      merged.sort = draft[index].sort;
       draft[index] = merged;
+    });
+  }
+
+  /**
+   * 整表重编排序值：按给定密钥顺序赋 1..N，未列出的条目排序值不动。
+   * 拖拽排序与旧版偏好顺序迁移共用的唯一写序入口；整数键无浮点精度问题，每次拖动落盘成本与整文件写入相同。
+   */
+  async resort(orderedSecrets: string[]): Promise<void> {
+    if (orderedSecrets.length === 0) {
+      return;
+    }
+    const rank: Map<string, number> = new Map();
+    orderedSecrets.forEach((secret: string, index: number) => {
+      rank.set(normalizeSecret(secret), index + 1);
+    });
+    await this.mutate((draft: ISecretItem[]) => {
+      draft.forEach((it: ISecretItem, i: number) => {
+        const order: number | undefined = rank.get(normalizeSecret(it.secret));
+        if (order !== undefined && order !== it.sort) {
+          const copy: ISecretItem = cloneItem(it);
+          copy.sort = order;
+          draft[i] = copy;
+        }
+      });
     });
   }
 
@@ -386,8 +419,9 @@ export class SecretStore {
         const target: string = normalizeSecret(item.secret);
         const index: number = draft.findIndex((it: ISecretItem) => normalizeSecret(it.secret) === target);
         if (index >= 0) {
-          // 本地时间与来源是设备侧事实，备份未携带时沿用本地值
+          // 本地时间、来源与列表位置是设备侧事实，备份未携带或不可信时沿用本地值
           item.createdAt = draft[index].createdAt;
+          item.sort = draft[index].sort;
           if (!item.source) {
             item.source = draft[index].source ?? "";
           }
@@ -395,6 +429,8 @@ export class SecretStore {
           result.updated++;
           return;
         }
+        // 新增条目按文件顺序追加到列表末尾：备份文件按显示顺序序列化，重置后导入即可还原排序
+        item.sort = nextSort(draft);
         draft.push(item);
         result.added++;
       });

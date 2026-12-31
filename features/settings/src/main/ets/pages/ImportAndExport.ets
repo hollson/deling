@@ -18,7 +18,6 @@ import { picker, fileUri } from '@kit.CoreFileKit';
 import { systemShare } from '@kit.ShareKit';
 import { uniformTypeDescriptor as utd } from '@kit.ArkData';
 import {
-  applyCustomOrder,
   JumpToApp,
   Logger,
   SecretStore,
@@ -31,7 +30,8 @@ import {
   getStringSafe,
   showToastSafe,
   showErrorToast,
-  ErrorCode
+  ErrorCode,
+  sortItems
 } from "utils";
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
@@ -56,11 +56,9 @@ struct ImportAndExport {
   /** 上次导出时间戳（毫秒），0 表示从未导出 */
   @State lastExportAt: number = 0;
 
-  /** 备份按当前显示顺序（应用拖拽排序）序列化，导入端按文件顺序入库即可还原排序 */
+  /** 备份按当前显示顺序（sort 排序）序列化，导入端按文件顺序入库即可还原排序 */
   private async listForExport(): Promise<ISecretItem[]> {
-    const items: ISecretItem[] = await this.store.list();
-    const order: string[] = await this.settings.getStringArray(SettingsKeys.CUSTOM_ORDER);
-    return applyCustomOrder(items, order);
+    return sortItems(await this.store.list());
   }
 
   aboutToAppear(): void {

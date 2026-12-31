@@ -35,12 +35,14 @@ export {
   isManualItem,
   parseOtpAuth,
   normalizeSecret,
-  findSameAccount
+  findSameAccount,
+  sortItems,
+  applyCustomOrder
 } from './src/main/ets/data/SecretModel'
 
 export { SecretStore, ImportResult } from './src/main/ets/data/SecretStore'
 
-export { SettingsStore, SettingsKeys, applyCustomOrder } from './src/main/ets/data/SettingsStore'
+export { SettingsStore, SettingsKeys } from './src/main/ets/data/SettingsStore'
 
 export {
   BackupFormat,

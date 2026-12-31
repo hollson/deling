@@ -68,9 +68,9 @@
 
   <header class="masthead">
     <div class="mh-inner">
-      <div class="mh-top"><span class="kicker">Open Authenticator · Accounts v1.0.0.0</span><span class="pill">v1.0.0.0 · 2026.12.30</span></div>
+      <div class="mh-top"><span class="kicker">Open Authenticator · App 首页 v1.0.0.0</span><span class="pill">v1.0.0.0 · 2026.12.30</span></div>
       <h1>App 首页</h1>
-      <p class="mh-sub">打开即读码：一条账号一行，右侧倒计时环给出剩余秒数。不做分组、不做汇总卡，列表就是全部。</p>
+      <p class="mh-sub">列表逐条展示账号，右侧倒计时环显示剩余秒数；不设分组与汇总卡，列表即全部内容。</p>
       <div class="tags"><span>465 × 1001</span><span>3+3 / 4+4 分组</span><span>长按拖拽排序</span><span>四字段模糊搜索</span><span>隐藏验证码</span></div>
     </div>
   </header>
@@ -81,7 +81,7 @@
       <h2>默认列表与搜索</h2><span class="num-tag">01</span>
       <span class="note">2 屏 · 默认态 / 搜索态</span>
     </div>
-    <p class="lead">列表从顶栏下 18 起排，左右留 16、条目之间 12、条目圆角 16。条目只有三层信息：名称、账号、验证码，右侧一个环。点条目进详情，长按则进入拖拽排序。</p>
+    <p class="lead">列表自顶部栏下 18 起排，左右留白 16、条目间距 12、条目圆角 16。条目包含名称、账号、验证码三层信息，右侧为倒计时环；点击进入详情，长按进入拖拽排序。</p>
 
     <div class="stage">
 
@@ -89,14 +89,13 @@
         <div class="phone">
           <div class="inner">
             <div class="appbar">
-              <div class="statusbar on-brand">
-                <span>9:41</span>
-                <span class="sb-icons">
-                  <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
-                  <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
-                  <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" width="17.2" height="9.8" rx="3" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5"/></svg>
-                </span>
-              </div>
+              <div class="statusbar on-brand"><span>12:00</span>
+              <span class="sb-icons">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="currentColor" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="currentColor" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="currentColor" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="currentColor"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="currentColor"/><path d="M22.5 4v3" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
               <div class="navbar">
                 <div class="navtitle">Open Authenticator</div>
                 <div class="tbicon">
@@ -183,10 +182,10 @@
           <h3>默认态 <span class="badge">1</span></h3>
           <ul>
             <li>名称优先级：<em>备注 → 发行方 → 账号</em>，单行省略，不换行。</li>
-            <li>次行只在有账号时出现，13 号次级色；没有账号就只占一行。</li>
-            <li>验证码 22 号加粗品牌蓝，6 位分 3+3、8 位分 4+4（PayPal 那条就是 8 位）。</li>
+            <li>次行仅在存在账号时显示，13 号次级色；无账号时条目只占一行。</li>
+            <li>验证码 22 号加粗品牌蓝，6 位分 3+3、8 位分 4+4（PayPal 条目为 8 位）。</li>
             <li>环 44 / 描边 4，弧长等于剩余秒数；最后 5 秒环、弧、秒数一起转<em>警示红</em>。</li>
-            <li>名称底部再压一行账号；识别不到品牌的服务用首字母圆形头像兜底，本稿示例均已收录官方图标。</li>
+            <li>名称下方为账号行；无匹配品牌图标时回退为首字母圆形头像，本稿示例均使用官方图标。</li>
           </ul>
         </div>
       </div>
@@ -195,14 +194,13 @@
         <div class="phone">
           <div class="inner">
             <div class="appbar">
-              <div class="statusbar on-brand">
-                <span>9:41</span>
-                <span class="sb-icons">
-                  <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
-                  <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
-                  <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" width="17.2" height="9.8" rx="3" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5"/></svg>
-                </span>
-              </div>
+              <div class="statusbar on-brand"><span>12:00</span>
+              <span class="sb-icons">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="currentColor" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="currentColor" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="currentColor" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="currentColor"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="currentColor"/><path d="M22.5 4v3" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
               <div class="navbar">
                 <div class="tbicon">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5 8 12l7 7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -255,8 +253,8 @@
             <li>点放大镜进入搜索：左侧变返回箭头，标题让位给输入框，右侧变成清除。</li>
             <li>输入框高 36、圆角 18、白 15% 底；placeholder「搜索账号」。</li>
             <li>过滤覆盖<em>名称、发行方、账号、备注</em>四类可显示字段，大小写不敏感。</li>
-            <li>结果保持你的自定义顺序，不按相关度重排；搜索态不响应长按拖拽。</li>
-            <li>清除按钮先清空关键字，关键字已空再退出搜索——两下才关，避免误触。</li>
+            <li>结果保持用户自定义顺序，不按相关度重排；搜索态不响应长按拖拽。</li>
+            <li>清除按钮先清空关键字，关键字已空时再次点击退出搜索，避免误触。</li>
           </ul>
         </div>
       </div>
@@ -270,7 +268,7 @@
       <h2>边界与显示设置</h2><span class="num-tag">02</span>
       <span class="note">2 屏 · 空态 / 隐藏验证码</span>
     </div>
-    <p class="lead">没有账号时不留空白猜谜，直接给两条出路；「隐藏验证码」开局就开，列表只留身份信息，适合演示和投屏。</p>
+    <p class="lead">无账号时提供添加与恢复两条入口；「隐藏验证码」默认开启，列表仅显示身份信息，适用于演示与投屏场景。</p>
 
     <div class="stage">
 
@@ -278,14 +276,13 @@
         <div class="phone">
           <div class="inner">
             <div class="appbar">
-              <div class="statusbar on-brand">
-                <span>9:41</span>
-                <span class="sb-icons">
-                  <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
-                  <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
-                  <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" width="17.2" height="9.8" rx="3" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5"/></svg>
-                </span>
-              </div>
+              <div class="statusbar on-brand"><span>12:00</span>
+              <span class="sb-icons">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="currentColor" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="currentColor" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="currentColor" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="currentColor"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="currentColor"/><path d="M22.5 4v3" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
               <div class="navbar">
                 <div class="navtitle">Open Authenticator</div>
                 <div class="tbicon">
@@ -324,9 +321,9 @@
           <h3>空态 <span class="badge">3</span></h3>
           <ul>
             <li>锁盾 96 号品牌色，与下方文案间隔 7% 屏高，屏幕正中偏上。</li>
-            <li>「暂无账号」14 号浅灰，只说事实，不劝也不引。</li>
+            <li>「暂无账号」14 号浅灰，仅陈述状态，不作引导。</li>
             <li>两个出口各 70% 宽、间距 12：主「添加账号」、次「从备份文件恢复」。</li>
-            <li>空态不画插画、不做引导页式流程，加号入口在顶栏也一直可用。</li>
+            <li>空态不使用插画与引导流程；顶部栏的新增入口始终可用。</li>
           </ul>
         </div>
       </div>
@@ -335,14 +332,13 @@
         <div class="phone">
           <div class="inner">
             <div class="appbar">
-              <div class="statusbar on-brand">
-                <span>9:41</span>
-                <span class="sb-icons">
-                  <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
-                  <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="#fff"/></svg>
-                  <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2.4" width="17.2" height="9.8" rx="3" fill="#fff"/><path d="M22.5 4v3" stroke="#fff" stroke-opacity=".5"/></svg>
-                </span>
-              </div>
+              <div class="statusbar on-brand"><span>12:00</span>
+              <span class="sb-icons">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="currentColor" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="currentColor" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="currentColor" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="currentColor"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="currentColor"/><path d="M22.5 4v3" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
               <div class="navbar">
                 <div class="navtitle">Open Authenticator</div>
                 <div class="tbicon">
@@ -411,7 +407,7 @@
           <ul>
             <li>「隐藏验证码」<em>默认开启</em>；开启时验证码行与倒计时环都不渲染。</li>
             <li>条目高度随之收紧成两行（名称 + 账号），列表更整齐。</li>
-            <li>关闭开关立刻恢复验证码，不用重启、不弹提示。</li>
+            <li>关闭开关立即恢复显示，无需重启，不弹提示。</li>
             <li>只影响列表的显示；进详情页仍能看到验证码，复制也照旧。</li>
           </ul>
         </div>
@@ -426,7 +422,7 @@
       <h2>条目结构与规格</h2><span class="num-tag">03</span>
       <span class="note">三种条目形态 + 参数表</span>
     </div>
-    <p class="lead">整个首页只有一个可复用的视觉单元：44 头像 + 文本列 + 44 环。下面三种形态覆盖了它在真实数据里的全部样子。</p>
+    <p class="lead">首页仅有一个可复用的视觉单元：44 头像、文本列与 44 倒计时环。下列三种形态覆盖其在实际数据中的全部状态。</p>
 
     <div class="detail">
       <div class="dcard">
@@ -483,13 +479,13 @@
         <thead><tr><th>部位</th><th>取值</th><th>说明</th></tr></thead>
         <tbody>
           <tr><td class="k">列表留白</td><td><span class="spec">16 / 18 / 12</span></td><td>左右 16、顶 18、条目间距 12，底部不做额外留白</td></tr>
-          <tr><td class="k">条目</td><td><span class="spec">padding 12 · radius 16 · #FFFFFF</span></td><td>白底、无描边，1px 极浅投影</td></tr>
-          <tr><td class="k">品牌头像</td><td><span class="spec">44 × 44 · radius 12</span></td><td>contain 居中；无图回退为 44 圆形首字母</td></tr>
+          <tr><td class="k">条目</td><td><span class="spec">内边距 12 · 圆角 16 · #FFFFFF</span></td><td>白底、无描边，1px 极浅投影</td></tr>
+          <tr><td class="k">品牌头像</td><td><span class="spec">44 × 44 · 圆角 12</span></td><td>contain 居中；无图回退为 44 圆形首字母</td></tr>
           <tr><td class="k">名称</td><td><span class="spec">15 · Medium · #1F2329</span></td><td>单行省略，备注 → 发行方 → 账号</td></tr>
           <tr><td class="k">账号</td><td><span class="spec">13 · #6B7280 · 上边距 2</span></td><td>仅在有账号时显示</td></tr>
           <tr><td class="k">验证码</td><td><span class="spec">22 · Bold · #0A6FD8 · 上边距 4</span></td><td>6 位 3+3、8 位 4+4，等宽数字</td></tr>
-          <tr><td class="k">倒计时环</td><td><span class="spec">44 · stroke 4 · 秒数 13</span></td><td>弧长 = 剩余占比；尾段切 <span class="spec">#F0A094 → #E84026</span></td></tr>
-          <tr><td class="k">顶栏</td><td><span class="spec">标题 17 Medium · 图标 24</span></td><td>标题左边距 18；图标无底色胶囊，命中区 40</td></tr>
+          <tr><td class="k">倒计时环</td><td><span class="spec">44 · 环宽 4 · 秒数 13</span></td><td>弧长 = 剩余占比；尾段切 <span class="spec">#F0A094 → #E84026</span></td></tr>
+          <tr><td class="k">顶部栏</td><td><span class="spec">标题 17 Medium · 图标 24</span></td><td>标题左边距 18；图标无底色胶囊，命中区 40</td></tr>
           <tr><td class="k">TabBar</td><td><span class="spec">图标 24 · 文字 10</span></td><td>品牌蓝底，选中 <span class="spec">#FFFFFF</span>、未选 <span class="spec">#BFD9F2</span></td></tr>
           <tr><td class="k">空态</td><td><span class="spec">图标 96 · 文案 14 · 按钮 70%</span></td><td>图标与文案间隔 7% 屏高</td></tr>
         </tbody>
@@ -514,13 +510,13 @@
       <h2>交互与落地要点</h2><span class="num-tag">04</span>
       <span class="note">主屏 · 列表 / 搜索 / 空态</span>
     </div>
-    <p class="lead">一屏三段：顶栏（标题 + 搜索 + 新增）、账号列表（占满中间，可滚动）、底部两项导航。列表与顶栏之间留 18、左右留 16。没有隐藏手势，全部手段都在列表本身：点进详情、长按排序、顶部搜索、顶部新增。</p>
+    <p class="lead">单屏分三段：顶部栏（标题、搜索、新增）、账号列表（占据中部并可滚动）、底部两项导航。列表与顶部栏之间留 18，左右留 16。交互入口全部显式呈现：点击进入详情、长按排序、顶部搜索、顶部新增。</p>
 
     <div class="notes">
-      <div class="note"><div class="n">1</div><div><h4>点击进详情</h4><p>整条可点，命中区就是条目本身（无箭头、无右侧热区），进 <b>账号详情页</b>。</p></div></div>
-      <div class="note"><div class="n">2</div><div><h4>长按拖拽排序</h4><p>长按条目进入拖拽，松手即落位并记住顺序；搜索结果里禁用拖拽，首次长按给一次 <b>长按条目可拖动排序</b> 提示。</p></div></div>
-      <div class="note"><div class="n">3</div><div><h4>顶栏两个入口</h4><p>左放大镜进搜索，右加号进 <b>手动录入账号</b>（扫一扫在录入页里）；两枚图标 24 号白字，不加胶囊底。</p></div></div>
-      <div class="note"><div class="n">4</div><div><h4>秒数不进无障碍焦点</h4><p>环里的秒数只是视觉提示，读屏时读「剩余 N 秒」而不是逐秒重置；验证码本身才需要被朗读与复制。</p></div></div>
+      <div class="note"><div class="n">1</div><div><h4>点击进详情</h4><p>整条为可点区域，命中区即条目本身，无箭头与右侧独立热区，进入 <b>账号详情页</b>。</p></div></div>
+      <div class="note"><div class="n">2</div><div><h4>长按拖拽排序</h4><p>长按条目进入拖拽，松手落位并保存顺序；搜索结果中禁用拖拽，首次长按给出一次 <b>长按条目可拖动排序</b> 提示。</p></div></div>
+      <div class="note"><div class="n">3</div><div><h4>顶部栏两个入口</h4><p>左侧放大镜进入搜索，右侧加号进入 <b>手动录入账号</b>（扫码入口位于录入页）；两枚图标 24 号白色，无底色胶囊。</p></div></div>
+      <div class="note"><div class="n">4</div><div><h4>秒数不进无障碍焦点</h4><p>环内秒数仅为视觉提示，读屏朗读「剩余 N 秒」而非逐秒播报；验证码本身需要被朗读与复制。</p></div></div>
     </div>
 
     <div class="note-inline"><b>示例数据说明：</b>品牌均为真实服务、图标取自应用内图标库；账号、验证码与剩余秒数属演示数据，只用来演示 6 位 3+3、8 位 4+4 和最后 5 秒变色。</div>

@@ -74,5 +74,16 @@
   "explorer.fileNesting.patterns": {
     "package.json": "build-profile.json5,.editorconfig,code-linter.json5,hvigorfile.ts,oh-package.json5,oh-package-lock.json5,consumer-rules.txt,obfuscation-rules.txt,BuildProfile.ets,.gitignore",
     "README.md": "README.zh.md,README.en.md,LICENSE,Makefile,.gitignore"
+  },
+  "harmonyos.defaultBuildMode": "release",
+  "harmonyos.defaultProduct": "default",
+  "harmonyos.bundleName": "com.openauthenticator.app",
+  "harmonyos.abilityName": "EntryAbility",
+  "terminal.integrated.env.windows": {
+    "DEVECO_HOME": "/Applications/DevEco-Studio.app/Contents",
+    "DEVECO_SDK_HOME": "/Applications/DevEco-Studio.app/Contents/sdk",
+    "OHOS_SDK_HOME": "/Applications/DevEco-Studio.app/Contents/sdk/default",
+    "JAVA_HOME": "/Applications/DevEco-Studio.app/Contents/jbr",
+    "PATH": "/Applications/DevEco-Studio.app/Contents/jbr/bin;/Applications/DevEco-Studio.app/Contents/tools/node;/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin;/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin;/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains;${env:PATH}"
   }
 }

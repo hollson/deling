@@ -34,6 +34,8 @@ export interface ISecretItem {
   remark?: string;
   /** 来源：scan 扫码或粘贴 otpauth 链接添加 / manual 手动添加；旧数据缺省按 raw 是否 otpauth 串兜底 */
   source?: string;
+  /** 列表排序值：仅由仓库层分配与改写（新增追加、拖拽整表重编 1..N），编辑与导入不得改动；0 表示未编序，显示时按添加序兜底 */
+  sort: number;
 }
 
 /** 从 otpauth 串解析出的身份标识 */
@@ -132,7 +134,8 @@ export function normalizeItem(input: Record<string, Object>): ISecretItem {
     raw,
     createdAt: typeof input.createdAt === "number" ? input.createdAt : Date.now(),
     remark: typeof input.remark === "string" ? input.remark : "",
-    source: typeof input.source === "string" ? input.source : ""
+    source: typeof input.source === "string" ? input.source : "",
+    sort: typeof input.sort === "number" ? input.sort : 0
   };
 }
 
@@ -208,6 +211,31 @@ export function cloneItem(item: ISecretItem): ISecretItem {
     raw: item.raw,
     createdAt: item.createdAt,
     remark: item.remark,
-    source: item.source
+    source: item.source,
+    sort: item.sort
   };
+}
+
+/** 显示顺序：按排序值升序的稳定排序，同值（未编序的旧数据）保持数组原序即添加顺序 */
+export function sortItems(items: ISecretItem[]): ISecretItem[] {
+  return items.slice().sort((a: ISecretItem, b: ISecretItem) => a.sort - b.sort);
+}
+
+/**
+ * 按旧版偏好里存的密钥顺序排列条目，未列入的保持原相对顺序追加末尾。
+ * 旧版拖拽顺序存在偏好设置（CUSTOM_ORDER），现已迁入条目 sort 字段，本函数仅供一次性迁移使用。
+ */
+export function applyCustomOrder(items: ISecretItem[], customOrder: string[]): ISecretItem[] {
+  if (customOrder.length === 0) {
+    return items;
+  }
+  const remaining: ISecretItem[] = items.slice();
+  const ordered: ISecretItem[] = [];
+  customOrder.forEach((secret: string) => {
+    const index: number = remaining.findIndex((it: ISecretItem) => it.secret === secret);
+    if (index !== -1) {
+      ordered.push(remaining.splice(index, 1)[0]);
+    }
+  });
+  return ordered.concat(remaining);
 }

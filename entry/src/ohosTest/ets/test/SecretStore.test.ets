@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
-import { DuplicateMatch, ISecretItem, SecretStore, findSameAccount } from 'utils';
+import { DuplicateMatch, ISecretItem, SecretStore, findSameAccount, sortItems } from 'utils';
 
 // 每个用例用独立子目录，避免落到应用的 secret.json 上
 const BASE_DIR: string = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir;
@@ -46,7 +46,8 @@ function buildItem(secret: string, note: string): ISecretItem {
     timeStep: 30,
     algorithm: 'SHA1',
     raw: '',
-    source: 'manual'
+    source: 'manual',
+    sort: 0
   };
 }
 
@@ -60,6 +61,20 @@ export default function secretStoreTest() {
       expect(list.length).assertEqual(1);
       expect(list[0].note).assertEqual('primary');
       expect(await store.exists('JBSWY3DPEHPK3PXP')).assertTrue();
+      done();
+    })
+
+    // 排序值由仓库分配：新增按顺序追加；resort 整表重编后显示顺序随 sort 走
+    it('resortReassignsSort', 0, async (done: Function) => {
+      const dir: string = await prepare('resort');
+      const store: SecretStore = new SecretStore(dir);
+      await store.add(buildItem('JBSWY3DPEHPK3PXP', 'a'));
+      await store.add(buildItem('GEZDGNBVGY3TQOJQ', 'b'));
+      await store.resort(['GEZDGNBVGY3TQOJQ', 'JBSWY3DPEHPK3PXP']);
+      const sorted: ISecretItem[] = sortItems(await store.list());
+      expect(sorted.length).assertEqual(2);
+      expect(sorted[0].note).assertEqual('b');
+      expect(sorted[1].note).assertEqual('a');
       done();
     })
 

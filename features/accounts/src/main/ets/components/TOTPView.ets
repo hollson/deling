@@ -24,7 +24,8 @@ import {
   SettingsKeys,
   SettingsStore,
   showErrorToast,
-  showToastSafe
+  showToastSafe,
+  sortItems
 } from "utils"
 import { GenerateTOTP, GetTOTPTimeInfo, GetTOTPRemainFloat } from "totp"
 import { BusinessError } from "@kit.BasicServicesKit";
@@ -60,18 +61,31 @@ export struct TOTPView {
     this.reload();
   }
 
-  // 列表只认 normal 条目，并按用户手动拖拽顺序恢复；顺序表中缺失的新增/导入账号追加末尾
+  // 列表只认 normal 条目，按条目 sort 字段排序；旧版偏好顺序在首次加载时迁移进 sort
   private async reload(): Promise<void> {
     try {
       const all: ISecretItem[] = await this.store.list();
       const normals: ISecretItem[] = all.filter((item: ISecretItem) => item.type === "normal");
-      const customOrder: string[] = await this.settings.getStringArray(SettingsKeys.CUSTOM_ORDER);
-      this.TOTPList = applyCustomOrder(normals, customOrder);
+      await this.migrateLegacyOrder(normals);
+      this.TOTPList = sortItems(normals);
       this.hasKey = this.TOTPList.length > 0;
     } catch (e) {
       showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_READ_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "reload failed: %{public}s", String(e));
     }
+  }
+
+  // 一次性迁移：旧版把拖拽顺序存在偏好里，全部条目尚未编序且偏好有记录时才执行；
+  // 迁移成功后条目已带 sort，此后自动跳过
+  private async migrateLegacyOrder(normals: ISecretItem[]): Promise<void> {
+    if (normals.length === 0 || normals.some((item: ISecretItem) => item.sort > 0)) {
+      return;
+    }
+    const legacy: string[] = await this.settings.getStringArray(SettingsKeys.CUSTOM_ORDER);
+    if (legacy.length === 0) {
+      return;
+    }
+    await this.store.resort(applyCustomOrder(normals, legacy).map((item: ISecretItem) => item.secret));
   }
 
   // 标题、发行方、账号、备注任一模糊命中即可，保持用户自定义顺序不做相关度重排
@@ -109,7 +123,7 @@ export struct TOTPView {
           }
           arr.splice(to, 0, moved);
           this.TOTPList = arr;
-          this.saveCustomOrder();
+          this.persistSort();
         }, {
           onLongPress: (_index: number) => {
             this.showDragHint();
@@ -126,12 +140,11 @@ export struct TOTPView {
     .margin({ top: $r('app.float.TOTPView_List_margin') })
   }
 
-  // 持久化手动拖拽顺序（secret 列表）
-  private saveCustomOrder(): void {
-    const order: string[] = this.TOTPList.map((it: ISecretItem) => it.secret);
-    this.settings.putStringArray(SettingsKeys.CUSTOM_ORDER, order).catch((e: BusinessError) => {
-      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
-      this.logger.error(Constants.DOMAIN, TAG, "saveCustomOrder: %{public}s, %{public}d", e.message, e.code)
+  // 拖拽结束按新顺序整表重编 sort 落库；仓库广播刷新后重排结果一致，界面无需再动
+  private persistSort(): void {
+    this.store.resort(this.TOTPList.map((item: ISecretItem) => item.secret)).catch((e: BusinessError) => {
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_WRITE_FAILED);
+      this.logger.error(Constants.DOMAIN, TAG, "persistSort: %{public}s, %{public}d", e.message, e.code)
     });
   }
 

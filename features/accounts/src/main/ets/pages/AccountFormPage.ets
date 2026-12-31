@@ -394,7 +394,9 @@ export struct AccountFormPage {
       raw: manual ? "" : (origin?.raw ?? ""),
       // 落库前清洗保底：输入态不截断，超限已被保存拦截拦下
       remark: sanitizeText(this.remark, REMARK_MAX, true),
-      source: manual ? "manual" : "scan"
+      source: manual ? "manual" : "scan",
+      // 新条目排序值由仓库 add 统一分配（追加末尾），此处占位
+      sort: 0
     };
   }
 
@@ -412,7 +414,9 @@ export struct AccountFormPage {
       raw: origin.raw,
       createdAt: origin.createdAt,
       remark: sanitizeText(this.remark, REMARK_MAX, true),
-      source: origin.source
+      source: origin.source,
+      // 编辑不改排序，仓库 update 亦会强制沿用原值
+      sort: origin.sort
     };
   }
 
