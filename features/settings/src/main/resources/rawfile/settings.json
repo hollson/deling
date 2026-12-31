@@ -25,7 +25,7 @@
   },
   {
     "key": "language",
-    "symbol": "sys.symbol.doc_text"
+    "symbol": "sys.symbol.translate"
   },
   {
     "key": "blockScreenshot",
@@ -33,7 +33,7 @@
   },
   {
     "key": "reset",
-    "symbol": "sys.symbol.undo"
+    "symbol": "sys.symbol.arrow_counterclockwise_clock"
   },
   {
     "key": "privacy",

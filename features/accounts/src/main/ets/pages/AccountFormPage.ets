@@ -39,7 +39,6 @@ import { BrandAvatar } from "../components/BrandAvatar";
 
 const TAG: string = "AccountFormPage";
 // 名称类可任意可见字符只限长度，账号是标识符禁空白；备注 200 可容纳 16 组恢复码
-// NAME_MAX 改值需同步 ManualAdd_noteMax 文案（红字提醒里的数字）
 const NAME_MAX: number = 50;
 const ACCOUNT_MAX: number = 128;
 const REMARK_MAX: number = 200;
@@ -98,8 +97,8 @@ struct FormField {
   placeholder: ResourceStr = '';
   @Prop value: string = '';
   required: boolean = false;
-  /** 输入违规时红边提示（如标题触及字数上限），由调用点按输入状态置位 */
-  @Prop error: boolean = false;
+  /** 字数上限：原生 maxLength 硬禁止额外输入，超限不进 onChange（-1 不限） */
+  maxLength: number = -1;
   enterKey: EnterKeyType = EnterKeyType.Next;
   onChange: (input: string) => void = () => {
   };
@@ -124,7 +123,7 @@ struct FormField {
         .caretColor($r('app.color.brandPrimary'))
         .placeholderColor($r('app.color.placeholder'))
         .enterKeyType(this.enterKey)
-        .border(this.error ? { width: 1, color: $r('app.color.warning') } : { width: 0 })
+        .maxLength(this.maxLength)
         .onChange((input: string) => {
           this.onChange(input);
         })
@@ -211,8 +210,11 @@ export struct AccountFormPage {
   @State secretError: string = "";
   @State issuerError: string = "";
   @State accountError: string = "";
-  /** 标题触及字数上限：红边 + 行内提醒，字数降回上限内即消失 */
-  @State noteError: boolean = false;
+  /** 字数到达上限：额外输入已被原生 maxLength 静默拦截；红字只在「该字段聚焦编辑」时出现，
+   *  初始化回填触发的 onChange 不聚焦，不会在刚进页面时误报满额 */
+  @State noteAtLimit: boolean = false;
+  @State remarkAtLimit: boolean = false;
+  @State noteFocused: boolean = false;
   @State saving: boolean = false;
   /** 任一输入框聚焦即视为编辑中：键盘弹出时藏吸底保存栏，避免压住底部字段 */
   @State editing: boolean = false;
@@ -390,7 +392,8 @@ export struct AccountFormPage {
       timeStep: this.timeStep,
       algorithm: this.algorithm,
       raw: manual ? "" : (origin?.raw ?? ""),
-      remark: this.remark,
+      // 落库前清洗保底：输入态不截断，超限已被保存拦截拦下
+      remark: sanitizeText(this.remark, REMARK_MAX, true),
       source: manual ? "manual" : "scan"
     };
   }
@@ -408,7 +411,7 @@ export struct AccountFormPage {
       algorithm: origin.algorithm,
       raw: origin.raw,
       createdAt: origin.createdAt,
-      remark: this.remark,
+      remark: sanitizeText(this.remark, REMARK_MAX, true),
       source: origin.source
     };
   }
@@ -599,6 +602,7 @@ export struct AccountFormPage {
           .width("100%")
           .height(44)
           .padding({ left: 14, right: 44 })
+          .maxLength(NAME_MAX)
           .fontSize($r('app.float.fontEmphasis'))
           .fontColor($r('app.color.primaryText'))
           .backgroundColor($r('app.color.fieldBackground'))
@@ -722,7 +726,7 @@ export struct AccountFormPage {
     return this.issuer.length > 0 ? this.issuer : this.account;
   }
 
-  /** 手动录入的标题输入（选填）：触及 40 字上限时红边 + 行内提醒，落库值由 sanitize 截断保底 */
+  /** 手动录入的标题输入（选填）：原生 maxLength 禁止超 50 字，到达上限亮红字提示 */
   @Builder
   NoteField() {
     Column({ space: 6 }) {
@@ -730,20 +734,22 @@ export struct AccountFormPage {
         label: $r('app.string.ManualAdd_note'),
         placeholder: $r('app.string.ManualAdd_noteHint'),
         value: this.note,
-        error: this.noteError,
+        maxLength: NAME_MAX,
         onInputFocus: () => {
           this.editing = true;
+          this.noteFocused = true;
         },
         onInputBlur: () => {
           this.editing = false;
+          this.noteFocused = false;
         },
         onChange: (input: string) => {
-          this.note = sanitizeText(input, NAME_MAX);
-          this.noteError = input.length > NAME_MAX;
+          this.note = input;
+          this.noteAtLimit = input.length >= NAME_MAX;
         }
       })
 
-      if (this.noteError) {
+      if (this.noteAtLimit && this.noteFocused) {
         Text($r('app.string.ManualAdd_noteMax'))
           .fontSize($r('app.float.fontCaption'))
           .fontColor($r('app.color.warning'))
@@ -765,6 +771,7 @@ export struct AccountFormPage {
         .fontColor(Color.White)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .layoutWeight(1)
         .margin({ left: 4 })
     }
     .height("100%")
@@ -792,6 +799,7 @@ export struct AccountFormPage {
                     placeholder: $r('app.string.ManualAdd_accountHint'),
                     value: this.account,
                     required: true,
+                    maxLength: ACCOUNT_MAX,
                     enterKey: EnterKeyType.Done,
                     onInputFocus: () => {
                       this.editing = true;
@@ -831,6 +839,7 @@ export struct AccountFormPage {
                     placeholder: $r('app.string.ManualAdd_secretHint'),
                     value: this.secretText,
                     required: true,
+                    maxLength: SECRET_INPUT_MAX,
                     enterKey: EnterKeyType.Done,
                     onInputFocus: () => {
                       this.editing = true;
@@ -978,6 +987,7 @@ export struct AccountFormPage {
                 .width("100%")
                 .height(96)
                 .padding(12)
+                .maxLength(REMARK_MAX)
                 .fontSize($r('app.float.fontEmphasis'))
                 .fontColor($r('app.color.primaryText'))
                 .backgroundColor($r('app.color.fieldBackground'))
@@ -985,7 +995,8 @@ export struct AccountFormPage {
                 .caretColor($r('app.color.brandPrimary'))
                 .placeholderColor($r('app.color.placeholder'))
                 .onChange((input: string) => {
-                  this.remark = sanitizeText(input, REMARK_MAX, true);
+                  this.remark = input;
+                  this.remarkAtLimit = input.length >= REMARK_MAX;
                 })
                 .onFocus(() => {
                   this.editing = true;
@@ -998,11 +1009,23 @@ export struct AccountFormPage {
                   this.remarkFocused = false;
                 })
 
-              Text(`${this.remark.length}/${REMARK_MAX}`)
-                .fontSize($r('app.float.fontCaption'))
-                .fontColor($r('app.color.secondaryText'))
-                .width("100%")
-                .textAlign(TextAlign.End)
+              // 到达上限亮红字（额外输入已被原生 maxLength 静默拦截），仅聚焦编辑时出现；提示与计数同行
+              Row() {
+                if (this.remarkAtLimit && this.remarkFocused) {
+                  Text($r('app.string.ManualAdd_remarkMax'))
+                    .fontSize($r('app.float.fontCaption'))
+                    .fontColor($r('app.color.warning'))
+                }
+
+                Blank()
+
+                Text(`${this.remark.length}/${REMARK_MAX}`)
+                  .fontSize($r('app.float.fontCaption'))
+                  .fontColor(this.remarkAtLimit && this.remarkFocused
+                    ? $r('app.color.warning') : $r('app.color.secondaryText'))
+              }
+              .width("100%")
+              .alignItems(VerticalAlign.Center)
             }
             .cardStyle()
           }

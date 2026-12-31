@@ -527,6 +527,7 @@ export struct AccountDetail {
         .fontColor(Color.White)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .layoutWeight(1)
         .margin({ left: 4 })
     }
     .height("100%")
@@ -698,6 +699,7 @@ export struct AccountDetail {
                     .layoutWeight(1)
                     .maxLines(3)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .copyOption(CopyOptions.LocalDevice)
                 }
                 .width("100%")
                 .alignItems(VerticalAlign.Top)
@@ -743,6 +745,7 @@ export struct AccountDetail {
                     .layoutWeight(1)
                     .maxLines(3)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .copyOption(CopyOptions.LocalDevice)
                 }
                 .width("100%")
                 .alignItems(VerticalAlign.Top)
@@ -804,6 +807,7 @@ export struct AccountDetail {
                   .fontColor($r('app.color.primaryText'))
                   .lineHeight(26)
                   .width("100%")
+                  .copyOption(CopyOptions.LocalDevice)
               }
               .width("100%")
               .padding(18)
