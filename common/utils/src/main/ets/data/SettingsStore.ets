@@ -15,6 +15,7 @@
  */
 
 import { Preference } from '../utils/Preference';
+import { ISecretItem } from './SecretModel';
 
 /** 配置键：全应用唯一来源，界面不再手写字符串 */
 export class SettingsKeys {
@@ -115,4 +116,24 @@ export class SettingsStore {
   async clear(): Promise<void> {
     await this.pref.clear();
   }
+}
+
+/**
+ * 按用户拖拽顺序（CUSTOM_ORDER，密钥序列）排列条目；
+ * 顺序表中缺失的条目保持原相对顺序追加末尾。
+ * 列表展示与备份导出共用，保证备份文件顺序与界面显示顺序一致。
+ */
+export function applyCustomOrder(items: ISecretItem[], customOrder: string[]): ISecretItem[] {
+  if (customOrder.length === 0) {
+    return items;
+  }
+  const remaining: ISecretItem[] = items.slice();
+  const ordered: ISecretItem[] = [];
+  customOrder.forEach((secret: string) => {
+    const index: number = remaining.findIndex((it: ISecretItem) => it.secret === secret);
+    if (index !== -1) {
+      ordered.push(remaining.splice(index, 1)[0]);
+    }
+  });
+  return ordered.concat(remaining);
 }

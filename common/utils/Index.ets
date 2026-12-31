@@ -40,7 +40,7 @@ export {
 
 export { SecretStore, ImportResult } from './src/main/ets/data/SecretStore'
 
-export { SettingsStore, SettingsKeys } from './src/main/ets/data/SettingsStore'
+export { SettingsStore, SettingsKeys, applyCustomOrder } from './src/main/ets/data/SettingsStore'
 
 export {
   BackupFormat,

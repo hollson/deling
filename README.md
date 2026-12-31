@@ -42,6 +42,11 @@ $ open_authenticator/
 │   ├── accounts/                   #  账号列表（页面 / 模型 / 组件）
 │   └── settings/                   #  设置页（路由页面 / 模型 / 组件）
 ├── docs/                           #  项目文档
+│   ├── 规范约定/                   #  设计规范、文案与术语约定、组件词汇
+│   ├── 设计稿/                     #  页面视觉稿（HTML，共用 assets/mockup.css）
+│   ├── 功能方案/                   #  功能实现方案
+│   ├── 法律文本/                   #  用户协议、隐私声明
+│   └── 开发文档/                   #  鸿蒙开发指南
 ├── scripts/                        #  测试辅助脚本（二维码生成）
 ├── Makefile                        #  工程命令（非 IDE 环境推荐）
 ├── hvigor/                         #  hvigor 构建配置（modelVersion / 构建参数）

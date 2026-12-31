@@ -3,279 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Open Authenticator · 账号详情页设计稿 v4</title>
+<title>Open Authenticator · 账号详情页 v1.0.0.0</title>
+<link rel="stylesheet" href="assets/mockup.css">
 <style>
-  :root{
-    --brand:#0A6FD8;
-    --brand-soft:#E8F2FC;
-    --ring-light:#87B8E6;
-    --ring-track:#E7EDF4;
-    --ink:#1F2329;
-    --sub:#6B7280;
-    --third:#9AA0A6;
-    --line:#E8EAEE;
-    --field:#F1F3F5;
-    --page:#F7F8FA;
-    --ph:#BFBFBF;
-    --warn:#B45309;
-    --danger:#E84026;
-    --danger-light:#F0A094;
-    --danger-track:#FBE3DF;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    background:#EDF1F6;color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-    -webkit-font-smoothing:antialiased;line-height:1.5;
-  }
-  .page{max-width:1200px;margin:0 auto;padding:0 24px 88px}
-
-  .masthead{
-    position:relative;margin:0 -24px 56px;padding:52px 48px 44px;
-    border-radius:0 0 30px 30px;overflow:hidden;color:#fff;
-    background:radial-gradient(115% 130% at 88% -10%,#2A93E6 0%,#0A6FD8 42%,#082F58 100%);
-    box-shadow:0 24px 48px -28px rgba(8,47,88,.55);
-  }
-  .masthead::after{
-    content:"";position:absolute;inset:0;
-    background-image:
-      linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
-    background-size:30px 30px;
-    -webkit-mask-image:radial-gradient(circle at 78% 8%,#000 0%,transparent 72%);
-    mask-image:radial-gradient(circle at 78% 8%,#000 0%,transparent 72%);
-    pointer-events:none;
-  }
-  .mh-inner{position:relative;z-index:1}
-  .mh-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.62)}
-  .pill{
-    font-size:11px;letter-spacing:.08em;color:#fff;padding:5px 13px;border-radius:999px;
-    border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.08);
-  }
-  h1{margin-top:26px;font-size:40px;line-height:1.1;font-weight:700;letter-spacing:.10em;text-shadow:0 6px 24px rgba(4,26,50,.35)}
-  .mh-sub{margin-top:12px;font-size:13.5px;letter-spacing:.02em;color:rgba(255,255,255,.76)}
-  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-  .tags span{
-    font-size:12px;letter-spacing:.02em;padding:6px 12px;border-radius:999px;
-    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.92);
-  }
-
-  .block{margin-top:60px}
-  .block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .block h2{font-size:20px;font-weight:700;letter-spacing:.03em}
-  .num-tag{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--brand);padding:2px 8px;border-radius:5px;background:var(--brand-soft)}
-  .lead{margin-top:10px;font-size:13.5px;line-height:1.75;color:var(--sub);max-width:860px}
-
-  /* 手机 */
-  .stage{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;margin-top:36px}
-  .unit{width:390px}
-  .phone{
-    width:390px;height:844px;padding:9px;border-radius:48px;background:#0E1319;
-    box-shadow:0 44px 80px -34px rgba(10,28,52,.5),0 10px 22px -12px rgba(10,28,52,.22),inset 0 0 0 1px rgba(255,255,255,.06);
-  }
-  .inner{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
-  .appbar{background:var(--brand);flex:0 0 auto;padding-top:6px}
-  .statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;color:#fff;font-size:13px;font-weight:600;letter-spacing:.02em}
-  .sb-icons{display:flex;align-items:center;gap:5px;opacity:.95}
-  .navbar{height:54px;display:flex;align-items:center;gap:6px;padding:0 12px}
-  .back{width:32px;height:32px;display:grid;place-items:center;color:#fff;font-size:24px;line-height:1;font-weight:300;flex:0 0 32px}
-  .navtitle{font-size:17px;font-weight:500;letter-spacing:.02em;color:#fff;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .more{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;color:#fff;font-size:20px;letter-spacing:1px;border-radius:50%;background:rgba(255,255,255,.12)}
-
-  .screen{flex:1;min-height:0;overflow:hidden;background:var(--page);padding:16px 16px 0}
-  .scrim{
+.scrim{
     position:absolute;left:0;right:0;bottom:0;height:96px;
     background:linear-gradient(180deg,rgba(247,248,250,0) 0%,#F7F8FA 80%);
     pointer-events:none;
   }
-  .scrim i{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;color:#9AA5B4;letter-spacing:.06em}
-
-  .card{background:#fff;border-radius:16px;padding:2px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
-
-  /* hero：高度固定，按钮沉底在拇指区 */
-  .hero{
+.scrim i{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;color:#9AA5B4;letter-spacing:.06em}
+.card{background:#fff;border-radius:16px;padding:2px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+.hero{
     background:#fff;border-radius:16px;margin-bottom:18px;padding:24px 18px;
     min-height:310px;display:flex;flex-direction:column;justify-content:space-between;
     box-shadow:0 1px 3px rgba(16,30,50,.05);
   }
-  .hero-top{display:flex;align-items:center;gap:12px}
-  /* 内嵌真实透明底品牌 PNG（与 BrandAvatar 同源），脱离路径依赖，任何预览环境都能显示 */
-  .avatar-l{width:56px;height:56px;flex:0 0 56px;border-radius:12px;
+.hero-top{display:flex;align-items:center;gap:12px}
+.avatar-l{width:56px;height:56px;flex:0 0 56px;border-radius:12px;
     background-image:url(data:image/png;base64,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);
     background-size:contain;background-repeat:no-repeat;background-position:center}
-  .brand-text{flex:1;min-width:0}
-  .hero-name{
+.brand-text{flex:1;min-width:0}
+.hero-name{
     font-size:17px;font-weight:500;letter-spacing:.01em;color:var(--ink);
     overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
   }
-  .brand-sub{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-
-  .code-zone{display:flex;flex-direction:column;gap:20px}
-  .code-row{display:flex;align-items:center;gap:12px}
-  .code-plain{
+.brand-sub{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.code-zone{display:flex;flex-direction:column;gap:20px}
+.code-row{display:flex;align-items:center;gap:12px}
+.code-plain{
     flex:1;min-width:0;font-size:42px;font-weight:600;color:var(--brand);
     letter-spacing:.03em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;
   }
-  .code-plain.eight{font-size:36px}
-  /* 逐位滚轮槽：仅变化的数字滚一格 */
-  .wheel{display:inline-flex;align-items:center;font-variant-numeric:tabular-nums;flex:1;min-width:0}
-  .wheel .slot{position:relative;width:27px;height:50px;overflow:hidden}
-  .wheel .strip{position:absolute;left:0;top:0;width:100%;display:flex;flex-direction:column;will-change:transform}
-  .wheel .strip b{
+.code-plain.eight{font-size:36px}
+.wheel{display:inline-flex;align-items:center;font-variant-numeric:tabular-nums;flex:1;min-width:0}
+.wheel .slot{position:relative;width:27px;height:50px;overflow:hidden}
+.wheel .strip{position:absolute;left:0;top:0;width:100%;display:flex;flex-direction:column;will-change:transform}
+.wheel .strip b{
     display:block;height:50px;line-height:50px;text-align:center;
     font-size:42px;font-weight:600;color:var(--brand);letter-spacing:0;
   }
-  .wheel .strip b.dim{color:var(--third)}
-  .wheel .strip b.warn{color:var(--danger)}
-  .wheel .gap{width:11px;flex:0 0 11px}
-  .wheel.eight .slot{width:24px;height:46px}
-  .wheel.eight .strip b{font-size:36px;line-height:46px;height:46px}
-
-  /* 倒计时环：与列表完全同源 44 / 4 / 13 */
-  .ring{position:relative;width:44px;height:44px;border-radius:50%;flex:0 0 44px;
+.wheel .strip b.dim{color:var(--third)}
+.wheel .strip b.warn{color:var(--danger)}
+.wheel .gap{width:11px;flex:0 0 11px}
+.wheel.eight .slot{width:24px;height:46px}
+.wheel.eight .strip b{font-size:36px;line-height:46px;height:46px}
+.ring{position:relative;width:44px;height:44px;border-radius:50%;flex:0 0 44px;
     background:conic-gradient(from -90deg,var(--ring-light) 0%,var(--brand) 76%,var(--ring-track) 76% 100%)}
-  .ring.tail{background:conic-gradient(from -90deg,var(--danger-light) 0%,var(--danger) 12%,var(--danger-track) 12% 100%)}
-  .ring i{
+.ring.tail{background:conic-gradient(from -90deg,var(--danger-light) 0%,var(--danger) 12%,var(--danger-track) 12% 100%)}
+.ring i{
     position:absolute;inset:4px;border-radius:50%;background:#fff;
     display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:500;
     color:var(--brand);font-variant-numeric:tabular-nums;
   }
-  .ring.tail i{color:var(--danger)}
-
-  .next-row{display:flex;align-items:baseline;gap:10px}
-  .next-row .lb{font-size:12px;color:var(--third)}
-  .next-row .val{font-size:15px;font-weight:500;color:var(--third);letter-spacing:.04em;font-variant-numeric:tabular-nums}
-
-  .copy{
+.ring.tail i{color:var(--danger)}
+.next-row{display:flex;align-items:baseline;gap:10px}
+.next-row .lb{font-size:12px;color:var(--third)}
+.next-row .val{font-size:15px;font-weight:500;color:var(--third);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.copy{
     width:100%;height:48px;border-radius:24px;background:var(--brand);
     color:#fff;font-size:15px;font-weight:500;letter-spacing:.05em;
     display:flex;align-items:center;justify-content:center;
-    box-shadow:0 10px 22px -10px rgba(10,111,216,.55);
   }
-  .copy.done{background:#1E8E5A;box-shadow:0 10px 22px -10px rgba(30,142,90,.45)}
-
-  /* 信息行 / 备注卡：与上半同步放松 */
-  .rows{display:flex;flex-direction:column}
-  .row{display:flex;align-items:flex-start;gap:12px;padding:16px 0;min-height:50px}
-  .row+.row{border-top:.5px solid var(--line)}
-  .row .k{font-size:14px;color:var(--sub);flex:0 0 76px;line-height:1.45}
-  .row .v{font-size:15px;font-weight:500;color:var(--ink);flex:1;min-width:0;word-break:break-word;line-height:1.45}
-  .row .v.dim{color:var(--sub);font-weight:400}
-  .row .v.link{color:var(--brand)}
-
-  .cardhead{display:flex;align-items:center;gap:8px}
-  .cardhead .t{font-size:14px;color:var(--sub)}
-  .note-card{background:#fff;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
-  .note-body{margin-top:10px;font-size:15px;line-height:26px;color:var(--ink)}
-  .note-empty{margin-top:10px;font-size:15px;line-height:26px;color:var(--ph)}
-
-  /* 更多菜单浮层 */
-  .overlay-menu{position:absolute;inset:0;background:rgba(14,19,25,.18);pointer-events:none}
-  .menu{
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:flex-start;gap:12px;padding:16px 0;min-height:50px}
+.row+.row{border-top:.5px solid var(--line)}
+.row .k{font-size:14px;color:var(--sub);flex:0 0 76px;line-height:1.45}
+.row .v{font-size:15px;font-weight:500;color:var(--ink);flex:1;min-width:0;word-break:break-word;line-height:1.45}
+.row .v.dim{color:var(--sub);font-weight:400}
+.row .v.link{color:var(--brand)}
+.cardhead{display:flex;align-items:center;gap:8px}
+.cardhead .t{font-size:14px;color:var(--sub)}
+.note-card{background:#fff;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+.note-body{margin-top:10px;font-size:15px;line-height:26px;color:var(--ink)}
+.note-empty{margin-top:10px;font-size:15px;line-height:26px;color:var(--ph)}
+.overlay-menu{position:absolute;inset:0;background:rgba(14,19,25,.18);pointer-events:none}
+.menu{
     position:absolute;top:88px;right:12px;width:112px;background:#fff;border-radius:12px;
     box-shadow:0 12px 32px -10px rgba(10,28,52,.28);padding:4px 0;overflow:hidden;pointer-events:auto;
   }
-  .menu .mi{height:48px;display:flex;align-items:center;padding:0 16px;font-size:15px;font-weight:500;color:var(--ink)}
-  .menu .mi.danger{color:var(--danger)}
-  .menu .md{height:.5px;background:var(--line);margin:0 12px}
-
-  /* 二维码弹层 */
-  .overlay{position:absolute;inset:0;background:rgba(14,19,25,.52);display:grid;place-items:center;padding:24px}
-  .qrcard{width:84%;background:#fff;border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
-  .qrcard h4{font-size:17px;font-weight:500;letter-spacing:.02em}
-  .qrbox{width:240px;height:240px;border-radius:8px;background:#fff;display:grid;place-items:center}
-  .qrgrid{
-    width:196px;height:196px;
-    background-image:
-      linear-gradient(90deg,#12212E 12%,transparent 12% 24%,#12212E 24% 36%,transparent 36% 48%,#12212E 48% 60%,transparent 60% 72%,#12212E 72% 84%,transparent 84%),
-      linear-gradient(#12212E 12%,transparent 12% 24%,#12212E 24% 36%,transparent 36% 48%,#12212E 48% 60%,transparent 60% 72%,#12212E 72% 84%,transparent 84%);
-    background-size:28px 28px;opacity:.86;
-  }
-  .qrtip{font-size:12px;color:var(--sub);text-align:center;line-height:1.6}
-  .qrwarn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--warn);text-align:center;line-height:1.4;width:100%}
-  .qrwarn svg{flex:0 0 16px}
-  .qrclose{width:240px;height:40px;border-radius:20px;background:#fff;border:1px solid #D9D9D9;color:var(--brand);font-size:15px;font-weight:500;display:grid;place-items:center}
-
-  /* 说明 */
-  .cap{margin-top:24px}
-  .cap h3{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;letter-spacing:.01em}
-  .badge{width:21px;height:21px;flex:0 0 21px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800;display:grid;place-items:center}
-  .cap ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
-  .cap li{position:relative;padding-left:15px;font-size:13px;line-height:1.68;color:#48505E}
-  .cap li::before{content:"";position:absolute;left:0;top:8.5px;width:4px;height:4px;border-radius:50%;background:#B7C2D0}
-  .cap li em{font-style:normal;color:var(--brand);font-weight:600}
-
-  /* 交互演示 + 逐帧 */
-  .demo{
+.menu .mi{height:48px;display:flex;align-items:center;padding:0 16px;font-size:15px;font-weight:500;color:var(--ink)}
+.menu .mi.danger{color:var(--danger)}
+.menu .md{height:.5px;background:var(--line);margin:0 12px}
+.overlay{position:absolute;inset:0;background:rgba(14,19,25,.52);display:grid;place-items:center;padding:24px}
+.qrcard{width:84%;background:#fff;border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.qrcard h4{font-size:17px;font-weight:500;letter-spacing:.02em}
+.qrbox{width:260px;height:260px;padding:8px;border-radius:8px;background:#fff;display:grid;place-items:center}
+.qrbox svg{display:block;width:100%;height:100%}
+.qrimg{background:#fff}
+.qrtip{font-size:12px;color:var(--sub);text-align:center;line-height:1.6}
+.qrwarn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--warn);text-align:center;line-height:1.4;width:100%}
+.qrwarn svg{flex:0 0 16px}
+.qractions{width:260px;display:flex;gap:12px}
+.qrbtn{flex:1;height:40px;border-radius:20px;background:#fff;border:1px solid #D9D9D9;color:var(--sub);font-size:15px;display:grid;place-items:center}
+.qrbtn.hot{color:var(--brand);font-weight:500}
+.demo{
     margin-top:28px;background:#fff;border:1px solid #E7EDF4;border-radius:18px;
     padding:26px 28px;box-shadow:0 1px 3px rgba(16,30,50,.05);
     display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between;
   }
-  .demo-left{min-width:300px;flex:1}
-  .demo-title{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase}
-  .demo-stage{display:flex;align-items:center;gap:18px;margin-top:18px;flex-wrap:wrap}
-  .demo-next{display:flex;align-items:baseline;gap:10px;margin-top:14px}
-  .demo-next .lb{font-size:12px;color:var(--third)}
-  .demo-next .val{font-size:15px;color:var(--third);letter-spacing:.04em;font-variant-numeric:tabular-nums}
-  .demo-actions{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
-  .btn{border:0;border-radius:20px;padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;background:var(--brand);color:#fff;font-family:inherit}
-  .btn.ghost{background:var(--field);color:var(--ink)}
-  .demo-hint{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.7}
-  .frames{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
-  .frame{flex:1;min-width:220px;background:#fff;border:1px solid #E7EDF4;border-radius:16px;padding:20px}
-  .frame .ft{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
-  .frame .fv{margin-top:16px;height:56px;display:flex;align-items:center}
-  .frame .fd{margin-top:12px;font-size:12px;line-height:1.7;color:var(--sub)}
-
-  .detail{display:flex;flex-wrap:wrap;gap:18px;margin-top:34px}
-  .dcard{flex:1;min-width:300px;background:#fff;border-radius:18px;padding:24px;border:1px solid #E7EDF4;box-shadow:0 1px 3px rgba(16,30,50,.05)}
-  .dtitle{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase}
-  .dbody{margin-top:18px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
-  .dmeta{margin-top:18px;font-size:12.5px;line-height:1.8;color:var(--sub)}
-  .spec{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#3C4553;background:#F5F7FA;padding:1px 6px;border-radius:5px}
-  .demo-code{font-size:26px;font-weight:600;color:var(--brand);letter-spacing:.05em;font-variant-numeric:tabular-nums;line-height:1}
-  .scale{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px 22px;margin-top:18px;padding:14px 0;border-bottom:1px solid #EEF2F6}
-  .scale .item{display:flex;flex-direction:column;gap:6px;align-items:center}
-  .dcard:first-child .scale .item:first-child{flex:0 0 100%;align-items:flex-start}
-  .scale .item b{font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
-  .scale .item span{font-size:10.5px;color:var(--sub)}
-  .s-main{font-size:42px;color:var(--brand)}
-  .s-next{font-size:15px;color:var(--third)}
-  .s-lb{font-size:12px;color:var(--third)}
-
-  .table-wrap{margin-top:30px;border-radius:18px;overflow:hidden;border:1px solid #E7EDF4;box-shadow:0 1px 3px rgba(16,30,50,.05)}
-  table{width:100%;border-collapse:collapse;background:#fff}
-  th{background:#F7F9FC;text-align:left;padding:13px 20px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#5A6474;text-transform:uppercase}
-  td{padding:13px 20px;font-size:13px;border-top:1px solid #EFF2F6;color:#2A3240;vertical-align:top}
-  td.k{color:#1F2329;font-weight:500;white-space:nowrap}
-
-  .sw{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-  .swi{width:118px}
-  .swi i{display:block;height:40px;border-radius:11px;border:1px solid rgba(16,30,50,.06)}
-  .swi span{display:block;margin-top:7px;font-size:10.5px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
-
-  .notes{margin-top:26px;display:flex;flex-direction:column;gap:14px}
-  .note{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:16px;padding:18px 20px;border:1px solid #E7EDF4}
-  .note .n{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px}
-  .note h4{font-size:14px;font-weight:600;letter-spacing:.01em}
-  .note p{margin-top:5px;font-size:13px;line-height:1.72;color:#4A5261}
-  .note p b{color:var(--ink);font-weight:600}
-
-  footer{margin-top:70px;padding-top:24px;border-top:1px solid #E0E7EF;font-size:11.5px;color:#96A0AE;letter-spacing:.05em;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-
-  @media (max-width:860px){
-    .masthead{padding:38px 26px 34px}
-    h1{font-size:30px;letter-spacing:.06em}
-    .page{padding:0 16px 60px}
-    .stage{gap:32px}
-    .phone{width:100%;max-width:390px;height:auto;min-height:820px}
-    .unit{width:100%;max-width:390px}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .wheel .strip{transition-duration:0ms!important}
-  }
+.demo-left{min-width:300px;flex:1}
+.demo-title{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase}
+.demo-stage{display:flex;align-items:center;gap:18px;margin-top:18px;flex-wrap:wrap}
+.demo-next{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.demo-next .lb{font-size:12px;color:var(--third)}
+.demo-next .val{font-size:15px;color:var(--third);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.demo-actions{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.btn{border:0;border-radius:20px;padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;background:var(--brand);color:#fff;font-family:inherit}
+.btn.ghost{background:var(--field);color:var(--ink)}
+.demo-hint{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.7}
+.frames{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.frame{flex:1;min-width:220px;background:#fff;border:1px solid #E7EDF4;border-radius:16px;padding:20px}
+.frame .ft{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+.frame .fv{margin-top:16px;height:56px;display:flex;align-items:center}
+.frame .fd{margin-top:12px;font-size:12px;line-height:1.7;color:var(--sub)}
+.demo-code{font-size:26px;font-weight:600;color:var(--brand);letter-spacing:.05em;font-variant-numeric:tabular-nums;line-height:1}
+.scale{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px 22px;margin-top:18px;padding:14px 0;border-bottom:1px solid #EEF2F6}
+.scale .item{display:flex;flex-direction:column;gap:6px;align-items:center}
+.dcard:first-child .scale .item:first-child{flex:0 0 100%;align-items:flex-start}
+.scale .item b{font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.scale .item span{font-size:10.5px;color:var(--sub)}
+.s-main{font-size:42px;color:var(--brand)}
+.s-next{font-size:15px;color:var(--third)}
+.s-lb{font-size:12px;color:var(--third)}
 </style>
 </head>
 <body>
@@ -284,8 +133,8 @@
   <header class="masthead">
     <div class="mh-inner">
       <div class="mh-top">
-        <span class="kicker">Open Authenticator · 界面设计稿</span>
-        <span class="pill">v4 · 2026-12</span>
+        <span class="kicker">Open Authenticator · 账号详情 v1.0.0.0</span>
+        <span class="pill">v1.0.0.0 · 2026.12.30</span>
       </div>
       <h1>账号详情</h1>
       <p class="mh-sub">主码与候补分层 · 滚轮翻码 · 上下同节奏 · 低频操作收进更多</p>
@@ -307,7 +156,7 @@
       <div class="phone">
         <div class="inner">
           <div class="appbar">
-            <div class="statusbar">
+            <div class="statusbar on-brand">
               <span>9:41</span>
               <span class="sb-icons">
                 <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
@@ -346,10 +195,10 @@
             <div class="card">
               <div class="rows">
                 <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
-                <div class="row"><span class="k">官网</span><span class="v link">google.com</span></div>
+                <div class="row"><span class="k">网址</span><span class="v link">google.com</span></div>
                 <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
                 <div class="row"><span class="k">参数</span><span class="v">TOTP · 6 位 · 30 秒 · SHA1</span></div>
-                <div class="row"><span class="k">添加时间</span><span class="v dim">2026-12-18 14:32</span></div>
+                <div class="row"><span class="k">添加时间</span><span class="v">2026-12-18 14:32</span></div>
               </div>
             </div>
 
@@ -368,6 +217,7 @@
           <li>品牌行左上：<em>56 头像 + 17 发行方 + 12 账号</em>，192 高清素材保证不虚化。</li>
           <li>主码 <em>42 号逐位滚轮</em>，下一组降到 15 号三级色，一眼分清现在抄哪个。</li>
           <li>环 <em>44 / 4</em> 与列表完全同源，只管倒计时；复制按钮沉在卡底，单手够得到。</li>
+          <li>复制成功只弹一条 <em>2 秒 toast</em>「验证码已复制」，按钮不变色、不复位动画。</li>
           <li>hero 最小高 <em>310</em> 且关掉「下一组」也不缩，切换设置时按钮不跳动。</li>
         </ul>
       </div>
@@ -378,7 +228,7 @@
       <div class="phone">
         <div class="inner">
           <div class="appbar">
-            <div class="statusbar">
+            <div class="statusbar on-brand">
               <span>9:41</span>
               <span class="sb-icons">
                 <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
@@ -414,16 +264,16 @@
             <div class="card">
               <div class="rows">
                 <div class="row"><span class="k">标题</span><span class="v">Google</span></div>
-                <div class="row"><span class="k">官网</span><span class="v link">google.com</span></div>
+                <div class="row"><span class="k">网址</span><span class="v link">google.com</span></div>
                 <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
                 <div class="row"><span class="k">参数</span><span class="v">TOTP · 6 位 · 30 秒 · SHA1</span></div>
-                <div class="row"><span class="k">添加时间</span><span class="v dim">2026-12-18 14:32</span></div>
+                <div class="row"><span class="k">添加时间</span><span class="v">2026-12-18 14:32</span></div>
               </div>
             </div>
 
             <div class="note-card">
               <div class="cardhead"><span class="t">备注</span></div>
-              <div class="note-empty">点击编辑可添加备注</div>
+              <div class="note-empty">暂无</div>
             </div>
           </div>
           <div class="scrim"><i>· 向下滚动 ·</i></div>
@@ -445,7 +295,7 @@
       <div class="phone">
         <div class="inner">
           <div class="appbar">
-            <div class="statusbar">
+            <div class="statusbar on-brand">
               <span>9:41</span>
               <span class="sb-icons">
                 <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
@@ -481,7 +331,7 @@
             <div class="card">
               <div class="rows">
                 <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
-                <div class="row"><span class="k">官网</span><span class="v link">google.com</span></div>
+                <div class="row"><span class="k">网址</span><span class="v link">google.com</span></div>
                 <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
               </div>
             </div>
@@ -490,7 +340,7 @@
           <div class="overlay-menu">
             <div class="menu">
               <div class="mi">编辑</div>
-              <div class="mi">转发二维码</div>
+              <div class="mi">转发</div>
               <div class="md"></div>
               <div class="mi danger">删除账号</div>
             </div>
@@ -501,19 +351,19 @@
       <div class="cap">
         <h3><span class="badge">3</span>更多菜单 · 低频与危险操作收口</h3>
         <ul>
-          <li>编辑、转发二维码、删除都<em>收进右上角 ⋯ 菜单</em>，页面主体只留「看码 + 复制」。</li>
+          <li>编辑、转发、删除都<em>收进右上角 ⋯ 菜单</em>，页面主体只留「看码 + 复制」。</li>
           <li>菜单 <em>112 宽</em>，行高 48；删除置底并用红字，与确认弹窗的危险色一致。</li>
           <li>删除确认后才拉起锁屏密码二次验证，不再在页面底部摆整宽危险按钮。</li>
         </ul>
       </div>
     </div>
 
-    <!-- ========== 屏 4：转发二维码 ========== -->
+    <!-- ========== 屏 4：转发（二维码弹层） ========== -->
     <div class="unit">
       <div class="phone">
         <div class="inner">
           <div class="appbar">
-            <div class="statusbar">
+            <div class="statusbar on-brand">
               <span>9:41</span>
               <span class="sb-icons">
                 <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="#fff" opacity=".92"/><rect x="4.4" width="2.6" height="7" rx="1" fill="#fff" opacity=".92"/><rect x="8.8" width="2.6" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
@@ -538,25 +388,29 @@
 
           <div class="overlay">
             <div class="qrcard">
-              <h4>转发二维码</h4>
-              <div class="qrbox"><div class="qrgrid"></div></div>
-              <div class="qrtip">在另一台设备上扫码即可添加同一账号</div>
+              <h4>转发账号</h4>
+              <div class="qrbox"><svg class="qrimg" viewBox="0 0 53 53" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path d="M4 4h7v1h-7zM12 4h5v1h-5zM18 4h1v1h-1zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM34 4h3v1h-3zM40 4h1v1h-1zM42 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM16 5h3v1h-3zM22 5h3v1h-3zM27 5h3v1h-3zM35 5h2v1h-2zM39 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h2v1h-2zM19 6h2v1h-2zM26 6h2v1h-2zM29 6h2v1h-2zM34 6h4v1h-4zM39 6h1v1h-1zM42 6h1v1h-1zM44 6h3v1h-3zM48 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM19 7h3v1h-3zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h3v1h-3zM39 7h2v1h-2zM42 7h1v1h-1zM44 7h3v1h-3zM48 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM15 8h2v1h-2zM18 8h2v1h-2zM24 8h5v1h-5zM31 8h1v1h-1zM33 8h8v1h-8zM42 8h1v1h-1zM44 8h3v1h-3zM48 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM20 9h1v1h-1zM22 9h3v1h-3zM28 9h3v1h-3zM32 9h1v1h-1zM34 9h1v1h-1zM36 9h1v1h-1zM42 9h1v1h-1zM48 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM40 10h1v1h-1zM42 10h7v1h-7zM12 11h6v1h-6zM19 11h2v1h-2zM24 11h1v1h-1zM28 11h4v1h-4zM36 11h1v1h-1zM39 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM15 12h1v1h-1zM17 12h2v1h-2zM22 12h10v1h-10zM35 12h4v1h-4zM41 12h5v1h-5zM48 12h1v1h-1zM8 13h2v1h-2zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h8v1h-8zM28 13h1v1h-1zM30 13h5v1h-5zM36 13h1v1h-1zM39 13h2v1h-2zM42 13h2v1h-2zM4 14h10v1h-10zM15 14h1v1h-1zM19 14h2v1h-2zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM32 14h4v1h-4zM37 14h1v1h-1zM40 14h3v1h-3zM44 14h1v1h-1zM47 14h1v1h-1zM4 15h2v1h-2zM8 15h2v1h-2zM11 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h2v1h-2zM22 15h3v1h-3zM26 15h3v1h-3zM32 15h1v1h-1zM34 15h3v1h-3zM38 15h1v1h-1zM41 15h2v1h-2zM47 15h2v1h-2zM6 16h2v1h-2zM9 16h2v1h-2zM14 16h10v1h-10zM25 16h1v1h-1zM27 16h1v1h-1zM33 16h5v1h-5zM4 17h3v1h-3zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM27 17h1v1h-1zM30 17h2v1h-2zM34 17h4v1h-4zM39 17h2v1h-2zM42 17h3v1h-3zM47 17h1v1h-1zM6 18h1v1h-1zM9 18h3v1h-3zM14 18h3v1h-3zM19 18h1v1h-1zM21 18h4v1h-4zM26 18h2v1h-2zM31 18h2v1h-2zM34 18h2v1h-2zM37 18h1v1h-1zM40 18h1v1h-1zM42 18h3v1h-3zM47 18h1v1h-1zM6 19h2v1h-2zM9 19h1v1h-1zM11 19h2v1h-2zM14 19h2v1h-2zM17 19h1v1h-1zM19 19h3v1h-3zM25 19h2v1h-2zM30 19h1v1h-1zM34 19h3v1h-3zM39 19h1v1h-1zM41 19h1v1h-1zM43 19h1v1h-1zM47 19h1v1h-1zM6 20h1v1h-1zM9 20h7v1h-7zM17 20h3v1h-3zM21 20h2v1h-2zM24 20h2v1h-2zM27 20h1v1h-1zM30 20h2v1h-2zM33 20h1v1h-1zM36 20h3v1h-3zM42 20h2v1h-2zM45 20h1v1h-1zM47 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM12 21h5v1h-5zM19 21h1v1h-1zM21 21h4v1h-4zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h8v1h-8zM40 21h1v1h-1zM42 21h2v1h-2zM45 21h3v1h-3zM5 22h1v1h-1zM7 22h2v1h-2zM10 22h3v1h-3zM17 22h2v1h-2zM20 22h1v1h-1zM23 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM33 22h1v1h-1zM35 22h1v1h-1zM37 22h1v1h-1zM39 22h4v1h-4zM44 22h1v1h-1zM46 22h2v1h-2zM5 23h2v1h-2zM8 23h2v1h-2zM11 23h1v1h-1zM13 23h3v1h-3zM17 23h1v1h-1zM21 23h3v1h-3zM26 23h1v1h-1zM32 23h3v1h-3zM36 23h1v1h-1zM38 23h6v1h-6zM48 23h1v1h-1zM4 24h9v1h-9zM14 24h2v1h-2zM20 24h3v1h-3zM24 24h5v1h-5zM30 24h2v1h-2zM36 24h2v1h-2zM39 24h6v1h-6zM48 24h1v1h-1zM5 25h2v1h-2zM8 25h1v1h-1zM12 25h2v1h-2zM15 25h2v1h-2zM18 25h1v1h-1zM24 25h1v1h-1zM28 25h7v1h-7zM37 25h1v1h-1zM39 25h2v1h-2zM44 25h4v1h-4zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h3v1h-3zM17 26h3v1h-3zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h2v1h-2zM32 26h2v1h-2zM35 26h2v1h-2zM40 26h1v1h-1zM42 26h1v1h-1zM44 26h2v1h-2zM47 26h1v1h-1zM5 27h2v1h-2zM8 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM19 27h4v1h-4zM24 27h1v1h-1zM28 27h2v1h-2zM31 27h1v1h-1zM33 27h1v1h-1zM36 27h1v1h-1zM39 27h2v1h-2zM44 27h1v1h-1zM47 27h1v1h-1zM4 28h2v1h-2zM7 28h8v1h-8zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h6v1h-6zM30 28h2v1h-2zM33 28h2v1h-2zM36 28h3v1h-3zM40 28h6v1h-6zM47 28h2v1h-2zM6 29h1v1h-1zM9 29h1v1h-1zM11 29h3v1h-3zM15 29h1v1h-1zM18 29h1v1h-1zM22 29h2v1h-2zM26 29h12v1h-12zM39 29h1v1h-1zM42 29h2v1h-2zM45 29h1v1h-1zM47 29h1v1h-1zM4 30h3v1h-3zM8 30h4v1h-4zM13 30h2v1h-2zM17 30h2v1h-2zM21 30h2v1h-2zM24 30h7v1h-7zM33 30h4v1h-4zM39 30h1v1h-1zM45 30h1v1h-1zM47 30h1v1h-1zM4 31h2v1h-2zM8 31h1v1h-1zM11 31h2v1h-2zM15 31h3v1h-3zM19 31h3v1h-3zM24 31h3v1h-3zM29 31h1v1h-1zM31 31h3v1h-3zM35 31h11v1h-11zM47 31h1v1h-1zM4 32h2v1h-2zM7 32h2v1h-2zM10 32h3v1h-3zM14 32h2v1h-2zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM27 32h7v1h-7zM36 32h3v1h-3zM42 32h3v1h-3zM5 33h1v1h-1zM9 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM17 33h3v1h-3zM23 33h2v1h-2zM28 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM34 33h1v1h-1zM36 33h2v1h-2zM41 33h3v1h-3zM46 33h2v1h-2zM9 34h4v1h-4zM15 34h1v1h-1zM18 34h2v1h-2zM21 34h2v1h-2zM24 34h3v1h-3zM29 34h1v1h-1zM34 34h2v1h-2zM40 34h2v1h-2zM44 34h1v1h-1zM46 34h2v1h-2zM5 35h3v1h-3zM13 35h1v1h-1zM15 35h1v1h-1zM17 35h1v1h-1zM19 35h4v1h-4zM27 35h1v1h-1zM29 35h1v1h-1zM31 35h1v1h-1zM35 35h2v1h-2zM40 35h1v1h-1zM42 35h3v1h-3zM4 36h1v1h-1zM6 36h1v1h-1zM10 36h1v1h-1zM13 36h5v1h-5zM19 36h1v1h-1zM22 36h4v1h-4zM27 36h5v1h-5zM33 36h1v1h-1zM36 36h3v1h-3zM43 36h3v1h-3zM48 36h1v1h-1zM4 37h3v1h-3zM8 37h1v1h-1zM11 37h1v1h-1zM13 37h3v1h-3zM17 37h3v1h-3zM23 37h1v1h-1zM28 37h1v1h-1zM30 37h5v1h-5zM37 37h1v1h-1zM39 37h1v1h-1zM42 37h2v1h-2zM47 37h1v1h-1zM8 38h1v1h-1zM10 38h3v1h-3zM15 38h2v1h-2zM20 38h1v1h-1zM22 38h1v1h-1zM27 38h2v1h-2zM30 38h1v1h-1zM32 38h6v1h-6zM40 38h1v1h-1zM43 38h2v1h-2zM5 39h4v1h-4zM12 39h2v1h-2zM16 39h1v1h-1zM18 39h3v1h-3zM25 39h1v1h-1zM29 39h2v1h-2zM32 39h2v1h-2zM36 39h3v1h-3zM41 39h2v1h-2zM44 39h1v1h-1zM4 40h1v1h-1zM7 40h2v1h-2zM10 40h1v1h-1zM14 40h2v1h-2zM18 40h5v1h-5zM24 40h6v1h-6zM31 40h1v1h-1zM36 40h1v1h-1zM38 40h1v1h-1zM40 40h6v1h-6zM47 40h2v1h-2zM12 41h1v1h-1zM17 41h4v1h-4zM22 41h1v1h-1zM24 41h1v1h-1zM28 41h1v1h-1zM31 41h4v1h-4zM36 41h2v1h-2zM40 41h1v1h-1zM44 41h1v1h-1zM46 41h2v1h-2zM4 42h7v1h-7zM12 42h2v1h-2zM16 42h3v1h-3zM21 42h4v1h-4zM26 42h1v1h-1zM28 42h1v1h-1zM31 42h2v1h-2zM36 42h2v1h-2zM39 42h2v1h-2zM42 42h1v1h-1zM44 42h2v1h-2zM47 42h1v1h-1zM4 43h1v1h-1zM10 43h1v1h-1zM13 43h1v1h-1zM16 43h2v1h-2zM22 43h1v1h-1zM24 43h1v1h-1zM28 43h1v1h-1zM30 43h2v1h-2zM34 43h1v1h-1zM36 43h1v1h-1zM38 43h3v1h-3zM44 43h1v1h-1zM47 43h1v1h-1zM4 44h1v1h-1zM6 44h3v1h-3zM10 44h1v1h-1zM12 44h1v1h-1zM17 44h1v1h-1zM23 44h7v1h-7zM31 44h1v1h-1zM34 44h1v1h-1zM36 44h1v1h-1zM39 44h6v1h-6zM4 45h1v1h-1zM6 45h3v1h-3zM10 45h1v1h-1zM14 45h1v1h-1zM16 45h1v1h-1zM18 45h3v1h-3zM25 45h2v1h-2zM28 45h1v1h-1zM30 45h5v1h-5zM37 45h1v1h-1zM41 45h5v1h-5zM47 45h1v1h-1zM4 46h1v1h-1zM6 46h3v1h-3zM10 46h1v1h-1zM13 46h2v1h-2zM18 46h2v1h-2zM21 46h2v1h-2zM24 46h5v1h-5zM30 46h1v1h-1zM33 46h3v1h-3zM37 46h1v1h-1zM39 46h1v1h-1zM42 46h1v1h-1zM44 46h4v1h-4zM4 47h1v1h-1zM10 47h1v1h-1zM15 47h1v1h-1zM17 47h3v1h-3zM22 47h1v1h-1zM24 47h4v1h-4zM31 47h3v1h-3zM36 47h5v1h-5zM4 48h7v1h-7zM12 48h3v1h-3zM17 48h1v1h-1zM19 48h1v1h-1zM21 48h1v1h-1zM24 48h7v1h-7zM34 48h1v1h-1zM36 48h1v1h-1zM38 48h3v1h-3zM48 48h1v1h-1z" fill="#12212E"/></svg></div>
+              <div class="qrtip">新设备扫描此二维码即可添加该账号</div>
               <div class="qrwarn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3 2.6 19.5h18.8L12 3Z" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4.5M12 16.6v.4" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
-                <span>为防止账号泄露，请勿截图、分享或转发。</span>
+                <span>为防止账号泄露，请勿分享或转发给其他人</span>
               </div>
-              <div class="qrclose">关闭</div>
+              <div class="qractions">
+                <div class="qrbtn">关闭</div>
+                <div class="qrbtn hot">复制链接</div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="cap">
-        <h3><span class="badge">4</span>转发二维码 · 风险提示居中</h3>
+        <h3><span class="badge">4</span>转发 · 二维码弹层</h3>
         <ul>
           <li>弹层宽 <em>84%</em> 不变；琥珀色警示整体<em>水平居中</em>，与「下一组」等风险告知统一语气。</li>
-          <li>「关闭」与二维码同宽 <em>240</em>，比弹层内容略窄，对齐上下边界。</li>
-          <li>需身份认证后才生成、展示期间临时禁截屏、关闭即释放内存中的二维码。</li>
+          <li>底部<em>关闭（灰字）+ 复制链接（蓝字）</em>两枚 M 按钮并排，整行与二维码同宽 260，各占一半。</li>
+          <li>需身份认证后才生成，展示期间临时禁止截屏，关闭即释放内存中的二维码。</li>
+          <li>「复制链接」成功后<em>自动收起弹层</em>，toast 提示「链接已复制」；链接与二维码同源，都由 otpauth 链接重新拼出。</li>
         </ul>
       </div>
     </div>
@@ -594,7 +448,7 @@
           <div class="avatar-l"></div>
         </div>
         <div class="dmeta">
-          环 <span class="spec">44 · 环宽 4 · 秒数 13</span>，与列表 <span class="spec">TOTPView_ListItem_Progress_size</span> 同源<br>
+          环 <span class="spec">44 · 环宽 4 · 秒数 13</span>，与列表条目里的环同一规格<br>
           渐变 <span class="spec">#87B8E6 → #0A6FD8</span>、轨道 <span class="spec">#E7EDF4</span>；尾段 5 秒 <span class="spec">#F0A094 → #E84026</span><br>
           头像 <span class="spec">56 · 圆角 12</span>，透明底 PNG 不套色块；素材 <span class="spec">192×192</span> 矢量重出，3× 屏放大到 56 仍清晰
         </div>
@@ -622,7 +476,7 @@
         <div class="dbody" style="align-items:stretch;gap:0">
           <div class="menu" style="position:static;box-shadow:none;border:1px solid #EEF2F6;width:112px">
             <div class="mi">编辑</div>
-            <div class="mi">转发二维码</div>
+            <div class="mi">转发</div>
             <div class="md"></div>
             <div class="mi danger">删除账号</div>
           </div>
@@ -662,7 +516,7 @@
           </div>
           <div class="frame">
             <div class="ft">02 滚动中</div>
-            <div class="fv"><div class="wheel mid-roll" data-code="416902" data-next="816305"></div></div>
+            <div class="fv"><div class="wheel" data-code="416902" data-next="816305"></div></div>
             <div class="fd">仅第 1 / 4 / 6 位（4→8、9→3、2→5）滚动，其余静止</div>
           </div>
           <div class="frame">
@@ -691,15 +545,15 @@
           <tr><td class="k">品牌头像</td><td>56 · 圆角 12 · 透明底 · 左上</td><td>192×192 矢量源，3× 屏不虚化；不加色块，与发行方、账号同行</td></tr>
           <tr><td class="k">发行方 / 账号</td><td>17 Medium / 12 secondaryText</td><td>发行方必显，空则回落；账号为空时不占位</td></tr>
           <tr><td class="k">主验证码</td><td>42 / Semibold / brandPrimary</td><td>逐位滚轮槽 27×50；6 位三三分段、8 位 36 / 槽 24×46</td></tr>
-          <tr><td class="k">倒计时环</td><td>44 · 环宽 4 · 秒数 13</td><td>与列表 <span class="spec">TOTPView_ListItem_Progress_size</span> 同源，渐变与尾段判据共用</td></tr>
+          <tr><td class="k">倒计时环</td><td>44 · 环宽 4 · 秒数 13</td><td>与列表条目里的环同一规格，渐变与尾段判据共用</td></tr>
           <tr><td class="k">下一组</td><td>「下一组」12 + 码 15 / tertiaryText</td><td>替补定位，无底色、不可点击；关闭时不缩 hero 高度</td></tr>
           <tr><td class="k">切换动效</td><td>仅变化位同步上滚 · 240ms</td><td>无逐位延迟、结束不回弹；未变位不动</td></tr>
           <tr><td class="k">hero 卡</td><td>最小高 310 · 内边距 24/18 · 固定间距 20</td><td>不用 SpaceBetween 摊空白；复制按钮始终沉底在拇指区</td></tr>
-          <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一实心按钮，点击主码区亦可复制</td></tr>
+          <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一实心按钮，仅有这一个入口</td></tr>
           <tr><td class="k">信息行</td><td>标签 14 次级 / 值 15 主色 Medium</td><td>行上下内边距 16、卡内左右 18、卡间距 18，行间 .5px</td></tr>
-          <tr><td class="k">备注卡</td><td>标签 14 / 正文 15 · 行高 26 · 内边距 18</td><td>独立成卡，完整展示（上限 200 字），空时显示占位</td></tr>
-          <tr><td class="k">更多菜单</td><td>宽 112 · 圆角 12 · 行高 48 · 15 Medium</td><td>编辑 / 转发二维码 / 分割线 / 删除账号（红字）</td></tr>
-          <tr><td class="k">二维码弹层</td><td>宽 84% · 警示居中 · 关闭 240</td><td>琥珀色风险告知，关闭按钮与二维码同宽</td></tr>
+          <tr><td class="k">备注卡</td><td>标签 14 / 正文 15 · 行高 26 · 内边距 18</td><td>独立成卡，完整展示（上限 200 字），空时显示「暂无」</td></tr>
+          <tr><td class="k">更多菜单</td><td>宽 112 · 圆角 12 · 行高 48 · 15 Medium</td><td>编辑 / 转发 / 分割线 / 删除账号（红字）</td></tr>
+          <tr><td class="k">二维码弹层</td><td>宽 84% · 二维码 260 · 底部两枚 M 按钮</td><td>关闭 / 复制链接 并排各占一半，整行与二维码同宽</td></tr>
         </tbody>
       </table>
     </div>
@@ -767,15 +621,15 @@
         <span class="n">06</span>
         <div>
           <h4>风险提示用同一套琥珀色语气</h4>
-          <p>二维码弹层的「为防止账号泄露……」、口令设置后果提示、导入覆盖提示统一走 <b>警告图标 + 琥珀色 <span class="spec">warningHint</span></b>；二维码弹层内整体居中、关闭按钮与二维码同宽 240，与确认类弹窗的红色危险色分开。</p>
+          <p>二维码弹层的「为防止账号泄露……」、口令设置后果提示、导入覆盖提示统一走 <b>警告图标 + 琥珀色 <span class="spec">warningHint</span></b>；二维码弹层内整体居中、关闭按钮与二维码同宽 260，与确认类弹窗的红色危险色分开。</p>
         </div>
       </div>
     </div>
   </section>
 
   <footer>
-    <span>OPEN AUTHENTICATOR · 账号详情页设计稿 v4（终版）</span>
-    <span>2026-12 · 对应 features/accounts · AccountDetail.ets</span>
+    <span>OPEN AUTHENTICATOR · 账号详情页 v1.0.0.0</span>
+    <span>2026.12.30 · 465 × 1001 · 尺寸与真机一致</span>
   </footer>
 
 </div>

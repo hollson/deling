@@ -1,0 +1,167 @@
+/*
+ * Open Authenticator · 设计稿公共样式
+ * 所有页面设计稿（引导页 / 账号详情页 / 手动录入账号 / 身份认证页）共用这一份，
+ * 页面里只保留「屏内」的专有样式，页面骨架、手机框、说明卡、规格表一律在这里定义。
+ * 手机框统一为 483×1019（9vp 边框 + 465×1001 屏），对应 HUAWEI Mate 70 Pro 6.9"（1316×2832 px → 465×1001 vp）。
+ */
+
+:root{
+    --brand:#0A6FD8;
+    --brand-soft:#E8F2FC;
+    --ring-light:#87B8E6;
+    --ring-track:#E7EDF4;
+    --ink:#1F2329;
+    --sub:#6B7280;
+    --third:#9AA0A6;
+    --line:#E8EAEE;
+    --field:#F1F3F5;
+    --page:#F7F8FA;
+    --ph:#BFBFBF;
+    --warn:#B45309;
+    --danger:#E84026;
+    --danger-light:#F0A094;
+    --danger-track:#FBE3DF;
+  }
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+    background:#EDF1F6;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+  }
+.page{max-width:1200px;margin:0 auto;padding:0 24px 88px}
+.masthead{
+    position:relative;margin:0 -24px 56px;padding:52px 48px 44px;
+    border-radius:0 0 30px 30px;overflow:hidden;color:#fff;
+    background:radial-gradient(115% 130% at 88% -10%,#2A93E6 0%,#0A6FD8 42%,#082F58 100%);
+    box-shadow:0 24px 48px -28px rgba(8,47,88,.55);
+  }
+.masthead::after{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+    background-size:30px 30px;
+    -webkit-mask-image:radial-gradient(circle at 78% 8%,#000 0%,transparent 72%);
+    mask-image:radial-gradient(circle at 78% 8%,#000 0%,transparent 72%);
+    pointer-events:none;
+  }
+.mh-inner{position:relative;z-index:1}
+.mh-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.pill{
+    font-size:11px;letter-spacing:.08em;color:#fff;padding:5px 13px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.08);
+  }
+h1{margin-top:26px;font-size:40px;line-height:1.1;font-weight:700;letter-spacing:.10em;text-shadow:0 6px 24px rgba(4,26,50,.35)}
+.mh-sub{margin-top:12px;font-size:13.5px;letter-spacing:.02em;color:rgba(255,255,255,.76)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.tags span{
+    font-size:12px;letter-spacing:.02em;padding:6px 12px;border-radius:999px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.92);
+  }
+.block{margin-top:60px}
+.block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.block h2{font-size:20px;font-weight:700;letter-spacing:.03em}
+.num-tag{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--brand);padding:2px 8px;border-radius:5px;background:var(--brand-soft)}
+.lead{margin-top:10px;font-size:13.5px;line-height:1.75;color:var(--sub);max-width:860px}
+.appbar{background:var(--brand);flex:0 0 auto;padding-top:6px}
+/* 状态栏：默认深字（白底页），.on-brand 用于品牌色顶栏，.on-poster 用于深色海报 */
+.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;color:var(--ink);font-size:12.5px;font-weight:600;letter-spacing:.02em;flex:none;position:relative;z-index:6}
+.statusbar.on-brand{height:34px;color:#fff;font-size:13px}
+.statusbar.on-poster{color:#fff}
+.sb-icons,.statusbar .dots{display:flex;align-items:center;gap:5px;opacity:.95}
+.sb-icons i,.statusbar .dots i{width:4px;height:4px;border-radius:2px;background:currentColor;display:block;opacity:.75}
+.bat,.statusbar .bat{width:18px;height:9px;border:1px solid currentColor;border-radius:2.5px;position:relative;opacity:.75}
+.bat::after,.statusbar .bat::after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px}
+.navbar{height:54px;display:flex;align-items:center;gap:6px;padding:0 12px}
+.back{width:32px;height:32px;display:grid;place-items:center;color:#fff;font-size:24px;line-height:1;font-weight:300;flex:0 0 32px}
+.navtitle{font-size:17px;font-weight:500;letter-spacing:.02em;color:#fff;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.more{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;color:#fff;font-size:20px;letter-spacing:1px;border-radius:50%;background:rgba(255,255,255,.12)}
+.screen{flex:1;min-height:0;overflow:hidden;background:var(--page);padding:16px 16px 0}
+.cap h3{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;letter-spacing:.01em}
+.badge{width:21px;height:21px;flex:0 0 21px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800;display:grid;place-items:center}
+.cap ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.cap li{position:relative;padding-left:15px;font-size:13px;line-height:1.68;color:#48505E}
+.cap li::before{content:"";position:absolute;left:0;top:8.5px;width:4px;height:4px;border-radius:50%;background:#B7C2D0}
+.cap li em{font-style:normal;color:var(--brand);font-weight:600}
+.spec{font-size:12px;color:#2A3240;background:#EDF3FB;padding:1px 7px;border-radius:5px;font-weight:500}
+.table-wrap{margin-top:30px;border-radius:18px;overflow:hidden;border:1px solid #E7EDF4;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:#F7F9FC;text-align:left;padding:13px 20px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#5A6474;text-transform:uppercase}
+td{padding:13px 20px;font-size:13px;border-top:1px solid #EFF2F6;color:#2A3240;vertical-align:top}
+.sw{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.swi{width:118px}
+.swi i{display:block;height:40px;border-radius:11px;border:1px solid rgba(16,30,50,.06)}
+.swi span{display:block;margin-top:7px;font-size:10.5px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
+footer{margin-top:70px;padding-top:24px;border-top:1px solid #E0E7EF;font-size:11.5px;color:#96A0AE;letter-spacing:.05em;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* ===== 手机框：统一 483×1019（9 边框 + 465×1001 屏，Mate 70 Pro 6.9"） ===== */
+.unit{width:483px}
+.phone{
+  width:483px;height:1019px;padding:9px;border-radius:56px;background:#0E1319;
+  box-shadow:0 44px 80px -34px rgba(10,28,52,.5),0 10px 22px -12px rgba(10,28,52,.22),inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.inner{position:relative;width:465px;height:1001px;border-radius:46px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+/* 屏幕顶部居中胶囊挖孔（Mate 70 Pro 特征），压在所有页面与弹层之上 */
+.inner::after{
+  content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);
+  width:62px;height:18px;border-radius:10px;background:#090D12;z-index:60;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+
+/* 页头标签与区块标题右侧说明 */
+.block-head .note{margin-left:auto;font-size:12.5px;color:var(--sub)}
+
+/* ===== 深色稿转亮色后的共用卡片 ===== */
+.speccard{background:#fff;border:1px solid #E7EDF4;border-radius:16px;padding:24px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+.speccard h4{font-size:11px;font-weight:700;color:#5A6474;letter-spacing:.16em;margin-bottom:18px;text-transform:uppercase}
+.swatch{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.swatch i{width:26px;height:26px;border-radius:7px;border:1px solid #E7EDF4;display:block;flex:none}
+.swatch .n{font-size:12.5px;color:var(--ink)}
+.swatch .v{font-size:11px;color:var(--sub);font-family:ui-monospace,Menlo,monospace;margin-left:auto}
+.typespec{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px dashed #E7EDF4}
+.typespec:last-child{border-bottom:none}
+.typespec .s{color:var(--ink);flex:none}
+.typespec .d{font-size:11.5px;color:var(--sub);margin-left:auto;text-align:right}
+
+.copytable{width:100%;border-collapse:collapse;font-size:13px}
+.copytable th{text-align:left;font-size:11px;font-weight:700;color:#5A6474;letter-spacing:.1em;padding:0 10px 12px 0;border-bottom:1px solid #EFF2F6}
+.copytable td{padding:13px 10px 13px 0;border-bottom:1px dashed #EFF2F6;color:#2A3240;line-height:1.55;vertical-align:top}
+.copytable tr:last-child td{border-bottom:none}
+.copytable td:first-child{color:var(--ink);white-space:nowrap}
+.copytable .pick{color:var(--brand);font-weight:600}
+.copytable .drop{color:#9AA0A6;text-decoration:line-through}
+.copytable .why{color:#8A94A6;font-size:11.5px;display:block;margin-top:3px}
+.badge{width:21px;height:21px;flex:0 0 21px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800;display:inline-grid;place-items:center;margin-left:6px}
+
+.note-inline{margin-top:22px;font-size:13px;line-height:1.8;color:#5A6474;background:#F5F7FA;border-left:2px solid #CFE1F5;padding:14px 18px;border-radius:0 8px 8px 0}
+.note-inline b{color:var(--ink)}
+
+@media (max-width:900px){
+  .page{padding:0 16px 60px}
+  .masthead{margin:0 -16px 44px;padding:38px 26px 34px;border-radius:0 0 24px 24px}
+  h1{font-size:30px;letter-spacing:.06em}
+  .stage{gap:32px}
+  .unit{width:100%;max-width:483px}
+  .phone{width:100%;max-width:483px;height:auto;min-height:1019px}
+  .inner{width:100%;height:auto;min-height:1001px}
+}
+
+/* 说明块与表格首列（两份稿共用） */
+.cap{margin-top:24px;max-width:483px}
+td.k{color:#1F2329;font-weight:500;white-space:nowrap}
+.footer,.footer *{font-size:11.5px;color:#96A0AE}
+.footer{margin-top:70px;padding-top:24px;border-top:1px solid #E0E7EF;letter-spacing:.05em;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ===== 说明卡 / 要点卡（详情与录入稿共用） ===== */
+.detail{display:flex;flex-wrap:wrap;gap:18px;margin-top:34px}
+.dcard{flex:1;min-width:300px;background:#fff;border-radius:18px;padding:24px;border:1px solid #E7EDF4;box-shadow:0 1px 3px rgba(16,30,50,.05)}
+.dtitle{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase}
+.dbody{margin-top:18px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.dmeta{margin-top:18px;font-size:12.5px;line-height:1.8;color:var(--sub)}
+.notes{margin-top:26px;display:flex;flex-direction:column;gap:14px}
+.note{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:16px;padding:18px 20px;border:1px solid #E7EDF4}
+.note .n{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.note h4{font-size:14px;font-weight:600;letter-spacing:.01em}
+.note p{margin-top:5px;font-size:13px;line-height:1.72;color:#4A5261}
+.note p b{color:var(--ink);font-weight:600}

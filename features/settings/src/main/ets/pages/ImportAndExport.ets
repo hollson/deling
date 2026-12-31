@@ -18,6 +18,7 @@ import { picker, fileUri } from '@kit.CoreFileKit';
 import { systemShare } from '@kit.ShareKit';
 import { uniformTypeDescriptor as utd } from '@kit.ArkData';
 import {
+  applyCustomOrder,
   JumpToApp,
   Logger,
   SecretStore,
@@ -54,6 +55,13 @@ struct ImportAndExport {
   private pendingEncrypted: string = "";
   /** 上次导出时间戳（毫秒），0 表示从未导出 */
   @State lastExportAt: number = 0;
+
+  /** 备份按当前显示顺序（应用拖拽排序）序列化，导入端按文件顺序入库即可还原排序 */
+  private async listForExport(): Promise<ISecretItem[]> {
+    const items: ISecretItem[] = await this.store.list();
+    const order: string[] = await this.settings.getStringArray(SettingsKeys.CUSTOM_ORDER);
+    return applyCustomOrder(items, order);
+  }
 
   aboutToAppear(): void {
     this.loadLastExport();
@@ -251,7 +259,7 @@ struct ImportAndExport {
     }
 
     try {
-      const items: ISecretItem[] = await this.store.list();
+      const items: ISecretItem[] = await this.listForExport();
       const encrypted: string = await encryptBackup(JSON.stringify(items, null, 2), passphrase);
       const file: fs.File = await fs.open(saved[0], fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
       try {
@@ -275,7 +283,7 @@ struct ImportAndExport {
     const fileName: string = this.backupFileName();
     const path: string = `${this.context.cacheDir}/${fileName}`;
     try {
-      const items: ISecretItem[] = await this.store.list();
+      const items: ISecretItem[] = await this.listForExport();
       const encrypted: string = await encryptBackup(JSON.stringify(items, null, 2), passphrase);
       const file: fs.File = await fs.open(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
       try {

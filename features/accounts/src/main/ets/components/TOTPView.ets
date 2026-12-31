@@ -15,6 +15,7 @@
  */
 
 import {
+  applyCustomOrder,
   buildDisplayName,
   ErrorCode,
   ISecretItem,
@@ -65,27 +66,12 @@ export struct TOTPView {
       const all: ISecretItem[] = await this.store.list();
       const normals: ISecretItem[] = all.filter((item: ISecretItem) => item.type === "normal");
       const customOrder: string[] = await this.settings.getStringArray(SettingsKeys.CUSTOM_ORDER);
-      this.TOTPList = this.applyOrder(normals, customOrder);
+      this.TOTPList = applyCustomOrder(normals, customOrder);
       this.hasKey = this.TOTPList.length > 0;
     } catch (e) {
       showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_READ_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "reload failed: %{public}s", String(e));
     }
-  }
-
-  private applyOrder(items: ISecretItem[], customOrder: string[]): ISecretItem[] {
-    if (customOrder.length === 0) {
-      return items;
-    }
-    const remaining: ISecretItem[] = items.slice();
-    const ordered: ISecretItem[] = [];
-    customOrder.forEach((secret: string) => {
-      const index: number = remaining.findIndex((it: ISecretItem) => it.secret === secret);
-      if (index !== -1) {
-        ordered.push(remaining.splice(index, 1)[0]);
-      }
-    });
-    return ordered.concat(remaining);
   }
 
   // 标题、发行方、账号、备注任一模糊命中即可，保持用户自定义顺序不做相关度重排
