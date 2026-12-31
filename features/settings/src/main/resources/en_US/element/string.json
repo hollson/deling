@@ -237,20 +237,8 @@
       "value": "Follow system"
     },
     {
-      "name": "Settings_language_toastDone",
-      "value": "Saved. Restart to take effect"
-    },
-    {
       "name": "Settings_language_toastFail",
       "value": "Failed to set language"
-    },
-    {
-      "name": "Settings_toggle_restartOn",
-      "value": "Restart to enable this feature"
-    },
-    {
-      "name": "Settings_toggle_restartOff",
-      "value": "Restart to disable this feature"
     },
     {
       "name": "Settings_hideCode_title",

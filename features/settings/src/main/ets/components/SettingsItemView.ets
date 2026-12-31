@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, UserAuth, getStringSafe, showToastSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
+import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, UserAuth, getStringSafe, showToastSafe, showErrorToast, ErrorCode } from "utils";
 import { WarningDialog } from "ui";
 import { BusinessError } from "@kit.BasicServicesKit";
 import { common, Want } from "@kit.AbilityKit";
@@ -384,7 +384,6 @@ export struct SettingsItemView {
         this.logger.error(Constants.DOMAIN, TAG, "save language pref fatal: %{public}s", String(e));
       });
       this.refreshLanguageItem();
-      showToastOptionsSafe(this.getUIContext(), { message: $r('app.string.Settings_language_toastDone'), duration: 2000 });
     } catch (e) {
       try {
         showErrorToast(this.getUIContext(), $r('app.string.Settings_language_toastFail'), ErrorCode.LANGUAGE_SWITCH_FAILED);
@@ -455,10 +454,10 @@ export struct SettingsItemView {
       }, (group: SettingsItemClass[]) => this.groupKey(group))
     }
     .width(Constants.SETTINGSITEM_LIST_SIZE)
-    .height(Constants.SETTINGSITEM_LIST_SIZE)
+    .layoutWeight(1)
     .scrollBar(BarState.Auto)
     .padding({ left: $r('app.float.SettingsItemView_List_padding'), right: $r('app.float.SettingsItemView_List_padding') })
-    .margin({ top: $r('app.float.SettingsItemView_List_margin') })
+    .contentEndOffset(Constants.SETTINGSITEM_LIST_CONTENT_END_OFFSET)
   }
 }
 
@@ -466,7 +465,6 @@ export struct SettingsItemView {
 struct SettingsItem {
   @Prop settingsItem: SettingsItemClass;
   @State isOn: boolean = false;
-  @State isClick: boolean = false;
   @LocalStorageLink("hideCode") hideCodeLink: boolean = true;
 
   private settings = SettingsStore.get(this.getUIContext().getHostContext() as Context)
@@ -599,9 +597,6 @@ struct SettingsItem {
 
     // 双向绑定：认证失败 / 取消时把状态写回，开关视觉才跟着回弹
     Toggle({ type: ToggleType.Switch, isOn: $$this.isOn })
-      .onClick(() => {
-        this.isClick = true
-      })
       .onChange((isOn: boolean) => {
         // 身份认证：开启直接生效；关闭属降级操作，先弹安全确认，确认后二次验证
         if (this.settingsItem.key === SettingsKeys.AUTH) {
@@ -613,23 +608,14 @@ struct SettingsItem {
           return;
         }
         this.putSetting(this.settingsItem.key, isOn);
-        // 隐藏验证码即时生效，联动列表页，不提示重启
+        // 隐藏验证码即时联动列表页
         if (this.settingsItem.key === SettingsKeys.HIDE_CODE) {
           this.hideCodeLink = isOn;
-          return;
-        }
-        // 下一组开关只影响详情页渲染，进页面时读取，无需重启
-        if (this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE) {
           return;
         }
         // 禁止截屏即时切换窗口隐私模式
         if (this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT) {
           this.applyPrivacyMode(isOn);
-          return;
-        }
-        if (this.isClick) {
-          const toast: Resource = isOn ? $r('app.string.Settings_toggle_restartOn') : $r('app.string.Settings_toggle_restartOff');
-          showToastOptionsSafe(this.getUIContext(), { message: toast, duration: 2500 });
         }
       })
       .size({

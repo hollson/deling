@@ -30,6 +30,9 @@ export class Constants {
 
   static readonly SETTINGSITEM_LIST_SPACE: number = 16;
 
+  /** 列表滚动到末尾时在内容下方留白，最后一项不贴死在滚动区底边 */
+  static readonly SETTINGSITEM_LIST_CONTENT_END_OFFSET: number = 16;
+
   static readonly SETTINGSITEMVIEW_LISTITEM_MAXLINE: number = 1;
 
   static readonly SETTINGSITEMVIEW_LISTITEM_TITLE_WIDTH: string = "70%";
