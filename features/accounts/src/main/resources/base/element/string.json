@@ -197,8 +197,40 @@
       "value": "请粘贴密钥"
     },
     {
-      "name": "ManualAdd_secretExists",
-      "value": "该密钥已存在"
+      "name": "DialogAction_overwrite",
+      "value": "覆盖"
+    },
+    {
+      "name": "AccountForm_secretUsed",
+      "value": "该密钥已用于其他账号"
+    },
+    {
+      "name": "AccountForm_duplicate",
+      "value": "已存在相同的账号"
+    },
+    {
+      "name": "AccountForm_ambiguous",
+      "value": "无法判断是否重复，请先为已有账号设置标题"
+    },
+    {
+      "name": "AccountForm_overwriteContent",
+      "value": "将替换该账号的密钥与参数。"
+    },
+    {
+      "name": "AccountForm_overwriteTitle",
+      "value": "账号已存在"
+    },
+    {
+      "name": "PasteLink_invalid",
+      "value": "链接格式不正确"
+    },
+    {
+      "name": "PasteLink_hint",
+      "value": "粘贴 otpauth 链接"
+    },
+    {
+      "name": "PasteLink_title",
+      "value": "粘贴链接"
     },
     {
       "name": "AccountDetail_qrcode_warning",

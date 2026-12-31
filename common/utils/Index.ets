@@ -29,10 +29,13 @@ export {
 export {
   ISecretItem,
   ParsedOtpAuth,
+  DuplicateMatch,
   buildDisplayName,
   normalizeItem,
   isManualItem,
-  parseOtpAuth
+  parseOtpAuth,
+  normalizeSecret,
+  findSameAccount
 } from './src/main/ets/data/SecretModel'
 
 export { SecretStore, ImportResult } from './src/main/ets/data/SecretStore'

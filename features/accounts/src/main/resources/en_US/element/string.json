@@ -197,8 +197,40 @@
       "value": "Paste the secret key first"
     },
     {
-      "name": "ManualAdd_secretExists",
-      "value": "This key already exists"
+      "name": "DialogAction_overwrite",
+      "value": "Overwrite"
+    },
+    {
+      "name": "AccountForm_secretUsed",
+      "value": "The secret is already used by another account"
+    },
+    {
+      "name": "AccountForm_duplicate",
+      "value": "An identical account already exists"
+    },
+    {
+      "name": "AccountForm_ambiguous",
+      "value": "Can't tell the accounts apart. Set a title on the existing one first."
+    },
+    {
+      "name": "AccountForm_overwriteContent",
+      "value": "The existing secret and parameters will be replaced."
+    },
+    {
+      "name": "AccountForm_overwriteTitle",
+      "value": "Account already exists"
+    },
+    {
+      "name": "PasteLink_invalid",
+      "value": "Invalid otpauth link"
+    },
+    {
+      "name": "PasteLink_hint",
+      "value": "Paste an otpauth:// link"
+    },
+    {
+      "name": "PasteLink_title",
+      "value": "Paste link"
     },
     {
       "name": "AccountDetail_qrcode_warning",

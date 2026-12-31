@@ -121,6 +121,10 @@
       "value": "Scan QR code"
     },
     {
+      "name": "EntrySelect_paste",
+      "value": "Paste link"
+    },
+    {
       "name": "EntrySelect_manual",
       "value": "Manual input"
     },

@@ -72,8 +72,10 @@ struct Index {
     builder: AddMethodDialog({
       title: $r('app.string.EntrySelect_title'),
       scanTitle: $r('app.string.EntrySelect_scan'),
+      pasteTitle: $r('app.string.EntrySelect_paste'),
       manualTitle: $r('app.string.EntrySelect_manual'),
       scanAction: () => this.addTOTPKeyByScan(),
+      pasteAction: () => this.addTOTPKeyByPaste(),
       manualAction: () => this.addTOTPKeyByInput()
     }),
     customStyle: true,
@@ -256,7 +258,12 @@ struct Index {
     this.pathStack.pushPath({ name: "AccountForm", param: param });
   }
 
-  // 扫码后带出的密钥与参数直接进表单页，由用户补用户名与备注
+  // 粘贴 otpauth 链接：输入页解析成功后替换为预览表单
+  private addTOTPKeyByPaste(): void {
+    this.pathStack.pushPath({ name: "PasteLink" });
+  }
+
+  // 扫码后带出的密钥与参数直接进预览表单，由用户补标题与备注
   private async addTOTPKeyByScan(): Promise<void> {
     try {
       const scanned = await CatchSecretByScan(this.context);

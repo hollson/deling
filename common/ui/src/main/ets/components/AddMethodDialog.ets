@@ -19,8 +19,10 @@ export struct AddMethodDialog {
   controller: CustomDialogController = new CustomDialogController({ builder: "" });
   title: ResourceStr = "";
   scanTitle: ResourceStr = "";
+  pasteTitle: ResourceStr = "";
   manualTitle: ResourceStr = "";
   scanAction: Function = () => {};
+  pasteAction: Function = () => {};
   manualAction: Function = () => {};
 
   @Builder
@@ -63,6 +65,10 @@ export struct AddMethodDialog {
         .margin({ bottom: 12 })
 
       this.OptionRow($r('sys.symbol.qrcode'), this.scanTitle, () => { this.scanAction(); })
+
+      Divider().strokeWidth(1).color($r('app.color.divider')).padding({ left: 20 })
+
+      this.OptionRow($r('sys.symbol.link'), this.pasteTitle, () => { this.pasteAction(); })
 
       Divider().strokeWidth(1).color($r('app.color.divider')).padding({ left: 20 })
 

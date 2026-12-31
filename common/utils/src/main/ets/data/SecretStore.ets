@@ -310,9 +310,12 @@ export class SecretStore {
     });
   }
 
-  /** 按密钥定位替换；createdAt 沿用原值，缺失才补当前时间 */
-  async update(next: ISecretItem): Promise<void> {
-    const target: string = normalizeSecret(next.secret);
+  /**
+   * 按密钥定位替换；传入 oldSecret 时按旧密钥定位（覆盖保存：新密钥替换旧密钥），
+   * createdAt 沿用原条目，缺失才补当前时间。
+   */
+  async update(next: ISecretItem, oldSecret?: string): Promise<void> {
+    const target: string = normalizeSecret(oldSecret ?? next.secret);
     await this.mutate((draft: ISecretItem[]) => {
       const index: number = draft.findIndex((it: ISecretItem) => normalizeSecret(it.secret) === target);
       if (index === -1) {

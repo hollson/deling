@@ -16,12 +16,15 @@
 
 import {
   Base32,
+  DuplicateMatch,
   ErrorCode,
   ISecretItem,
   Logger,
   SecretStore,
+  findSameAccount,
   getStringSafe,
   hideKeyboard,
+  normalizeSecret,
   parseOtpAuth,
   sanitizeAccount,
   sanitizeName,
@@ -29,7 +32,7 @@ import {
   showErrorToast,
   showToastOptionsSafe
 } from "utils";
-import { AppButton, BackButton } from "ui";
+import { AppButton, BackButton, WarningDialog } from "ui";
 import { Constants } from "../common/Constants";
 import { BRAND_LIST, BrandEntry, brandDisplayName, filterBrands } from "../common/BrandLogo";
 import { BrandAvatar } from "../components/BrandAvatar";
@@ -52,6 +55,12 @@ export interface AccountFormParam {
   mode: string;
   source: string;
   item?: ISecretItem;
+}
+
+/** 覆盖挂起参数：按旧密钥定位原条目，确认后整条替换 */
+interface PendingOverwrite {
+  oldSecret: string;
+  next: ISecretItem;
 }
 
 /**
@@ -184,6 +193,33 @@ export struct AccountFormPage {
   @State issuerWidth: number = 0;
   @State secretError: string = "";
   @State saving: boolean = false;
+  private pendingOverwrite: PendingOverwrite | null = null;
+
+  // 覆盖确认：命中同一账号且密钥不同时弹框，确认才整条替换；取消即丢弃挂起数据
+  private overwriteDialog: CustomDialogController = new CustomDialogController({
+    builder: WarningDialog({
+      cancel: () => {
+        this.pendingOverwrite = null;
+      },
+      confirm: () => {
+        this.confirmOverwrite();
+      },
+      title: $r('app.string.AccountForm_overwriteTitle'),
+      content: $r('app.string.AccountForm_overwriteContent'),
+      tone: 'danger',
+      confirmLabel: $r('app.string.DialogAction_overwrite'),
+    }),
+    customStyle: true,
+    maskColor: $r('app.color.dialogMask'),
+  });
+
+  /** 统一提示出口：文案走资源，时长恒定，调用点一行 */
+  private toast(message: Resource): void {
+    showToastOptionsSafe(this.getUIContext(), {
+      message: message,
+      duration: 2000
+    });
+  }
 
   private pickBrand(entry: BrandEntry): void {
     this.issuer = brandDisplayName(entry);
@@ -321,31 +357,16 @@ export struct AccountFormPage {
     }
   }
 
-  /** 新建：密钥必填且不重复；扫码来源的密钥与参数取自二维码 */
-  private async createNew(): Promise<boolean> {
-    if (this.secret.length === 0) {
-      showToastOptionsSafe(this.getUIContext(), {
-        message: $r('app.string.ManualAdd_secretRequired'),
-        duration: 2000
-      });
-      return false;
-    }
-    if (this.secretError.length > 0) {
-      // 格式错误红字已在密钥输入框下方，保存不再叠加同一级提示
-      return false;
-    }
-    if (await this.store.exists(this.secret)) {
-      this.secretError = getStringSafe(this.context, $r('app.string.ManualAdd_secretExists'));
-      return false;
-    }
-    const manual: boolean = this.isManual();
+  /** 构造新建待落库条目：输入/解析值，扫码来源标题可填用于区分账号 */
+  private buildNewItem(): ISecretItem {
     const origin: ISecretItem | undefined = this.param.item;
-    await this.store.add({
+    const manual: boolean = this.isManual();
+    return {
       type: "normal",
       issuer: manual ? sanitizeName(this.issuer, NAME_MAX).trim() : (origin?.issuer ?? ""),
       account: manual ? sanitizeAccount(this.account, ACCOUNT_MAX) : (origin?.account ?? ""),
-      // 标题留空由显示层回落服务方，避免落库一份冗余拷贝
-      note: manual ? "" : (origin?.note ?? ""),
+      // 手动新建不填标题，落库留空由显示层回落服务方；扫码/粘贴来源的标题用于唯一性区分
+      note: manual ? "" : sanitizeText(this.note, NAME_MAX).trim(),
       secret: this.secret,
       digit: this.digit,
       timeStep: this.timeStep,
@@ -353,17 +374,12 @@ export struct AccountFormPage {
       raw: manual ? "" : (origin?.raw ?? ""),
       remark: this.remark,
       source: manual ? "manual" : "scan"
-    });
-    return true;
+    };
   }
 
-  /** 编辑：只改标题与备注；服务方、用户名、密钥与参数都是身份或绑定信息，一律保留原值 */
-  private async updateExisting(): Promise<boolean> {
-    const origin: ISecretItem | undefined = this.param.item;
-    if (!origin) {
-      return false;
-    }
-    const next: ISecretItem = {
+  /** 编辑待落库条目：原条目仅换标题与备注，身份、密钥与参数一律保留原值 */
+  private buildEditedItem(origin: ISecretItem): ISecretItem {
+    return {
       type: origin.type,
       issuer: origin.issuer,
       account: origin.account,
@@ -377,6 +393,70 @@ export struct AccountFormPage {
       remark: this.remark,
       source: origin.source
     };
+  }
+
+  /** 新建：先查唯一性——命中同一账号弹覆盖确认，证据不足或密钥被其他账号占用则拒绝；返回是否已落库 */
+  private async saveNew(next: ISecretItem): Promise<boolean> {
+    const all: ISecretItem[] = await this.store.list();
+    const dup: DuplicateMatch = findSameAccount(all, next);
+    if (dup.ambiguous) {
+      this.toast($r('app.string.AccountForm_ambiguous'));
+      return false;
+    }
+    if (dup.item) {
+      // 新密钥若被其他条目占用则拒绝，避免覆盖后出现重复密钥
+      const dupSecret: string = normalizeSecret(dup.item.secret);
+      const occupied: boolean = all.some((it: ISecretItem) =>
+        normalizeSecret(it.secret) === normalizeSecret(next.secret) &&
+        normalizeSecret(it.secret) !== dupSecret);
+      if (occupied) {
+        this.toast($r('app.string.AccountForm_secretUsed'));
+        return false;
+      }
+      this.pendingOverwrite = { oldSecret: dup.item.secret, next: next };
+      this.overwriteDialog.open();
+      // 落库在覆盖确认回调内完成并自行退栈
+      return false;
+    }
+    if (await this.store.exists(next.secret)) {
+      this.toast($r('app.string.AccountForm_secretUsed'));
+      return false;
+    }
+    await this.store.add(next);
+    return true;
+  }
+
+  /** 覆盖确认后整条替换：密钥与参数换成新值，添加时间沿用原条目 */
+  private async confirmOverwrite(): Promise<void> {
+    const pending: PendingOverwrite | null = this.pendingOverwrite;
+    this.pendingOverwrite = null;
+    if (!pending) {
+      return;
+    }
+    try {
+      await this.store.update(pending.next, pending.oldSecret);
+      this.popPage();
+    } catch (e) {
+      this.logger.error(Constants.DOMAIN, TAG, "overwrite failed: %{public}s", String(e));
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_WRITE_FAILED);
+    }
+  }
+
+  /** 编辑：撞上其他条目的账号信息则拦截，不提供覆盖（密钥与参数本就不动）；返回是否已落库 */
+  private async saveEdit(next: ISecretItem): Promise<boolean> {
+    const all: ISecretItem[] = await this.store.list();
+    // add 拒绝重复密钥、覆盖前预检占用，密钥在库内唯一，用它排除自身
+    const others: ISecretItem[] = all.filter((it: ISecretItem) =>
+      normalizeSecret(it.secret) !== normalizeSecret(next.secret));
+    const dup: DuplicateMatch = findSameAccount(others, next);
+    if (dup.ambiguous) {
+      this.toast($r('app.string.AccountForm_ambiguous'));
+      return false;
+    }
+    if (dup.item) {
+      this.toast($r('app.string.AccountForm_duplicate'));
+      return false;
+    }
     await this.store.update(next);
     return true;
   }
@@ -387,19 +467,34 @@ export struct AccountFormPage {
     }
     // 仅手动新建要求服务方或用户名至少其一；编辑与扫码添加身份只读，标题与备注可全空（显示回落服务方）
     if (this.isManualCreate() && this.issuer.trim().length === 0 && this.account.trim().length === 0) {
-      showToastOptionsSafe(this.getUIContext(), {
-        message: $r('app.string.ManualAdd_noteRequired'),
-        duration: 2000
-      });
+      this.toast($r('app.string.ManualAdd_noteRequired'));
       return;
+    }
+    if (!this.isEdit()) {
+      if (this.secret.length === 0) {
+        this.toast($r('app.string.ManualAdd_secretRequired'));
+        return;
+      }
+      if (this.secretError.length > 0) {
+        // 格式错误红字已在密钥输入框下方，保存不再叠加同一级提示
+        return;
+      }
     }
     this.saving = true;
     try {
-      const done: boolean = this.isEdit() ? await this.updateExisting() : await this.createNew();
+      let done: boolean = false;
+      if (this.isEdit()) {
+        const origin: ISecretItem | undefined = this.param.item;
+        if (origin) {
+          done = await this.saveEdit(this.buildEditedItem(origin));
+        }
+      } else {
+        done = await this.saveNew(this.buildNewItem());
+      }
       if (!done) {
         return;
       }
-      // 落库成功即由仓库通知列表与详情刷新，本页直接退栈
+      // 落库成功即由仓库通知列表与详情刷新，本页直接退栈；覆盖流程在确认框回调内退栈
       this.popPage();
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "save failed: %{public}s", String(e));
@@ -584,7 +679,20 @@ export struct AccountFormPage {
           Column({ space: 18 }) {
             // 身份卡：手动添加现场填服务方与用户名；编辑与扫码添加身份只读，编辑另给标题可改
             Column({ space: 16 }) {
-              if (this.isEdit()) {
+              if (this.isManualCreate()) {
+                this.IssuerField()
+
+                FormField({
+                  label: $r('app.string.ManualAdd_account'),
+                  placeholder: $r('app.string.ManualAdd_accountHint'),
+                  value: this.account,
+                  enterKey: EnterKeyType.Done,
+                  onChange: (input: string) => {
+                    this.account = sanitizeAccount(input, ACCOUNT_MAX);
+                  }
+                })
+              } else {
+                // 预览态（编辑与扫码/粘贴来源同构）：身份只读，标题可改用于区分账号
                 this.ReadonlyIdentity()
 
                 Divider().strokeWidth(0.5).color($r('app.color.divider'))
@@ -598,20 +706,6 @@ export struct AccountFormPage {
                     this.note = sanitizeText(input, NAME_MAX);
                   }
                 })
-              } else if (this.isManual()) {
-                this.IssuerField()
-
-                FormField({
-                  label: $r('app.string.ManualAdd_account'),
-                  placeholder: $r('app.string.ManualAdd_accountHint'),
-                  value: this.account,
-                  enterKey: EnterKeyType.Done,
-                  onChange: (input: string) => {
-                    this.account = sanitizeAccount(input, ACCOUNT_MAX);
-                  }
-                })
-              } else {
-                this.ReadonlyIdentity()
               }
             }
             .cardStyle()

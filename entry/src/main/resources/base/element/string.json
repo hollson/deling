@@ -121,6 +121,10 @@
       "value": "扫码添加"
     },
     {
+      "name": "EntrySelect_paste",
+      "value": "粘贴链接"
+    },
+    {
       "name": "EntrySelect_manual",
       "value": "手动输入"
     },

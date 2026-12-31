@@ -32,7 +32,7 @@ export interface ISecretItem {
   createdAt?: number;
   /** 备注：多行记事，可存密码提示等，可空、可编辑 */
   remark?: string;
-  /** 来源：scan 扫码添加 / manual 手动添加；旧数据缺省按 raw 是否 otpauth 串兜底 */
+  /** 来源：scan 扫码或粘贴 otpauth 链接添加 / manual 手动添加；旧数据缺省按 raw 是否 otpauth 串兜底 */
   source?: string;
 }
 
@@ -145,6 +145,48 @@ export function isManualItem(item: ISecretItem): boolean {
     return item.source === "manual";
   }
   return !(item.raw ?? "").startsWith("otpauth://");
+}
+
+/** 查重结果：item 命中同一账号（可整条覆盖）；ambiguous 表示证据不足无法判断唯一性 */
+export interface DuplicateMatch {
+  item?: ISecretItem;
+  ambiguous: boolean;
+}
+
+/**
+ * 账号唯一性判定：issuer（忽略大小写）+ account 定位，issuer 缺失时以 title（note）兜底区分。
+ * - 双方 issuer 一致且 account 相同 → 同一账号；
+ * - candidate issuer 缺失时只与 issuer 缺失的条目比：title 相同且非空 → 同一账号；title 为空 → 证据不足（ambiguous）；
+ * - 其余视为不同账号。
+ */
+export function findSameAccount(items: ISecretItem[], candidate: ISecretItem): DuplicateMatch {
+  const issuer: string = (candidate.issuer ?? "").trim().toLowerCase();
+  const account: string = (candidate.account ?? "").trim();
+  const note: string = (candidate.note ?? "").trim();
+  let ambiguous: boolean = false;
+  for (const item of items) {
+    const itemIssuer: string = (item.issuer ?? "").trim().toLowerCase();
+    if ((item.account ?? "").trim() !== account) {
+      continue;
+    }
+    if (issuer.length > 0) {
+      if (itemIssuer === issuer) {
+        return { item: item, ambiguous: false };
+      }
+      continue;
+    }
+    if (itemIssuer.length > 0) {
+      continue;
+    }
+    const itemNote: string = (item.note ?? "").trim();
+    if (itemNote.length > 0 && itemNote === note) {
+      return { item: item, ambiguous: false };
+    }
+    if (itemNote.length === 0) {
+      ambiguous = true;
+    }
+  }
+  return { ambiguous: ambiguous };
 }
 
 /** 展示名：备注优先，其次服务方 issuer，最后账号 account */

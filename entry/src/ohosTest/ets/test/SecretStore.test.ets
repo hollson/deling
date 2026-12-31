@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
-import { ISecretItem, SecretStore } from 'utils';
+import { DuplicateMatch, ISecretItem, SecretStore, findSameAccount } from 'utils';
 
 // 每个用例用独立子目录，避免落到应用的 secret.json 上
 const BASE_DIR: string = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir;
@@ -169,6 +169,64 @@ export default function secretStoreTest() {
       expect(rejected).assertTrue();
       expect(await fs.readText(filePath)).assertEqual(fake);
       done();
+    })
+  })
+
+  describe('findSameAccount', () => {
+    // issuer 忽略大小写、account 精确匹配：命中即同一账号
+    it('sameIssuerAndAccount', 0, () => {
+      const existing: ISecretItem = buildItem('AAA', 'work');
+      const match: DuplicateMatch = findSameAccount([existing], buildItem('BBB', 'other'));
+      expect(match.ambiguous).assertFalse();
+      expect(match.item === existing).assertTrue();
+    })
+
+    // issuer 不同：即便 account 相同也不是同一账号
+    it('differentIssuer', 0, () => {
+      const existing: ISecretItem = buildItem('AAA', 'work');
+      const other: ISecretItem = buildItem('BBB', 'other');
+      other.issuer = 'GitHub';
+      const match: DuplicateMatch = findSameAccount([existing], other);
+      expect(match.ambiguous).assertFalse();
+      expect(match.item === undefined).assertTrue();
+    })
+
+    // issuer 缺失：title 相同且非空 → 同一账号；title 不同 → 不同账号
+    it('titleFallbackWhenIssuerMissing', 0, () => {
+      const existing: ISecretItem = buildItem('AAA', 'work');
+      existing.issuer = '';
+      const same: ISecretItem = buildItem('BBB', 'work');
+      same.issuer = '';
+      const hit: DuplicateMatch = findSameAccount([existing], same);
+      expect(hit.ambiguous).assertFalse();
+      expect(hit.item === existing).assertTrue();
+
+      const different: ISecretItem = buildItem('BBB', 'personal');
+      different.issuer = '';
+      const miss: DuplicateMatch = findSameAccount([existing], different);
+      expect(miss.ambiguous).assertFalse();
+      expect(miss.item === undefined).assertTrue();
+    })
+
+    // issuer 与 title 都为空：证据不足，必须拒绝添加而不是猜测覆盖
+    it('ambiguousWhenTitleMissing', 0, () => {
+      const existing: ISecretItem = buildItem('AAA', '');
+      existing.issuer = '';
+      const candidate: ISecretItem = buildItem('BBB', '');
+      candidate.issuer = '';
+      const match: DuplicateMatch = findSameAccount([existing], candidate);
+      expect(match.ambiguous).assertTrue();
+      expect(match.item === undefined).assertTrue();
+    })
+
+    // candidate 的 issuer 与已有条目一方缺失：不属于同一账号，不做 title 兜底
+    it('issuerPresenceMismatch', 0, () => {
+      const existing: ISecretItem = buildItem('AAA', 'work');
+      const noIssuer: ISecretItem = buildItem('BBB', 'work');
+      noIssuer.issuer = '';
+      const miss: DuplicateMatch = findSameAccount([existing], noIssuer);
+      expect(miss.ambiguous).assertFalse();
+      expect(miss.item === undefined).assertTrue();
     })
   })
 }
