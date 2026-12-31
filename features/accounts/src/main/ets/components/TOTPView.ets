@@ -97,9 +97,10 @@ export struct TOTPView {
         `${item.note}\n${item.issuer}\n${item.account}\n${item.remark}`.toLowerCase().includes(keyword));
   }
 
-  // ForEach 仅在 key 变化时重建条目：列表上会变的字段必须并入 key，否则编辑后仍显示旧值
+  // ForEach 仅在 key 变化时重建条目：列表上会变的字段必须并入 key，否则编辑后仍显示旧值。
+  // 位数/周期/算法影响验证码生成，覆盖保存会只改参数不改密钥，漏掉它们会导致更新后仍显示旧值
   private itemKey(item: ISecretItem): string {
-    return `${item.secret}|${item.note}|${item.issuer}|${item.account}`;
+    return `${item.secret}|${item.note}|${item.issuer}|${item.account}|${item.digit}|${item.timeStep}|${item.algorithm}|${item.remark ?? ''}`;
   }
 
   build() {

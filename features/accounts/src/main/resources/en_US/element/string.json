@@ -57,6 +57,10 @@
       "value": "Close"
     },
     {
+      "name": "AccountDetail_linkCopied",
+      "value": "Link copied"
+    },
+    {
       "name": "AccountDetail_copied",
       "value": "Code copied"
     },
@@ -78,7 +82,7 @@
     },
     {
       "name": "AccountDetail_qrcode",
-      "value": "Transfer QR code"
+      "value": "Share account"
     },
     {
       "name": "AccountDetail_qrcode_tip",
@@ -199,6 +203,10 @@
     {
       "name": "DialogAction_overwrite",
       "value": "Overwrite"
+    },
+    {
+      "name": "DialogAction_copyLink",
+      "value": "Copy link"
     },
     {
       "name": "AccountForm_secretUsed",

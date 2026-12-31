@@ -324,6 +324,23 @@ export struct AccountDetail {
     }
   }
 
+  /** 复制 otpauth 链接：与二维码同源（buildOtpAuthUri），成功后收起弹框 */
+  private async onCopyLink(): Promise<void> {
+    try {
+      await pasteboard.getSystemPasteboard()
+        .setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, this.buildOtpAuthUri()));
+      showToastOptionsSafe(this.getUIContext(), {
+        message: $r('app.string.AccountDetail_linkCopied'),
+        duration: 2000
+      });
+      this.closeQr();
+    } catch (error) {
+      const e = error as BusinessError;
+      this.logger.error(Constants.DOMAIN, TAG, "copy link failed: %{public}s", e.message);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.CLIPBOARD_COPY_FAILED);
+    }
+  }
+
   // 转发二维码：字段重拼标准 otpauth 链接，优先使用扫码时的原始链接
   private buildOtpAuthUri(): string {
     const raw: string = this.item.raw ?? "";
@@ -828,16 +845,30 @@ export struct AccountDetail {
               // 二维码等同密钥，展示期间明确风险与处理方式
               CautionNote({ text: $r('app.string.AccountDetail_qrcode_warning'), centered: true })
 
-              AppButton({
-                label: $r('app.string.AccountDetail_close'),
-                variant: 'secondary',
-                buttonSize: 'M',
-                onTap: () => {
-                  this.closeQr();
-                }
-              })
-                // 与二维码同宽，仍窄于弹层内容宽
-                .width(240)
+              // 复制链接是主操作（Medium），关闭是同组次要位（Regular），总宽与二维码对齐
+              Row({ space: 12 }) {
+                AppButton({
+                  label: $r('app.string.AccountDetail_close'),
+                  variant: 'secondary',
+                  buttonSize: 'M',
+                  emphasized: false,
+                  onTap: () => {
+                    this.closeQr();
+                  }
+                })
+                  .layoutWeight(1)
+
+                AppButton({
+                  label: $r('app.string.DialogAction_copyLink'),
+                  variant: 'secondary',
+                  buttonSize: 'M',
+                  onTap: () => {
+                    this.onCopyLink();
+                  }
+                })
+                  .layoutWeight(1)
+              }
+              .width(240)
             }
             .width("84%")
             .padding(20)
