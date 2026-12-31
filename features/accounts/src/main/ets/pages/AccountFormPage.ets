@@ -33,12 +33,14 @@ import {
 } from "utils";
 import { AppButton, BackButton, WarningDialog } from "ui";
 import { Constants } from "../common/Constants";
-import { BRAND_LIST, BrandEntry, brandDisplayName, filterBrands } from "../common/BrandLogo";
+import { BRAND_LIST, BrandEntry, brandDisplayName, filterBrands, matchSite } from "../common/BrandLogo";
+import { totpSummary } from "../common/TotpSummary";
 import { BrandAvatar } from "../components/BrandAvatar";
 
 const TAG: string = "AccountFormPage";
 // 名称类可任意可见字符只限长度，账号是标识符禁空白；备注 200 可容纳 16 组恢复码
-const NAME_MAX: number = 40;
+// NAME_MAX 改值需同步 ManualAdd_noteMax 文案（红字提醒里的数字）
+const NAME_MAX: number = 50;
 const ACCOUNT_MAX: number = 128;
 const REMARK_MAX: number = 200;
 const SECRET_INPUT_MAX: number = 512;
@@ -47,7 +49,7 @@ const SECRET_INPUT_MAX: number = 512;
  * 表单路由参数：添加与编辑共用本页。
  * mode=add 新建（source=manual 手填密钥 / source=scan 二维码带入），mode=edit 修改已有条目。
  * 编辑页只放开标题与备注；服务方与账号是身份事实，创建后一律只读，密钥与参数改了会与服务端不一致。
- * 新建不提供标题输入，落库 note 留空、显示层回落服务方名称。
+ * 标题选填，各场景统一可填，落库允许为空、显示层回落服务方名称。
  * 文案 key 沿用 ManualAdd_*，避免大批量资源改名。
  */
 export interface AccountFormParam {
@@ -96,8 +98,15 @@ struct FormField {
   placeholder: ResourceStr = '';
   @Prop value: string = '';
   required: boolean = false;
+  /** 输入违规时红边提示（如标题触及字数上限），由调用点按输入状态置位 */
+  @Prop error: boolean = false;
   enterKey: EnterKeyType = EnterKeyType.Next;
   onChange: (input: string) => void = () => {
+  };
+  // 键盘弹出时页面要藏吸底栏，焦点进出由调用点透传
+  onInputFocus: () => void = () => {
+  };
+  onInputBlur: () => void = () => {
   };
 
   build() {
@@ -115,8 +124,15 @@ struct FormField {
         .caretColor($r('app.color.brandPrimary'))
         .placeholderColor($r('app.color.placeholder'))
         .enterKeyType(this.enterKey)
+        .border(this.error ? { width: 1, color: $r('app.color.warning') } : { width: 0 })
         .onChange((input: string) => {
           this.onChange(input);
+        })
+        .onFocus(() => {
+          this.onInputFocus();
+        })
+        .onBlur(() => {
+          this.onInputBlur();
         })
     }
     .width("100%")
@@ -195,7 +211,13 @@ export struct AccountFormPage {
   @State secretError: string = "";
   @State issuerError: string = "";
   @State accountError: string = "";
+  /** 标题触及字数上限：红边 + 行内提醒，字数降回上限内即消失 */
+  @State noteError: boolean = false;
   @State saving: boolean = false;
+  /** 任一输入框聚焦即视为编辑中：键盘弹出时藏吸底保存栏，避免压住底部字段 */
+  @State editing: boolean = false;
+  /** 仅备注聚焦才做滚到底缘的避让；顶部字段（标题等）无需也不应滚动，否则会被顶出视口 */
+  @State remarkFocused: boolean = false;
   private pendingOverwrite: PendingOverwrite | null = null;
 
   // 覆盖确认：命中同一账号且密钥不同时弹框，确认才整条替换；取消即丢弃挂起数据
@@ -262,6 +284,8 @@ export struct AccountFormPage {
   private store: SecretStore = SecretStore.get(this.context);
   private digitUnit: string = "";
   private secondUnit: string = "";
+  /** 表单滚动控制器：聚焦备注时自动滚到底缘，把最后的备注卡带进键盘上方可视区 */
+  private scroller: Scroller = new Scroller();
 
   aboutToAppear(): void {
     this.digitUnit = getStringSafe(this.context, $r('app.string.ManualAdd_digitUnit'));
@@ -292,6 +316,11 @@ export struct AccountFormPage {
   /** 页眉标题：添加与编辑共用同一套标题样式，仅文案不同 */
   private formTitle(): Resource {
     return this.isEdit() ? $r('app.string.AccountForm_editTitle') : $r('app.string.ManualAdd_title');
+  }
+
+  /** 参数摘要：详情页与表单页共用同一格式，供预览/编辑态只读核对 */
+  private paramsSummary(): string {
+    return totpSummary(this.digit, this.timeStep, this.algorithm, this.digitUnit, this.secondUnit);
   }
 
   /** 手动来源新建时可填服务方与账号；之后与扫码来源一样只读，由二维码或创建时的输入决定 */
@@ -346,7 +375,7 @@ export struct AccountFormPage {
     }
   }
 
-  /** 构造新建待落库条目：输入/解析值，扫码来源标题可填用于区分账号 */
+  /** 构造新建待落库条目：手动来源取输入值，扫码/粘贴来源取解析值；标题各来源统一选填 */
   private buildNewItem(): ISecretItem {
     const origin: ISecretItem | undefined = this.param.item;
     const manual: boolean = this.isManual();
@@ -354,8 +383,8 @@ export struct AccountFormPage {
       type: "normal",
       issuer: manual ? sanitizeName(this.issuer, NAME_MAX).trim() : (origin?.issuer ?? ""),
       account: manual ? sanitizeAccount(this.account, ACCOUNT_MAX) : (origin?.account ?? ""),
-      // 手动新建不填标题，落库留空由显示层回落服务方；扫码/粘贴来源的标题用于唯一性区分
-      note: manual ? "" : sanitizeText(this.note, NAME_MAX).trim(),
+      // 标题只做显示名，落库允许为空、由显示层回落服务方；唯一性判定不依赖标题
+      note: sanitizeText(this.note, NAME_MAX).trim(),
       secret: this.secret,
       digit: this.digit,
       timeStep: this.timeStep,
@@ -577,6 +606,12 @@ export struct AccountFormPage {
           .caretColor($r('app.color.brandPrimary'))
           .placeholderColor($r('app.color.placeholder'))
           .enterKeyType(EnterKeyType.Next)
+          .onFocus(() => {
+            this.editing = true;
+          })
+          .onBlur(() => {
+            this.editing = false;
+          })
           .onChange((input: string) => {
             this.issuer = sanitizeName(input, NAME_MAX);
             this.issuerError = "";
@@ -625,37 +660,98 @@ export struct AccountFormPage {
     .alignItems(HorizontalAlign.Start)
   }
 
-  // 编辑与扫码来源的身份只读展示：页面没有编辑入口，不需要"不可修改"之类说明
+  // 预览/编辑态身份卡：品牌头沿用详情页规格（56 头像 + 17 Medium），标题复用手动页同款输入，
+  // 账号与网址为只读字段盒，规格与 FormField 完全一致——仅解析内容由可写变只读，布局不变
   @Builder
-  ReadonlyIdentity() {
-    Row({ space: 12 }) {
+  PreviewIdentity() {
+    Row() {
       // 与详情页同源的品牌图：按服务方匹配，服务方为空时退回账号首字母头像
-      BrandAvatar({ label: this.issuer.length > 0 ? this.issuer : this.account, avatarSize: 36 })
+      BrandAvatar({ label: this.identityLabel(), avatarSize: 56 })
 
-      Column({ space: 3 }) {
-        Text(this.issuer.length > 0 ? this.issuer : "—")
-          .fontSize($r('app.float.fontEmphasis'))
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.primaryText'))
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-
-        Text(this.account.length > 0 ? this.account : "—")
-          .fontSize($r('app.float.fontBody'))
-          .fontColor($r('app.color.secondaryText'))
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
+      Text(this.issuer.length > 0 ? this.issuer : "—")
+        .fontSize($r('app.float.fontTitle'))
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.primaryText'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .layoutWeight(1)
+        .margin({ left: 12 })
     }
     .width("100%")
     .alignItems(VerticalAlign.Center)
+
+    this.NoteField()
+
+    this.ReadonlyField($r('app.string.ManualAdd_account'), this.account, false)
+
+    // 官网只从品牌表取，匹配不到就不显示，与详情页同一规则，避免猜错域名
+    if (matchSite(this.identityLabel()).length > 0) {
+      this.ReadonlyField($r('app.string.AccountDetail_site'), matchSite(this.identityLabel()), false)
+    }
+  }
+
+  /** 只读字段：与 FormField 同标签规格，但值不带填充底——与可输入的圆角盒一眼区分，密钥等多行值自动撑高 */
+  @Builder
+  ReadonlyField(label: Resource, value: string, multiLine: boolean) {
+    Column({ space: 8 }) {
+      Text(label)
+        .fontSize($r('app.float.fontBody'))
+        .fontColor($r('app.color.secondaryText'))
+
+      Row() {
+        Text(value.length > 0 ? value : "—")
+          .fontSize($r('app.float.fontEmphasis'))
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.primaryText'))
+          .maxLines(multiLine ? 4 : 1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+      }
+      .width("100%")
+      .height(multiLine ? undefined : 44)
+      .constraintSize({ minHeight: 44 })
+      .padding({ left: 2, right: 2 })
+      .alignItems(multiLine ? VerticalAlign.Top : VerticalAlign.Center)
+    }
+    .width("100%")
+    .alignItems(HorizontalAlign.Start)
   }
 
   /** 只读身份的头像标签：优先按服务方匹配品牌图 */
   private identityLabel(): string {
     return this.issuer.length > 0 ? this.issuer : this.account;
+  }
+
+  /** 手动录入的标题输入（选填）：触及 40 字上限时红边 + 行内提醒，落库值由 sanitize 截断保底 */
+  @Builder
+  NoteField() {
+    Column({ space: 6 }) {
+      FormField({
+        label: $r('app.string.ManualAdd_note'),
+        placeholder: $r('app.string.ManualAdd_noteHint'),
+        value: this.note,
+        error: this.noteError,
+        onInputFocus: () => {
+          this.editing = true;
+        },
+        onInputBlur: () => {
+          this.editing = false;
+        },
+        onChange: (input: string) => {
+          this.note = sanitizeText(input, NAME_MAX);
+          this.noteError = input.length > NAME_MAX;
+        }
+      })
+
+      if (this.noteError) {
+        Text($r('app.string.ManualAdd_noteMax'))
+          .fontSize($r('app.float.fontCaption'))
+          .fontColor($r('app.color.warning'))
+          .width("100%")
+          .padding({ left: 2 })
+      }
+    }
+    .width("100%")
   }
 
   @Builder
@@ -680,11 +776,14 @@ export struct AccountFormPage {
   build() {
     NavDestination() {
       Stack({ alignContent: Alignment.Bottom }) {
-        Scroll() {
+        Scroll(this.scroller) {
           Column({ space: 18 }) {
-            // 身份卡：手动添加现场填服务方与账号；编辑与扫码添加身份只读，编辑另给标题可改
+            // 身份卡：手动添加为标题 + 服务方 + 账号输入；预览/编辑为品牌头 + 字段行
             Column({ space: 16 }) {
               if (this.isManualCreate()) {
+                // 标题与其他字段同一层级选填，不设内部分割线
+                this.NoteField()
+
                 this.IssuerField()
 
                 Column({ space: 6 }) {
@@ -694,6 +793,12 @@ export struct AccountFormPage {
                     value: this.account,
                     required: true,
                     enterKey: EnterKeyType.Done,
+                    onInputFocus: () => {
+                      this.editing = true;
+                    },
+                    onInputBlur: () => {
+                      this.editing = false;
+                    },
                     onChange: (input: string) => {
                       this.account = sanitizeAccount(input, ACCOUNT_MAX);
                       this.accountError = "";
@@ -710,26 +815,8 @@ export struct AccountFormPage {
                 }
                 .width("100%")
               } else {
-                // 预览态（编辑与扫码/粘贴来源同构）：身份只读，标题可改用于区分账号
-                this.ReadonlyIdentity()
-
-                Divider().strokeWidth(0.5).color($r('app.color.divider'))
-
-                // 标题只做显示名，留空时列表与详情页回落服务方名称；身份与密钥不可改
-                FormField({
-                  label: $r('app.string.ManualAdd_note'),
-                  placeholder: $r('app.string.ManualAdd_noteHint'),
-                  value: this.note,
-                  onChange: (input: string) => {
-                    this.note = sanitizeText(input, NAME_MAX);
-                  }
-                })
-
-                Text(`${this.note.length}/${NAME_MAX}`)
-                  .fontSize($r('app.float.fontCaption'))
-                  .fontColor($r('app.color.secondaryText'))
-                  .width("100%")
-                  .textAlign(TextAlign.End)
+                // 预览态（编辑与扫码/粘贴来源同构）：品牌头 + 发行方，标题可改，解析数据只读
+                this.PreviewIdentity()
               }
             }
             .cardStyle()
@@ -745,6 +832,12 @@ export struct AccountFormPage {
                     value: this.secretText,
                     required: true,
                     enterKey: EnterKeyType.Done,
+                    onInputFocus: () => {
+                      this.editing = true;
+                    },
+                    onInputBlur: () => {
+                      this.editing = false;
+                    },
                     onChange: (input: string) => {
                       this.onSecretChange(input);
                     }
@@ -793,13 +886,26 @@ export struct AccountFormPage {
                   });
                 })
 
-                // 展开后收进浅底面板，并在顶部交代协议：类型不可选，参数会同步到详情页
+                // 展开后收进浅底面板：顶部一行左侧交代协议、右侧露出「恢复默认」（仅非默认组合出现）
                 if (this.advancedOpen) {
                   Column({ space: 14 }) {
-                    Text($r('app.string.ManualAdd_protoNote'))
-                      .fontSize($r('app.float.fontCaption'))
-                      .fontColor($r('app.color.secondaryText'))
-                      .width("100%")
+                    Row({ space: 12 }) {
+                      Text($r('app.string.ManualAdd_protoNote'))
+                        .fontSize($r('app.float.fontCaption'))
+                        .fontColor($r('app.color.secondaryText'))
+                        .layoutWeight(1)
+
+                      if (!this.isDefaultParams()) {
+                        Text($r('app.string.ManualAdd_resetParams'))
+                          .fontSize($r('app.float.fontLabel'))
+                          .fontColor($r('app.color.brandPrimary'))
+                          .onClick(() => {
+                            this.resetParams();
+                          })
+                      }
+                    }
+                    .width("100%")
+                    .alignItems(VerticalAlign.Center)
 
                     FormOptionGroup({
                       label: $r('app.string.ManualAdd_digits'),
@@ -827,21 +933,6 @@ export struct AccountFormPage {
                         this.algorithm = value;
                       }
                     })
-
-                    if (!this.isDefaultParams()) {
-                      Row() {
-                        Blank()
-
-                        Text($r('app.string.ManualAdd_resetParams'))
-                          .fontSize($r('app.float.fontLabel'))
-                          .fontColor($r('app.color.brandPrimary'))
-                          .padding({ left: 10, top: 2, bottom: 2 })
-                          .onClick(() => {
-                            this.resetParams();
-                          })
-                      }
-                      .width("100%")
-                    }
                   }
                   .width("100%")
                   .padding(16)
@@ -850,6 +941,31 @@ export struct AccountFormPage {
                   .alignItems(HorizontalAlign.Start)
                   .transition(TransitionEffect.OPACITY.animation({ duration: 180, curve: Curve.EaseInOut }))
                 }
+              }
+              .cardStyle()
+            } else {
+              // 预览/编辑的密钥与高级选项只读：卡片结构、标签样式与手动页完全一致，仅值不可改
+              Column({ space: 16 }) {
+                this.ReadonlyField($r('app.string.ManualAdd_secret'), this.param.item?.secret ?? "", true)
+              }
+              .cardStyle()
+
+              Column({ space: 16 }) {
+                Row() {
+                  Text($r('app.string.ManualAdd_advanced'))
+                    .fontSize($r('app.float.fontEmphasis'))
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.primaryText'))
+
+                  Blank()
+
+                  Text(this.paramsSummary())
+                    .fontSize($r('app.float.fontCaption'))
+                    .fontColor($r('app.color.secondaryText'))
+                }
+                .width("100%")
+                .height(52)
+                .alignItems(VerticalAlign.Center)
               }
               .cardStyle()
             }
@@ -871,6 +987,16 @@ export struct AccountFormPage {
                 .onChange((input: string) => {
                   this.remark = sanitizeText(input, REMARK_MAX, true);
                 })
+                .onFocus(() => {
+                  this.editing = true;
+                  this.remarkFocused = true;
+                  // 键盘弹出后框架不会自动滚动，滚到底缘让最后的备注卡整体进入键盘上方可视区
+                  this.scroller.scrollEdge(Edge.Bottom);
+                })
+                .onBlur(() => {
+                  this.editing = false;
+                  this.remarkFocused = false;
+                })
 
               Text(`${this.remark.length}/${REMARK_MAX}`)
                 .fontSize($r('app.float.fontCaption'))
@@ -881,15 +1007,22 @@ export struct AccountFormPage {
             .cardStyle()
           }
           .width("100%")
-          .padding({ left: 16, right: 16, top: 16, bottom: 88 })
+          // 编辑中保存栏已隐藏，底部 88 的预留让位，滚动到底缘时备注贴近键盘上方而非被推得过远
+          .padding({ left: 16, right: 16, top: 16, bottom: this.editing ? 16 : 88 })
           .alignItems(HorizontalAlign.Center)
         }
         .width("100%")
         .height("100%")
         .scrollBar(BarState.Off)
         .align(Alignment.Top)
+        // 键盘收缩窗口晚于 onFocus：备注聚焦时可视区变化再次滚到底缘补齐避让；其他字段不滚
+        .onAreaChange((_old: Area, _new: Area) => {
+          if (this.remarkFocused) {
+            this.scroller.scrollEdge(Edge.Bottom);
+          }
+        })
 
-        // 保存吸底：与详情页「复制」同规格，字段多少都不改位置
+        // 保存吸底：与详情页「复制」同规格，字段多少都不改位置；键盘弹出时让位，避免压住底部字段
         Row() {
           AppButton({
             label: $r('app.string.ManualAdd_save'),
@@ -902,6 +1035,7 @@ export struct AccountFormPage {
           })
         }
         .width("100%")
+        .visibility(this.editing ? Visibility.None : Visibility.Visible)
         // 左右 32 = 页面 16 + 卡片 16 的复合内边距，按钮与表单字段等宽对齐
         .padding({ left: 32, right: 32, top: 12, bottom: 16 })
         .linearGradient({ angle: 180, colors: [['#00F7F8FA', 0], ['#FFF7F8FA', 1]] })

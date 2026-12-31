@@ -40,6 +40,7 @@ import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
 import { extractIssuer, matchSite } from "../common/BrandLogo";
+import { totpSummary } from "../common/TotpSummary";
 import { ringGradient, ringTextColor } from "../common/TotpRing";
 
 const TAG: string = "AccountDetail";
@@ -202,7 +203,7 @@ export struct AccountDetail {
   private formatParams(): string {
     const digitUnit: string = getStringSafe(this.context, $r('app.string.ManualAdd_digitUnit'), "");
     const secondUnit: string = getStringSafe(this.context, $r('app.string.ManualAdd_secondUnit'), "");
-    return `TOTP · ${this.item.digit} ${digitUnit} · ${this.item.timeStep} ${secondUnit} · ${this.item.algorithm}`;
+    return totpSummary(this.item.digit, this.item.timeStep, this.item.algorithm, digitUnit, secondUnit);
   }
 
   // 官网只从品牌表取，匹配不到就不显示，避免猜错域名

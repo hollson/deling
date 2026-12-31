@@ -408,7 +408,7 @@ struct ImportAndExport {
         .fontColor($r('app.color.secondaryText'))
         .lineHeight(20)
         .width(Constants.IMPORTANDEXPORT_ITEM_WIDTH)
-        .textAlign(TextAlign.Start)
+        .textAlign(TextAlign.Center)
         .margin({ top: 16, bottom: 24 })
       }
       .width(Constants.IMPORTANDEXPORT_SIZE)

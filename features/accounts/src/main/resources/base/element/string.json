@@ -174,7 +174,7 @@
     },
     {
       "name": "ManualAdd_remarkHint",
-      "value": "可选，如备用恢复码"
+      "value": "添加备注"
     },
     {
       "name": "ManualAdd_save",
@@ -203,6 +203,10 @@
     {
       "name": "ManualAdd_secretRequired",
       "value": "请粘贴密钥"
+    },
+    {
+      "name": "ManualAdd_noteMax",
+      "value": "标题最多 50 个字"
     },
     {
       "name": "DialogAction_overwrite",

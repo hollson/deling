@@ -174,7 +174,7 @@
     },
     {
       "name": "ManualAdd_remarkHint",
-      "value": "Optional, e.g. backup codes here"
+      "value": "Add a note"
     },
     {
       "name": "ManualAdd_save",
@@ -203,6 +203,10 @@
     {
       "name": "ManualAdd_secretRequired",
       "value": "Paste the secret key first"
+    },
+    {
+      "name": "ManualAdd_noteMax",
+      "value": "Title can be up to 50 characters"
     },
     {
       "name": "DialogAction_overwrite",

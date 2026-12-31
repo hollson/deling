@@ -298,7 +298,7 @@
     },
     {
       "name": "ImportAndExport_shareEntry",
-      "value": "send the encrypted backup via mail or Huawei Share."
+      "value": "send the encrypted backup via mail or Bluetooth."
     },
     {
       "name": "ImportAndExport_shareHintPrefix",

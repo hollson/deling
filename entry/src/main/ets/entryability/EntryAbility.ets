@@ -2,6 +2,7 @@ import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { window } from '@kit.ArkUI';
+import { KeyboardAvoidMode } from '@ohos.arkui.UIContext';
 import { Constants } from '../common/Constants';
 import { SettingsKeys, SettingsStore } from 'utils';
 
@@ -26,6 +27,10 @@ export default class EntryAbility extends UIAbility {
         return;
       }
       hilog.info(Constants.DOMAIN, TAG, 'Succeeded in loading the content.');
+
+      // 键盘避让改 RESIZE：窗口随键盘收缩，长表单的底部字段（如备注）可滚动到可视区；
+      // 默认 OFFSET 只整页上抬，底部字段会被键盘半遮挡
+      windowStage.getMainWindowSync().getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
 
       // 按偏好设置窗口隐私模式，默认禁止截屏 / 录屏泄露验证码
       SettingsStore.get(this.context).getBool(SettingsKeys.BLOCK_SCREENSHOT, true).then((block: boolean) => {
