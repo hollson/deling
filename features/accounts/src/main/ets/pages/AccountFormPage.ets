@@ -25,7 +25,6 @@ import {
   getStringSafe,
   hideKeyboard,
   normalizeSecret,
-  parseOtpAuth,
   sanitizeAccount,
   sanitizeName,
   sanitizeText,
@@ -47,7 +46,7 @@ const SECRET_INPUT_MAX: number = 512;
 /**
  * 表单路由参数：添加与编辑共用本页。
  * mode=add 新建（source=manual 手填密钥 / source=scan 二维码带入），mode=edit 修改已有条目。
- * 编辑页只放开标题与备注；服务方、用户名是身份事实，创建后一律只读，密钥与参数改了会与服务端不一致。
+ * 编辑页只放开标题与备注；服务方与账号是身份事实，创建后一律只读，密钥与参数改了会与服务端不一致。
  * 新建不提供标题输入，落库 note 留空、显示层回落服务方名称。
  * 文案 key 沿用 ManualAdd_*，避免大批量资源改名。
  */
@@ -135,8 +134,10 @@ struct FormOptionGroup {
   };
 
   build() {
-    Column({ space: 10 }) {
+    // 单行式：label 左、分段控件右，展开区高度减半；控件占 2/3 宽保证 SHA512 不挤压
+    Row({ space: 12 }) {
       FormLabel({ label: this.label })
+        .layoutWeight(1)
 
       Row() {
         ForEach(this.options, (option: string) => {
@@ -146,7 +147,7 @@ struct FormOptionGroup {
             .fontColor(option === this.current ? Color.White : $r('app.color.secondaryText'))
             .textAlign(TextAlign.Center)
             .layoutWeight(1)
-            .height(36)
+            .height(32)
             .borderRadius(8)
             .backgroundColor(option === this.current ? $r('app.color.brandPrimary') : Color.Transparent)
             .onClick(() => {
@@ -154,14 +155,14 @@ struct FormOptionGroup {
             })
         }, (option: string) => option)
       }
-      .width("100%")
-      .height(40)
+      .layoutWeight(2)
+      .height(36)
       .padding(2)
       .borderRadius(10)
       .backgroundColor($r('app.color.fieldBackground'))
     }
     .width("100%")
-    .alignItems(HorizontalAlign.Start)
+    .alignItems(VerticalAlign.Center)
   }
 }
 
@@ -179,7 +180,7 @@ export struct AccountFormPage {
   @State note: string = "";
   @State issuer: string = "";
   @State account: string = "";
-  /** 输入框显示值：粘贴 otpauth 链接后回填成纯密钥 */
+  /** 输入框显示值：粘贴的 Base32 密钥原文 */
   @State secretText: string = "";
   @State secret: string = "";
   @State remark: string = "";
@@ -192,6 +193,8 @@ export struct AccountFormPage {
   /** 服务方字段实测宽度，浮层按它出宽，避免按屏幕宽算越界 */
   @State issuerWidth: number = 0;
   @State secretError: string = "";
+  @State issuerError: string = "";
+  @State accountError: string = "";
   @State saving: boolean = false;
   private pendingOverwrite: PendingOverwrite | null = null;
 
@@ -223,6 +226,7 @@ export struct AccountFormPage {
 
   private pickBrand(entry: BrandEntry): void {
     this.issuer = brandDisplayName(entry);
+    this.issuerError = "";
     this.candidates = [];
     this.candidatesOpen = false;
   }
@@ -236,6 +240,7 @@ export struct AccountFormPage {
   /** 清空服务方：连同候选浮层一起收起，落回首字母头像 */
   private clearIssuer(): void {
     this.issuer = "";
+    this.issuerError = "";
     this.candidates = [];
     this.candidatesOpen = false;
   }
@@ -262,7 +267,7 @@ export struct AccountFormPage {
     this.digitUnit = getStringSafe(this.context, $r('app.string.ManualAdd_digitUnit'));
     this.secondUnit = getStringSafe(this.context, $r('app.string.ManualAdd_secondUnit'));
 
-    // 编辑与扫码添加都带原始条目：回填展示字段（服务方、用户名、参数）与可改字段（标题、备注）
+    // 编辑与扫码添加都带原始条目：回填展示字段（服务方、账号、参数）与可改字段（标题、备注）
     const origin: ISecretItem | undefined = this.param.item;
     if (!origin) {
       return;
@@ -289,7 +294,7 @@ export struct AccountFormPage {
     return this.isEdit() ? $r('app.string.AccountForm_editTitle') : $r('app.string.ManualAdd_title');
   }
 
-  /** 手动来源新建时可填服务方与用户名；之后与扫码来源一样只读，由二维码或创建时的输入决定 */
+  /** 手动来源新建时可填服务方与账号；之后与扫码来源一样只读，由二维码或创建时的输入决定 */
   private isManual(): boolean {
     return this.param.source === "manual";
   }
@@ -325,29 +330,13 @@ export struct AccountFormPage {
     }
   }
 
-  // 粘贴 otpauth 链接时一次带出服务方、账号与全部参数，输入框回填成纯密钥
+  // 只收 Base32 密钥；otpauth 链接走粘贴链接入口，本页不再解析
   private onSecretChange(input: string): void {
     const value: string = sanitizeText(input, SECRET_INPUT_MAX).trim();
     this.secretError = "";
     if (value.length === 0) {
       this.secretText = "";
       this.secret = "";
-      return;
-    }
-    if (value.startsWith("otpauth://")) {
-      const parsed = parseOtpAuth(value);
-      if (parsed.secret.length === 0) {
-        this.secret = "";
-        this.secretError = getStringSafe(this.context, $r('app.string.ManualAdd_secretInvalid'));
-        return;
-      }
-      this.secret = parsed.secret;
-      this.secretText = parsed.secret;
-      this.issuer = sanitizeName(parsed.issuer, NAME_MAX);
-      this.account = sanitizeAccount(parsed.account, ACCOUNT_MAX);
-      this.digit = parsed.digit;
-      this.timeStep = parsed.timeStep;
-      this.algorithm = parsed.algorithm;
       return;
     }
     this.secret = value;
@@ -465,10 +454,16 @@ export struct AccountFormPage {
     if (this.saving) {
       return;
     }
-    // 仅手动新建要求服务方或用户名至少其一；编辑与扫码添加身份只读，标题与备注可全空（显示回落服务方）
-    if (this.isManualCreate() && this.issuer.trim().length === 0 && this.account.trim().length === 0) {
-      this.toast($r('app.string.ManualAdd_noteRequired'));
-      return;
+    // 手动新建身份两字段必填，错误就地红字标在字段下（首错即视口顶部，无需滚动定位）；
+    // 编辑与扫码添加身份只读，标题与备注可全空（显示回落服务方）
+    if (this.isManualCreate()) {
+      this.issuerError = this.issuer.trim().length === 0
+        ? getStringSafe(this.context, $r('app.string.ManualAdd_issuerRequired')) : "";
+      this.accountError = this.account.trim().length === 0
+        ? getStringSafe(this.context, $r('app.string.ManualAdd_accountRequired')) : "";
+      if (this.issuerError.length > 0 || this.accountError.length > 0) {
+        return;
+      }
     }
     if (!this.isEdit()) {
       if (this.secret.length === 0) {
@@ -525,7 +520,8 @@ export struct AccountFormPage {
         }
         .width("100%")
         .height(44)
-        .padding({ left: 14 })
+        .justifyContent(FlexAlign.End)
+        .padding({ right: 14 })
         .border({ width: { bottom: 0.5 }, color: $r('app.color.divider') })
         .onClick(() => {
           this.clearIssuer();
@@ -567,7 +563,7 @@ export struct AccountFormPage {
   @Builder
   IssuerField() {
     Column({ space: 8 }) {
-      FormLabel({ label: $r('app.string.ManualAdd_issuer') })
+      FormLabel({ label: $r('app.string.ManualAdd_issuer'), required: true })
 
       Stack({ alignContent: Alignment.End }) {
         TextInput({ text: this.issuer, placeholder: $r('app.string.ManualAdd_issuerHint') })
@@ -583,6 +579,7 @@ export struct AccountFormPage {
           .enterKeyType(EnterKeyType.Next)
           .onChange((input: string) => {
             this.issuer = sanitizeName(input, NAME_MAX);
+            this.issuerError = "";
             this.syncCandidates();
           })
 
@@ -615,6 +612,14 @@ export struct AccountFormPage {
           }
         }
       })
+
+      if (this.issuerError.length > 0) {
+        Text(this.issuerError)
+          .fontSize($r('app.float.fontCaption'))
+          .fontColor($r('app.color.warning'))
+          .width("100%")
+          .padding({ left: 2 })
+      }
     }
     .width("100%")
     .alignItems(HorizontalAlign.Start)
@@ -624,7 +629,7 @@ export struct AccountFormPage {
   @Builder
   ReadonlyIdentity() {
     Row({ space: 12 }) {
-      // 与详情页同源的品牌图：按服务方匹配，服务方为空时退回用户名首字母头像
+      // 与详情页同源的品牌图：按服务方匹配，服务方为空时退回账号首字母头像
       BrandAvatar({ label: this.issuer.length > 0 ? this.issuer : this.account, avatarSize: 36 })
 
       Column({ space: 3 }) {
@@ -677,20 +682,33 @@ export struct AccountFormPage {
       Stack({ alignContent: Alignment.Bottom }) {
         Scroll() {
           Column({ space: 18 }) {
-            // 身份卡：手动添加现场填服务方与用户名；编辑与扫码添加身份只读，编辑另给标题可改
+            // 身份卡：手动添加现场填服务方与账号；编辑与扫码添加身份只读，编辑另给标题可改
             Column({ space: 16 }) {
               if (this.isManualCreate()) {
                 this.IssuerField()
 
-                FormField({
-                  label: $r('app.string.ManualAdd_account'),
-                  placeholder: $r('app.string.ManualAdd_accountHint'),
-                  value: this.account,
-                  enterKey: EnterKeyType.Done,
-                  onChange: (input: string) => {
-                    this.account = sanitizeAccount(input, ACCOUNT_MAX);
+                Column({ space: 6 }) {
+                  FormField({
+                    label: $r('app.string.ManualAdd_account'),
+                    placeholder: $r('app.string.ManualAdd_accountHint'),
+                    value: this.account,
+                    required: true,
+                    enterKey: EnterKeyType.Done,
+                    onChange: (input: string) => {
+                      this.account = sanitizeAccount(input, ACCOUNT_MAX);
+                      this.accountError = "";
+                    }
+                  })
+
+                  if (this.accountError.length > 0) {
+                    Text(this.accountError)
+                      .fontSize($r('app.float.fontCaption'))
+                      .fontColor($r('app.color.warning'))
+                      .width("100%")
+                      .padding({ left: 2 })
                   }
-                })
+                }
+                .width("100%")
               } else {
                 // 预览态（编辑与扫码/粘贴来源同构）：身份只读，标题可改用于区分账号
                 this.ReadonlyIdentity()
@@ -706,6 +724,12 @@ export struct AccountFormPage {
                     this.note = sanitizeText(input, NAME_MAX);
                   }
                 })
+
+                Text(`${this.note.length}/${NAME_MAX}`)
+                  .fontSize($r('app.float.fontCaption'))
+                  .fontColor($r('app.color.secondaryText'))
+                  .width("100%")
+                  .textAlign(TextAlign.End)
               }
             }
             .cardStyle()
@@ -847,6 +871,12 @@ export struct AccountFormPage {
                 .onChange((input: string) => {
                   this.remark = sanitizeText(input, REMARK_MAX, true);
                 })
+
+              Text(`${this.remark.length}/${REMARK_MAX}`)
+                .fontSize($r('app.float.fontCaption'))
+                .fontColor($r('app.color.secondaryText'))
+                .width("100%")
+                .textAlign(TextAlign.End)
             }
             .cardStyle()
           }

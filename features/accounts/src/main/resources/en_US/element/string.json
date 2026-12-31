@@ -122,15 +122,15 @@
     },
     {
       "name": "ManualAdd_issuerHint",
-      "value": "Optional, e.g. Google"
+      "value": "Enter or pick, e.g. Google"
     },
     {
       "name": "ManualAdd_account",
-      "value": "Username"
+      "value": "Account"
     },
     {
       "name": "ManualAdd_accountHint",
-      "value": "Optional, e.g. example@gmail.com"
+      "value": "Phone, email or username"
     },
     {
       "name": "ManualAdd_secret",
@@ -138,7 +138,7 @@
     },
     {
       "name": "ManualAdd_secretHint",
-      "value": "Paste secret or otpauth link"
+      "value": "Paste the secret key"
     },
     {
       "name": "ManualAdd_advanced",
@@ -189,8 +189,12 @@
       "value": "Reset defaults"
     },
     {
-      "name": "ManualAdd_noteRequired",
-      "value": "Enter a service or a username"
+      "name": "ManualAdd_issuerRequired",
+      "value": "Enter the service first"
+    },
+    {
+      "name": "ManualAdd_accountRequired",
+      "value": "Enter the account first"
     },
     {
       "name": "ManualAdd_secretInvalid",

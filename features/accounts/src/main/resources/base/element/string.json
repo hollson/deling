@@ -122,15 +122,15 @@
     },
     {
       "name": "ManualAdd_issuerHint",
-      "value": "可选，如 Google"
+      "value": "请输入或选择，如 Google"
     },
     {
       "name": "ManualAdd_account",
-      "value": "用户名"
+      "value": "账号"
     },
     {
       "name": "ManualAdd_accountHint",
-      "value": "可选，如 example@gmail.com"
+      "value": "如手机号、邮箱或用户名"
     },
     {
       "name": "ManualAdd_secret",
@@ -138,7 +138,7 @@
     },
     {
       "name": "ManualAdd_secretHint",
-      "value": "粘贴密钥或 otpauth 链接"
+      "value": "粘贴密钥"
     },
     {
       "name": "ManualAdd_advanced",
@@ -189,8 +189,12 @@
       "value": "恢复默认"
     },
     {
-      "name": "ManualAdd_noteRequired",
-      "value": "请至少填写服务方或用户名"
+      "name": "ManualAdd_issuerRequired",
+      "value": "请填写服务方"
+    },
+    {
+      "name": "ManualAdd_accountRequired",
+      "value": "请填写账号"
     },
     {
       "name": "ManualAdd_secretInvalid",
