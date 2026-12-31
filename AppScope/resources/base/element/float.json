@@ -43,6 +43,10 @@
     {
       "name": "switchHeight",
       "value": "24.0"
+    },
+    {
+      "name": "buttonCtaWidth",
+      "value": "280.0"
     }
   ]
 }

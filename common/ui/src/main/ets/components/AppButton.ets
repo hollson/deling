@@ -27,7 +27,7 @@
  *      text      透明无边框          引导页跳过/取消等轻量文字操作
  * 字重：默认 Medium（强调）；同一组里的次要操作（对话框取消、引导页跳过）置 emphasized: false，
  *      降为 Regular，形状与底色不变，只靠字重拉开层级。
- * 允许个性化：宽度、图标、间距、可用态、labelColor、emphasized；
+ * 允许个性化：宽度、图标、间距、可用态、labelColor、emphasized、cta；
  * 不允许个性化：圆角、边框宽度、字号、配色层级。
  */
 @Component
@@ -37,6 +37,8 @@ export struct AppButton {
   @Prop buttonSize: string = 'L';
   @Prop usable: boolean = true;
   @Prop emphasized: boolean = true;
+  /** 页面级主操作开关：宽度撑满可用区并以 buttonCtaWidth（280）封顶，窄屏自动收缩 */
+  @Prop cta: boolean = false;
   icon: Resource | undefined = undefined;
   // 仅引导页等少数场景覆盖字色，其余一律走 variant 默认层级色
   labelColor: ResourceColor | undefined = undefined;
@@ -98,6 +100,7 @@ export struct AppButton {
     }
     .type(ButtonType.Normal)
     .width('100%')
+    .constraintSize(this.cta ? { maxWidth: $r('app.float.buttonCtaWidth') } : { maxWidth: '100%' })
     .height(this.heightValue())
     .borderRadius(this.heightValue() / 2)
     .backgroundColor(this.backgroundColorValue())

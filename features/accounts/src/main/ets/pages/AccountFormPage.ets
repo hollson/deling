@@ -872,7 +872,8 @@ export struct AccountFormPage {
           })
         }
         .width("100%")
-        .padding({ left: 16, right: 16, top: 12, bottom: 16 })
+        // 左右 32 = 页面 16 + 卡片 16 的复合内边距，按钮与表单字段等宽对齐
+        .padding({ left: 32, right: 32, top: 12, bottom: 16 })
         .linearGradient({ angle: 180, colors: [['#00F7F8FA', 0], ['#FFF7F8FA', 1]] })
       }
       .width("100%")

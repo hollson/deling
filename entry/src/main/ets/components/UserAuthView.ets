@@ -19,7 +19,6 @@ import { UserAuth, getStringSafe, SettingsKeys, SettingsStore } from "utils"
 
 const CONTAINER_SIZE: string = '100%';
 const LOGO_SIZE: number = 120;
-const BUTTON_WIDTH: number = 280;
 // 距底距离决定单手拇指可及性，改小会贴近手势条
 const BUTTON_BOTTOM: number = 128;
 
@@ -69,17 +68,17 @@ export struct UserAuthView {
       .justifyContent(FlexAlign.Center)
       .alignItems(HorizontalAlign.Center)
 
-      // 唯一主按钮：胶囊、定宽，落在屏幕下方拇指可及区
+      // 唯一主按钮：胶囊、CTA 封顶宽，落在屏幕下方拇指可及区
       Column() {
         AppButton({
           label: $r('app.string.UserAuthView_button'),
           variant: 'primary',
           buttonSize: 'XL',
+          cta: true,
           icon: $r('sys.symbol.lock'),
           onTap: () => this.authenticate()
         })
       }
-      .width(BUTTON_WIDTH)
       .margin({ bottom: BUTTON_BOTTOM })
     }
     .width(CONTAINER_SIZE)

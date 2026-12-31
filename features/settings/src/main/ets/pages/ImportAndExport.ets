@@ -334,21 +334,24 @@ struct ImportAndExport {
             AppButton({
               label: $r('app.string.ImportAndExport_Button_import'),
               variant: 'primary',
+              buttonSize: 'XL',
+              cta: true,
               onTap: () => {
                 this.onImport();
               }
             })
-              .width("100%")
 
             // 导入在上、为页面主操作（会改动本地密钥）；导出只读，降为次操作减轻整屏色块重量
             AppButton({
               label: $r('app.string.ImportAndExport_Button_export'),
               variant: 'secondary',
+              buttonSize: 'XL',
+              emphasized: false,
+              cta: true,
               onTap: () => {
                 this.startExport(false);
               }
             })
-              .width("100%")
               .margin({ top: 12 })
           }
           .margin({ top: Constants.IMPORTANDEXPORT_ITEM_MARGIN })
