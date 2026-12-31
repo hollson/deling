@@ -83,13 +83,11 @@ export struct AccountDetail {
   @State showQr: boolean = false;
   @State showMenu: boolean = false;
   @State qrPixelMap: image.PixelMap | undefined = undefined;
-  // 周期切换时的逐位滚轮：仅变化的数字位向上滚一格
+  // 周期切换时的逐位滚轮：槽内恒两行（旧码/新码），rollOffset 决定视口落在哪一行
   @State rollFrom: string = '';
   @State rollTo: string = '';
   @State rollOffset: number = 0;
-  @State rolling: boolean = false;
   private rollStartTimerId: number = -1;
-  private rollEndTimerId: number = -1;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
@@ -229,26 +227,24 @@ export struct AccountDetail {
       clearTimeout(this.rollStartTimerId);
       this.rollStartTimerId = -1;
     }
-    if (this.rollEndTimerId !== -1) {
-      clearTimeout(this.rollEndTimerId);
-      this.rollEndTimerId = -1;
-    }
   }
 
+  /**
+   * 滚轮状态机：槽内恒定两行（上行旧码、下行新码），视口由 rollOffset 决定落在哪一行。
+   * 静止态 offset=-槽高（视口=下行=最新码）；进入滚动先把 offset 瞬时归零（视口=上行=旧码，
+   * 与上一帧显示内容一致，故无闪动），16ms 后用 animateTo 滚回 -槽高——动画期间视口渐变为最新码。
+   * 结束零操作：offset 已停在 -槽高，不切数据源、不增删行，无二次内容切换。
+   */
   private startRoll(from: string, to: string): void {
     this.clearRollTimers();
     this.rollFrom = from;
     this.rollTo = to;
     this.rollOffset = 0;
-    this.rolling = true;
     this.rollStartTimerId = setTimeout(() => {
-      this.rollOffset = -this.slotHeight();
+      this.getUIContext().animateTo({ duration: 240, curve: Curve.EaseOut }, () => {
+        this.rollOffset = -this.slotHeight();
+      });
     }, 16);
-    this.rollEndTimerId = setTimeout(() => {
-      // 结束时不带动画复位，避免回弹闪烁
-      this.rolling = false;
-      this.rollOffset = 0;
-    }, 300);
   }
 
   // 环与秒数共用同一颜色判据：尾段转红，其余走品牌色
@@ -523,28 +519,27 @@ export struct AccountDetail {
 
   @Builder
   DigitSlot(digit: string, index: number) {
-    Stack() {
+    // 槽内双行顶部对齐：上行旧码、下行新码，恒定渲染、随数据更新；
+    // 变化位 offset 0 → -槽高 让新码滚入视口，未变化位恒 -槽高（视口恒停在新码行，数字相同故静止）
+    Stack({ alignContent: Alignment.Top }) {
       Column() {
-        Text(digit)
+        Text(this.rollFrom[index] ?? digit)
           .fontSize(this.codeFontSize())
           .fontWeight(600)
           .fontColor($r('app.color.brandPrimary'))
           .height(this.slotHeight())
           .lineHeight(this.slotHeight())
 
-        if (this.rolling) {
-          Text(this.rollTo[index] ?? digit)
-            .fontSize(this.codeFontSize())
-            .fontWeight(600)
-            .fontColor($r('app.color.brandPrimary'))
-            .height(this.slotHeight())
-            .lineHeight(this.slotHeight())
-        }
+        Text(this.rollTo[index] ?? digit)
+          .fontSize(this.codeFontSize())
+          .fontWeight(600)
+          .fontColor($r('app.color.brandPrimary'))
+          .height(this.slotHeight())
+          .lineHeight(this.slotHeight())
       }
       .translate({
-        y: this.rolling && this.rollFrom[index] !== this.rollTo[index] ? this.rollOffset : 0
+        y: this.rollFrom[index] !== this.rollTo[index] ? this.rollOffset : -this.slotHeight()
       })
-      .animation(this.rolling ? { duration: 240, curve: Curve.EaseOut } : { duration: 0 })
     }
     .width(this.slotWidth())
     .height(this.slotHeight())
@@ -554,7 +549,7 @@ export struct AccountDetail {
   @Builder
   CodeWheel() {
     Row() {
-      ForEach((this.rolling ? this.rollFrom : this.code).split(''), (digit: string, index: number) => {
+      ForEach(this.code.split(''), (digit: string, index: number) => {
         Row() {
           if (index === (this.item.digit === 8 ? 4 : 3)) {
             Row().width(11)
