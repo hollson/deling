@@ -10,7 +10,7 @@
     },
     {
       "name": "NoAccount_content",
-      "value": "还没有账号"
+      "value": "暂无账号"
     },
     {
       "name": "NoAccount_restore",
@@ -26,19 +26,15 @@
     },
     {
       "name": "AccountDialog_delete_content_lead",
-      "value": "删除后，您的 "
+      "value": "删除后，你的 "
     },
     {
       "name": "AccountDialog_delete_content_tail",
-      "value": " 账号可能无法登录。"
+      "value": " 账号可能无法登录！"
     },
     {
       "name": "AccountToast_deleted",
       "value": "账号已删除"
-    },
-    {
-      "name": "AccountToast_error",
-      "value": "操作出错，请稍后重试"
     },
     {
       "name": "AccountToast_dragHint",
@@ -61,20 +57,8 @@
       "value": "关闭"
     },
     {
-      "name": "AccountDetail_remainPrefix",
-      "value": "剩余"
-    },
-    {
-      "name": "AccountDetail_remainSuffix",
-      "value": "秒"
-    },
-    {
       "name": "AccountDetail_copied",
       "value": "验证码已复制"
-    },
-    {
-      "name": "AccountDetail_issuer",
-      "value": "服务方"
     },
     {
       "name": "AccountDetail_account",
@@ -85,16 +69,12 @@
       "value": "标题"
     },
     {
-      "name": "AccountDetail_algorithm",
-      "value": "算法"
-    },
-    {
       "name": "AccountDetail_createdAt",
       "value": "添加时间"
     },
     {
       "name": "AccountDetail_valueEmpty",
-      "value": "未记录"
+      "value": "暂无"
     },
     {
       "name": "AccountDetail_qrcode",
@@ -103,10 +83,6 @@
     {
       "name": "AccountDetail_qrcode_tip",
       "value": "新设备扫描此二维码即可添加该账号"
-    },
-    {
-      "name": "AccountDetail_qrcode_failed",
-      "value": "二维码生成失败"
     },
     {
       "name": "AccountDetail_qrcode_unsupported",
@@ -226,7 +202,7 @@
     },
     {
       "name": "AccountDetail_qrcode_warning",
-      "value": "为防止账号泄露，请勿截图、分享或转发。"
+      "value": "为防止账号泄露，请勿分享或转发给其他人"
     },
     {
       "name": "AccountDetail_edit",
@@ -235,10 +211,6 @@
     {
       "name": "AccountForm_editTitle",
       "value": "编辑账号"
-    },
-    {
-      "name": "DialogAction_delete",
-      "value": "删除"
     }
   ]
 }

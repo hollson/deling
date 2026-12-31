@@ -30,7 +30,7 @@
     },
     {
       "name": "Passphrase_setHint",
-      "value": "请确认口令并妥善保管，忘记将无法导入备份"
+      "value": "忘记口令将无法导入备份，请妥善保管"
     },
     {
       "name": "Passphrase_unlockTitle",
@@ -71,6 +71,14 @@
     {
       "name": "Passphrase_unlockFail",
       "value": "口令错误，请重新输入"
+    },
+    {
+      "name": "Toast_programError",
+      "value": "程序异常"
+    },
+    {
+      "name": "Toast_codeFormat",
+      "value": "（{0}）"
     }
   ]
 }

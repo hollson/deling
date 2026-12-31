@@ -137,7 +137,7 @@ export struct AccountDetail {
       this.pathStack.pop();
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "remove failed: %{public}s", String(e));
-      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.ACCOUNT_DELETE_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.ACCOUNT_DELETE_FAILED);
     }
   }
 
@@ -324,7 +324,7 @@ export struct AccountDetail {
     } catch (error) {
       const e = error as BusinessError;
       this.logger.error(Constants.DOMAIN, TAG, "copy failed: %{public}s", e.message);
-      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.CLIPBOARD_COPY_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.CLIPBOARD_COPY_FAILED);
     }
   }
 
@@ -424,7 +424,7 @@ export struct AccountDetail {
       this.showQr = true;
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "createBarcode failed: %{public}s", String(e));
-      showErrorToast(this.getUIContext(), $r('app.string.AccountDetail_qrcode_failed'), ErrorCode.QRCODE_GENERATE_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.QRCODE_GENERATE_FAILED);
       await this.restorePrivacy();
     }
   }

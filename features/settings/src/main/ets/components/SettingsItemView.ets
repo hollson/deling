@@ -386,7 +386,7 @@ export struct SettingsItemView {
       this.refreshLanguageItem();
     } catch (e) {
       try {
-        showErrorToast(this.getUIContext(), $r('app.string.Settings_language_toastFail'), ErrorCode.LANGUAGE_SWITCH_FAILED);
+        showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.LANGUAGE_SWITCH_FAILED);
       } catch (err) {
         hilog.error(Constants.DOMAIN, TAG, "showToast failed: %{public}s", String(err));
       }
@@ -401,7 +401,7 @@ export struct SettingsItemView {
       .then(() => this.context.terminateSelf())
       .catch((e: BusinessError) => {
         this.logger.error(Constants.DOMAIN, TAG, "resetApp failed: %{public}s", String(e));
-        showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
+        showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
       });
   }
 
@@ -425,7 +425,7 @@ export struct SettingsItemView {
     try {
       this.pathStack.pushPath({ name: name })
     } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PAGE_NAVIGATION_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PAGE_NAVIGATION_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "pushPath(%s) Fatal: %{public}s code: {public}d", name, e.message, e.code)
     }
   }
@@ -508,7 +508,7 @@ struct SettingsItem {
     UserAuth(authTitle, hostContext, true).then((result: number) => {
       if (result === 12500000) {
         this.settings.putBool(SettingsKeys.AUTH, false).catch((e: BusinessError) => {
-          showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
+          showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
           hilog.error(Constants.DOMAIN, TAG, "write auth fatal: %{public}s", String(e));
         });
         this.isOn = false;
@@ -530,7 +530,7 @@ struct SettingsItem {
   // 写配置：落盘失败给出编号提示，界面默认值仍以内存开关为准
   private putSetting(key: string, value: boolean): void {
     this.settings.putBool(key, value).catch((e: BusinessError) => {
-      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
       hilog.error(Constants.DOMAIN, TAG, "putSetting(%{public}s) fatal: %{public}s", key, String(e));
     });
   }

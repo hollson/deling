@@ -10,7 +10,7 @@
     },
     {
       "name": "NoAccount_content",
-      "value": "No accounts yet"
+      "value": "No accounts"
     },
     {
       "name": "NoAccount_restore",
@@ -37,10 +37,6 @@
       "value": "Account deleted"
     },
     {
-      "name": "AccountToast_error",
-      "value": "Something went wrong. Try again later."
-    },
-    {
       "name": "AccountToast_dragHint",
       "value": "Long press to drag and reorder"
     },
@@ -61,20 +57,8 @@
       "value": "Close"
     },
     {
-      "name": "AccountDetail_remainPrefix",
-      "value": "Remaining"
-    },
-    {
-      "name": "AccountDetail_remainSuffix",
-      "value": "s"
-    },
-    {
       "name": "AccountDetail_copied",
       "value": "Code copied"
-    },
-    {
-      "name": "AccountDetail_issuer",
-      "value": "Service"
     },
     {
       "name": "AccountDetail_account",
@@ -85,16 +69,12 @@
       "value": "Title"
     },
     {
-      "name": "AccountDetail_algorithm",
-      "value": "Algorithm"
-    },
-    {
       "name": "AccountDetail_createdAt",
       "value": "Added on"
     },
     {
       "name": "AccountDetail_valueEmpty",
-      "value": "Not recorded"
+      "value": "Not available"
     },
     {
       "name": "AccountDetail_qrcode",
@@ -103,10 +83,6 @@
     {
       "name": "AccountDetail_qrcode_tip",
       "value": "Scan on a new device to add this account"
-    },
-    {
-      "name": "AccountDetail_qrcode_failed",
-      "value": "Failed to generate QR code"
     },
     {
       "name": "AccountDetail_qrcode_unsupported",
@@ -226,7 +202,7 @@
     },
     {
       "name": "AccountDetail_qrcode_warning",
-      "value": "Prevent account compromise: do not screenshot, share, or forward."
+      "value": "Prevent account compromise: do not share or forward it to others."
     },
     {
       "name": "AccountDetail_edit",
@@ -235,10 +211,6 @@
     {
       "name": "AccountForm_editTitle",
       "value": "Edit account"
-    },
-    {
-      "name": "DialogAction_delete",
-      "value": "Delete"
     }
   ]
 }

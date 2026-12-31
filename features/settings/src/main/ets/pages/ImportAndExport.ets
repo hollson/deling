@@ -177,7 +177,7 @@ struct ImportAndExport {
         fs.closeSync(file.fd);
       }
     } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.DATA_READ_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_READ_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "read import file fatal: %{public}s", String(e));
       return;
     }
@@ -185,7 +185,7 @@ struct ImportAndExport {
     const text: string = content.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
     // 只接受加密备份：明文文件无法辨别来路，一律按格式错误拒绝
     if (!isEncryptedBackup(text)) {
-      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
+      showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_invalidFile'));
       return;
     }
     this.pendingEncrypted = text;
@@ -217,9 +217,9 @@ struct ImportAndExport {
     } catch (e) {
       // 格式问题与落盘失败是两回事，报同一个码会让人误导排查方向
       if (String(e).includes("invalid import")) {
-        showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_importInvalid'), ErrorCode.IMPORT_FORMAT_INVALID);
+        showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_invalidFile'));
       } else {
-        showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.DATA_WRITE_FAILED);
+        showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_WRITE_FAILED);
       }
       this.logger.error(Constants.DOMAIN, TAG, "import fatal: %{public}s", String(e));
       return;
@@ -242,7 +242,7 @@ struct ImportAndExport {
     try {
       saved = await documentPicker.save(options);
     } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.EXPORT_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "save panel fatal: %{public}s", String(e));
       return;
     }
@@ -265,7 +265,7 @@ struct ImportAndExport {
       // 只提示不跳转：跳文件管理会吃掉 toast，也打断用户继续操作
       showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_exportDone'));
     } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.EXPORT_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "export fatal: %{public}s", String(e));
     }
   }
@@ -296,7 +296,7 @@ struct ImportAndExport {
       });
       this.scheduleClean(path);
     } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.SettingsToast_error'), ErrorCode.EXPORT_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.EXPORT_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "share fatal: %{public}s", String(e));
       return;
     }

@@ -40,8 +40,9 @@ export function showToastSafe(ui: UIContext, message: ResourceStr, duration: num
 }
 
 /**
- * 兜底错误提示：文案 + 错误编号，编号同时进 hilog。
+ * 兜底错误提示：笼统文案 + 错误编号，编号同时进 hilog。
  * 编号含义见 ErrorCode.ets，界面不解释，仅用于用户口述反馈。
+ * 括号形式取自资源 Toast_codeFormat，中文全角、英文半角，避免英文里出现全角括号。
  */
 export function showErrorToast(ui: UIContext, message: Resource, code: string): void {
   try {
@@ -51,9 +52,19 @@ export function showErrorToast(ui: UIContext, message: Resource, code: string): 
     }
     const text: string = getStringSafe(host, message);
     hilog.error(Constants.DOMAIN, TAG, "%{public}s: %{public}s", code, text);
-    showToastSafe(ui, `${text}（${code}）`);
+    showToastSafe(ui, `${text}${getStringByNameSafe(host, 'Toast_codeFormat').replace('{0}', code)}`);
   } catch (e) {
     hilog.error(Constants.DOMAIN, TAG, "showErrorToast failed: %{public}s", String(e));
+  }
+}
+
+/** 按资源名取字符串：公共库无资源模块，只能用名字查应用级资源，取不到给空串。 */
+function getStringByNameSafe(context: Context, name: string): string {
+  try {
+    return context.resourceManager.getStringByNameSync(name);
+  } catch (e) {
+    hilog.error(Constants.DOMAIN, TAG, "getStringByNameSync(%{public}s) failed: %{public}s", name, String(e));
+    return "";
   }
 }
 

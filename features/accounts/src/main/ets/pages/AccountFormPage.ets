@@ -404,7 +404,7 @@ export struct AccountFormPage {
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "save failed: %{public}s", String(e));
       const code: string = this.isEdit() ? ErrorCode.ACCOUNT_EDIT_FAILED : ErrorCode.DATA_WRITE_FAILED;
-      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), code);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), code);
     } finally {
       this.saving = false;
     }

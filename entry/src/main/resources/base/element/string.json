@@ -2,15 +2,11 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "离线开源的身份验证器"
-    },
-    {
-      "name": "EntryAbility_desc",
-      "value": "离线开源的身份验证器"
+      "value": "开源 · 免费 · 安全的身份验证器"
     },
     {
       "name": "EntryAbility_label",
-      "value": "Open Auth"
+      "value": "Open Authenticator"
     },
     {
       "name": "Title",
@@ -105,15 +101,15 @@
       "value": "验证身份以进入"
     },
     {
-      "name": "Title_Settings",
-      "value": "设置"
-    },
-    {
       "name": "TabBar_Accounts",
       "value": "账号"
     },
     {
       "name": "TabBar_Settings",
+      "value": "设置"
+    },
+    {
+      "name": "Title_Settings",
       "value": "设置"
     },
     {
@@ -129,14 +125,6 @@
       "value": "手动输入"
     },
     {
-      "name": "EntryToast_existing",
-      "value": "该账号已存在，请勿重复添加"
-    },
-    {
-      "name": "EntryToast_error",
-      "value": "操作出错，请稍后重试"
-    },
-    {
       "name": "Entry_developer_on",
       "value": "已开启开发者模式"
     },
@@ -147,14 +135,6 @@
     {
       "name": "UserAuthView_slogan",
       "value": "开源 · 免费 · 安全"
-    },
-    {
-      "name": "EntryDialog_issuer_hint",
-      "value": "服务方（可留空）"
-    },
-    {
-      "name": "EntryDialog_account_hint",
-      "value": "用户名（可留空）"
     },
     {
       "name": "Onboarding_safe_tag_a",

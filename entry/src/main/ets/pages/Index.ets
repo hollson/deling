@@ -142,7 +142,7 @@ struct Index {
           duration: 2000
         });
       }).catch((e: BusinessError) => {
-        showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
+        showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
         hilog.error(Constants.DOMAIN, TAG, "toggle developerMode fatal: %{public}s", String(e));
       });
     }
@@ -282,7 +282,7 @@ struct Index {
       this.pathStack.pushPath({ name: "AccountForm", param: param });
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "addTOTPKeyByScan failed: %{public}s", String(e));
-      showErrorToast(this.getUIContext(), $r('app.string.EntryToast_error'), ErrorCode.SCAN_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.SCAN_FAILED);
     }
   }
 
@@ -418,7 +418,8 @@ struct Index {
           SettingsPage();
         }
         .tabBar(this.tabBuilder(1, $r('sys.symbol.gearshape_fill'), $r('sys.symbol.gearshape'), $r('app.string.TabBar_Settings')))
-        .backgroundColor($r('app.color.pageBackground'));
+        .backgroundColor($r('app.color.pageBackground'))
+        .padding({ top: 18 });
       }
       .scrollable(false)
       .vertical(false)

@@ -2,15 +2,11 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "Offline open-source authenticator"
-    },
-    {
-      "name": "EntryAbility_desc",
-      "value": "Offline open-source authenticator"
+      "value": "Open-source, free and secure authenticator"
     },
     {
       "name": "EntryAbility_label",
-      "value": "Open Auth"
+      "value": "Open Authenticator"
     },
     {
       "name": "Title",
@@ -70,7 +66,7 @@
     },
     {
       "name": "Onboarding_agreement_link",
-      "value": "Terms of Service"
+      "value": "User Agreement"
     },
     {
       "name": "Onboarding_terms_and",
@@ -129,14 +125,6 @@
       "value": "Manual input"
     },
     {
-      "name": "EntryToast_existing",
-      "value": "Account already exists."
-    },
-    {
-      "name": "EntryToast_error",
-      "value": "Something went wrong. Try again later."
-    },
-    {
       "name": "Entry_developer_on",
       "value": "Developer mode on"
     },
@@ -147,14 +135,6 @@
     {
       "name": "UserAuthView_slogan",
       "value": "Open-source · Free · Secure"
-    },
-    {
-      "name": "EntryDialog_issuer_hint",
-      "value": "Service (optional)"
-    },
-    {
-      "name": "EntryDialog_account_hint",
-      "value": "Username (optional)"
     },
     {
       "name": "Onboarding_safe_tag_a",

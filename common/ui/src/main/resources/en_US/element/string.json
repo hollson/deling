@@ -30,7 +30,7 @@
     },
     {
       "name": "Passphrase_setHint",
-      "value": "Keep it safe: without it the backup can't be imported."
+      "value": "Without it the backup cannot be imported. Keep it safe."
     },
     {
       "name": "Passphrase_unlockTitle",
@@ -71,6 +71,14 @@
     {
       "name": "Passphrase_unlockFail",
       "value": "Incorrect passphrase. Try again."
+    },
+    {
+      "name": "Toast_programError",
+      "value": "Unexpected error"
+    },
+    {
+      "name": "Toast_codeFormat",
+      "value": " ({0})"
     }
   ]
 }

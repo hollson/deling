@@ -65,8 +65,6 @@ export struct LegalDocView {
       let kind: string = KIND_BODY;
       if (index === 0) {
         kind = KIND_TITLE;
-      } else if (this.isMeta(line)) {
-        kind = KIND_META;
       } else if (this.isHeading(line)) {
         kind = KIND_HEADING;
       } else if (/^\d+\./.test(line)) {
@@ -74,11 +72,13 @@ export struct LegalDocView {
       }
       blocks.push({ text: line, kind: kind, link: this.findLink(line) });
     });
+    // 生效日期单独成资源：正文不再包含日期行，改日期只改 Legal_effectiveDate
+    blocks.push({
+      text: getStringSafe(this.context, $r('app.string.Legal_effectiveDate')),
+      kind: KIND_META,
+      link: null
+    });
     this.blocks = blocks;
-  }
-
-  private isMeta(line: string): boolean {
-    return line.startsWith('生效日期') || line.startsWith('Effective');
   }
 
   private isHeading(line: string): boolean {

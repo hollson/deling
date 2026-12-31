@@ -25,8 +25,6 @@
 export class ErrorCode {
   /** 1001 读账号数据文件失败：列表读取 secret.json、导入时选文件或读内容失败 */
   static readonly DATA_READ_FAILED: string = "1001";
-  /** 1002 导入内容格式非法：整份拒绝，不做半导入 */
-  static readonly IMPORT_FORMAT_INVALID: string = "1002";
   /** 1003 写账号数据文件失败：添加账号落盘失败 */
   static readonly DATA_WRITE_FAILED: string = "1003";
   /** 1004 偏好读写失败：拖拽顺序、开发者模式等本地偏好写入失败 */

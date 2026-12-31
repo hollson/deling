@@ -68,7 +68,7 @@ export struct TOTPView {
       this.TOTPList = this.applyOrder(normals, customOrder);
       this.hasKey = this.TOTPList.length > 0;
     } catch (e) {
-      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.DATA_READ_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_READ_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "reload failed: %{public}s", String(e));
     }
   }
@@ -143,7 +143,7 @@ export struct TOTPView {
   private saveCustomOrder(): void {
     const order: string[] = this.TOTPList.map((it: ISecretItem) => it.secret);
     this.settings.putStringArray(SettingsKeys.CUSTOM_ORDER, order).catch((e: BusinessError) => {
-      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.PREFERENCE_WRITE_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "saveCustomOrder: %{public}s, %{public}d", e.message, e.code)
     });
   }
@@ -184,7 +184,7 @@ struct TOTPItem {
       this.code = result.code;
       hilog.info(Constants.DOMAIN, TAG, "GenerateTOTP(%{public}s) Succeed", buildDisplayName(this.totpItem));
     }).catch((e: BusinessError) => {
-      showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.TOTP_GENERATE_FAILED);
+      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.TOTP_GENERATE_FAILED);
       this.logger.error(Constants.DOMAIN, TAG, "GenerateTOTP fatal: %{public}s", String(e));
     });
   }
@@ -205,7 +205,7 @@ struct TOTPItem {
       }, 50)
     } catch (e) {
       try {
-        showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.TOTP_REFRESH_FAILED);
+        showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.TOTP_REFRESH_FAILED);
       } catch (err) {
         hilog.error(Constants.DOMAIN, TAG, "showToast failed: %{public}s", String(err));
       }
@@ -291,7 +291,7 @@ struct TOTPItem {
         this.pathStack.pushPath({ name: 'AccountDetail', param: this.totpItem });
       } catch (e) {
         this.logger.error(Constants.DOMAIN, TAG, "pushPath failed: %{public}s", String(e));
-        showErrorToast(this.getUIContext(), $r('app.string.AccountToast_error'), ErrorCode.PAGE_NAVIGATION_FAILED);
+        showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PAGE_NAVIGATION_FAILED);
       }
     })
   }
