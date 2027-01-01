@@ -12,8 +12,7 @@
             "caseSensitiveCheck": true,
             "useNormalizedOHMUrl": true
           }
-        },
-        "signingConfig": "default"
+        }
       }
     ],
     "buildModeSet": [

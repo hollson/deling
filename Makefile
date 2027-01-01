@@ -46,9 +46,13 @@ MODULE ?= entry@default
 PRODUCT ?= default
 BUILD_MODE ?= debug
 BUNDLE ?= com.deling.authenticator
+ABILITY ?= EntryAbility
 DEVICE ?=
-DEVICE_OPT := $(if $(DEVICE),--device $(DEVICE),)
+DEVICE_OPT := $(if $(DEVICE),-t $(DEVICE),)
 ARGS ?=
+PASS ?=
+
+SIGNED_HAP ?= dist/entry-default-signed.hap
 
 .PHONY: check_env
 check_env:
@@ -68,56 +72,62 @@ init: check_env
 	@$(ENV) $(OHPM) install
 
 
-#HELP build@构建 HAP 包（默认 debug）
+#HELP build@构建 HAP 包（未签名，默认 debug）
 .PHONY: build
 build: check_env
 	@echo "📦 构建 $(BUILD_MODE) HAP（module=$(MODULE), product=$(PRODUCT)）..."
 	@$(ENV) $(HVIGORW) --no-daemon --mode module \
 		-p module=$(MODULE) -p product=$(PRODUCT) -p buildMode=$(BUILD_MODE) \
 		assembleHap --analyze=normal --parallel --incremental
-	@echo "✅ 构建完成：entry/build/default/outputs/default/"
+	@echo "✅ 构建完成：entry/build/default/outputs/default/entry-default-unsigned.hap（未签名，用 make sign 签）"
 
 #HELP release@构建 Release HAP 包
 .PHONY: release
 release:
 	$(MAKE) build BUILD_MODE=release
 
-#HELP run@编译并安装运行到设备
+#HELP run@编译 + 签名 + 安装 + 启动（纯命令行）
 .PHONY: run
 run: check_env
-	@echo "🚀 编译并运行到设备（module=$(MODULE), mode=$(BUILD_MODE)）..."
-	@$(ENV) $(DEVECOCLI) run --module $(MODULE) --product $(PRODUCT) \
-		--build-mode $(BUILD_MODE) $(DEVICE_OPT)
+	@$(MAKE) --no-print-directory build
+	@$(MAKE) --no-print-directory install
+	@echo "🚀 启动 $(BUNDLE) ..."
+	@$(ENV) $(HDC) $(DEVICE_OPT) shell aa start -a $(ABILITY) -b $(BUNDLE)
 
-#HELP install@只安装已构建 HAP（跳过编译）
+#HELP install@签名并安装已构建 HAP（跳过编译）
 .PHONY: install
 install: check_env
-	@echo "📲 安装已构建 HAP..."
-	@$(ENV) $(DEVECOCLI) run --module $(MODULE) --product $(PRODUCT) \
-		--build-mode $(BUILD_MODE) --skip-build $(DEVICE_OPT)
+	@echo "🔏 命令行签名（材料见 .sign/）..."
+	@bash scripts/sign.sh sign
+	@echo "📲 安装 $(SIGNED_HAP) ..."
+	@$(ENV) $(HDC) $(DEVICE_OPT) install -r $(SIGNED_HAP)
 
 #HELP uninstall@卸载应用
 .PHONY: uninstall
 uninstall: check_env
 	@echo "🗑️  卸载 $(BUNDLE)..."
-	@$(ENV) $(HDC) uninstall -n $(BUNDLE)
+	@$(ENV) $(HDC) $(DEVICE_OPT) uninstall -n $(BUNDLE)
 
-#HELP sign@生成调试签名
+#HELP key@生成签名密钥与 CSR（上传 AGC 换证书，仅首次）
+.PHONY: key
+key:
+	@SIGN_PASS="$(PASS)" bash scripts/sign.sh key $(ARGS)
+
+#HELP sign@命令行签名已构建 HAP（不依赖 IDE）
 .PHONY: sign
-sign: check_env
-	@echo "🔏 生成调试签名..."
-	@$(ENV) $(DEVECOCLI) signature generate --product $(PRODUCT)
+sign:
+	@bash scripts/sign.sh sign $(ARGS)
 
 #HELP devices@查看已连接设备
 .PHONY: devices
 devices: check_env
-	@$(ENV) $(DEVECOCLI) device list
+	@$(ENV) $(HDC) list targets
 
 #HELP logs@实时查看应用日志
 .PHONY: logs
 logs: check_env
-	@echo "📜 实时日志（bundle=$(BUNDLE)）..."
-	@$(ENV) $(DEVECOCLI) log --bundle-name $(BUNDLE) --follow --level D
+	@echo "📜 实时日志（Ctrl+C 退出）..."
+	@$(ENV) $(HDC) $(DEVICE_OPT) shell hilog
 
 #HELP lint@ArkTS 代码检查
 .PHONY: lint
