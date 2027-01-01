@@ -7,7 +7,7 @@
   <a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/hvigor"><img src="https://img.shields.io/badge/hvigor-6.26.22-3178C6?style=flat-square" alt="hvigor"></a>
   <a href="#-tech-stack"><img src="https://img.shields.io/badge/Device-Phone-brightgreen?style=flat-square" alt="Device"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgreen?style=flat-square" alt="License"></a>
-  <p><b>Open source · Free · Secure native 2FA for HarmonyOS</b></p><br/>
+  <p><b>Open source · Free · Secure native 2FA for HarmonyOS</b></p>
  <a href="README.md">中文</a> | <a href="README.en.md">English</a>
 <br/>
 </div>
