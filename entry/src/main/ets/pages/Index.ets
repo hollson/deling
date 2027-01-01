@@ -161,6 +161,7 @@ struct Index {
             .id('search_input')
             .layoutWeight(1)
             .height(36)
+            .fontSize($r('app.float.fontBody'))
             .backgroundColor('rgba(255,255,255,0.15)')
             .borderRadius(18)
             .fontColor(Color.White)
@@ -177,6 +178,9 @@ struct Index {
             })
         }
         .layoutWeight(1)
+        // 与各页 NavTitle 同一左边距，返回键中心对齐 28vp
+        .margin({ left: 8 })
+        .height("100%")
         .transition(TransitionEffect.OPACITY.animation({ duration: 200 }))
       } else if (this.currentIndex === 0) {
         Text($r('app.string.Title'))
@@ -185,6 +189,7 @@ struct Index {
           .fontColor(Color.White)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .margin({ left: 18 })
           .transition(TransitionEffect.OPACITY.animation({ duration: 200 }))
       } else {
         Text($r("app.string.Title_Settings"))
@@ -193,12 +198,13 @@ struct Index {
           .fontColor(Color.White)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .margin({ left: 18 })
           .onClick(() => this.onDevTitleTap())
       }
     }
     .height("100%")
     .layoutWeight(1)
-    .margin({ left: 18, right: 8 })
+    .margin({ right: 8 })
     .justifyContent(FlexAlign.Start)
   }
 
