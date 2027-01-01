@@ -14,57 +14,22 @@
  * limitations under the License.
  */
 
-import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, UserAuth, AUTH_SUCCESS, getStringSafe, showToastSafe, showErrorToast, ErrorCode } from "utils";
+import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, getStringSafe, showToastSafe, showErrorToast, ErrorCode } from "utils";
 import { WarningDialog } from "ui";
 import { BusinessError } from "@kit.BasicServicesKit";
 import { common, Want } from "@kit.AbilityKit";
 import { Constants } from "../common/Constants";
+import { lookupContent, lookupTitle, languageName } from "../common/SettingsText";
+import { SettingsItem } from "./SettingsItem";
 import { SettingsItemClass } from "../model/SettingsItemModel"
 import { hilog } from "@kit.PerformanceAnalysisKit";
 import { i18n } from "@kit.LocalizationKit";
 import { SelectDialog } from "@kit.ArkUI";
-import { window } from "@kit.ArkUI";
 
 const TAG: string = "SettingsItemView";
 
 // 开发者模式下才显示的设置项 key（当前为语言切换、隐私窗口、重置应用），后续新增隐藏开发者项在此追加即可
 const DEVELOPER_SETTING_KEYS: Array<string> = ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"];
-
-interface SettingsTitleMap {
-  auth: Resource;
-  pinUnlock: Resource;
-  hideCode: Resource;
-  showNextCode: Resource;
-  importExport: Resource;
-  passwordVault: Resource;
-  language: Resource;
-  blockScreenshot: Resource;
-  reset: Resource;
-  privacy: Resource;
-  agreement: Resource;
-  about: Resource;
-}
-
-interface SettingsContentMap {
-  auth: Resource;
-  pinUnlock: Resource;
-  hideCode: Resource;
-  showNextCode: Resource;
-  importExport: Resource;
-  passwordVault: Resource;
-  language: Resource;
-  blockScreenshot: Resource;
-  reset: Resource;
-  privacy: Resource;
-  agreement: Resource;
-  about: Resource;
-}
-
-interface LanguageNameMap {
-  zh: Resource;
-  en: Resource;
-  system: Resource;
-}
 
 @Component
 export struct SettingsItemView {
@@ -118,104 +83,6 @@ export struct SettingsItemView {
     maskColor: $r('app.color.dialogMask'),
   });
 
-  private titleMap: SettingsTitleMap = {
-    auth: $r('app.string.Settings_auth_title'),
-    pinUnlock: $r('app.string.Settings_pinUnlock_title'),
-    hideCode: $r('app.string.Settings_hideCode_title'),
-    showNextCode: $r('app.string.Settings_showNextCode_title'),
-    importExport: $r('app.string.Settings_importExport_title'),
-    passwordVault: $r('app.string.Settings_passwordVault_title'),
-    language: $r('app.string.Settings_language_title'),
-    blockScreenshot: $r('app.string.Settings_blockScreenshot_title'),
-    reset: $r('app.string.Settings_reset_title'),
-    privacy: $r('app.string.Settings_privacy_title'),
-    agreement: $r('app.string.Settings_agreement_title'),
-    about: $r('app.string.Settings_about_title')
-  };
-
-  private contentMap: SettingsContentMap = {
-    auth: $r('app.string.Settings_auth_content'),
-    pinUnlock: $r('app.string.Settings_pinUnlock_content'),
-    hideCode: $r('app.string.Settings_hideCode_content'),
-    showNextCode: $r('app.string.Settings_showNextCode_content'),
-    importExport: $r('app.string.Settings_importExport_content'),
-    passwordVault: $r('app.string.Settings_passwordVault_content'),
-    language: $r('app.string.Settings_language_content'),
-    blockScreenshot: $r('app.string.Settings_blockScreenshot_content'),
-    reset: $r('app.string.Settings_reset_content'),
-    privacy: $r('app.string.Settings_privacy_content'),
-    agreement: $r('app.string.Settings_agreement_content'),
-    about: $r('app.string.Settings_about_content')
-  };
-
-  private langNameMap: LanguageNameMap = {
-    zh: $r('app.string.Settings_language_zh'),
-    en: $r('app.string.Settings_language_en'),
-    system: $r('app.string.Settings_language_system')
-  };
-
-  private lookupTitle(key: string): Resource | undefined {
-    switch (key) {
-      case "auth":
-        return this.titleMap.auth;
-      case "pinUnlock":
-        return this.titleMap.pinUnlock;
-      case "hideCode":
-        return this.titleMap.hideCode;
-      case "showNextCode":
-        return this.titleMap.showNextCode;
-      case "importExport":
-        return this.titleMap.importExport;
-      case "passwordVault":
-        return this.titleMap.passwordVault;
-      case "language":
-        return this.titleMap.language;
-      case "blockScreenshot":
-        return this.titleMap.blockScreenshot;
-      case "reset":
-        return this.titleMap.reset;
-      case "privacy":
-        return this.titleMap.privacy;
-      case "agreement":
-        return this.titleMap.agreement;
-      case "about":
-        return this.titleMap.about;
-      default:
-        return undefined;
-    }
-  }
-
-  private lookupContent(key: string): Resource | undefined {
-    switch (key) {
-      case "auth":
-        return this.contentMap.auth;
-      case "pinUnlock":
-        return this.contentMap.pinUnlock;
-      case "hideCode":
-        return this.contentMap.hideCode;
-      case "showNextCode":
-        return this.contentMap.showNextCode;
-      case "importExport":
-        return this.contentMap.importExport;
-      case "passwordVault":
-        return this.contentMap.passwordVault;
-      case "language":
-        return this.contentMap.language;
-      case "blockScreenshot":
-        return this.contentMap.blockScreenshot;
-      case "reset":
-        return this.contentMap.reset;
-      case "privacy":
-        return this.contentMap.privacy;
-      case "agreement":
-        return this.contentMap.agreement;
-      case "about":
-        return this.contentMap.about;
-      default:
-        return undefined;
-    }
-  }
-
   aboutToAppear(): void {
     try {
       this.settings.getBool(SettingsKeys.DEVELOPER_MODE, false).then((value: boolean) => {
@@ -237,11 +104,11 @@ export struct SettingsItemView {
       this.context.resourceManager.getRawFileContent("settings.json").then((content) => {
         const rawList = JSON.parse(bufferToString(content)) as SettingsItemClass[];
         this.SettingsItemList = rawList.map((item) => {
-          const title = this.lookupTitle(item.key);
+          const title = lookupTitle(item.key);
           if (title !== undefined) {
             item.title = title;
           }
-          const content = this.lookupContent(item.key);
+          const content = lookupContent(item.key);
           if (content !== undefined) {
             item.content = content;
           }
@@ -331,19 +198,10 @@ export struct SettingsItemView {
   private refreshLanguageItem(): void {
     this.SettingsItemList = this.SettingsItemList.map((item: SettingsItemClass) => {
       if (item.key === "language") {
-        item.content = this.currentLanguageName();
+        item.content = languageName(this.languagePref);
       }
       return item;
     });
-  }
-
-  private currentLanguageName(): Resource {
-    if (this.languagePref === "zh-Hans") {
-      return this.langNameMap.zh;
-    } else if (this.languagePref === "en-US") {
-      return this.langNameMap.en;
-    }
-    return this.langNameMap.system;
   }
 
   // 当前语言在单选列表中的下标：0 跟随系统 / 1 简体中文 / 2 English
@@ -458,184 +316,5 @@ export struct SettingsItemView {
     .scrollBar(BarState.Auto)
     .padding({ left: $r('app.float.SettingsItemView_List_padding'), right: $r('app.float.SettingsItemView_List_padding') })
     .contentEndOffset(Constants.SETTINGSITEM_LIST_CONTENT_END_OFFSET)
-  }
-}
-
-@Component
-struct SettingsItem {
-  @Prop settingsItem: SettingsItemClass;
-  @State isOn: boolean = false;
-  @LocalStorageLink("hideCode") hideCodeLink: boolean = true;
-
-  private settings = SettingsStore.get(this.getUIContext().getHostContext() as Context)
-
-  // 关闭身份认证的安全确认弹窗（确认后仍需二次身份验证）
-  private warningAuthOff: CustomDialogController = new CustomDialogController({
-    builder: WarningDialog({
-      cancel: () => {
-        this.isOn = true;
-      },
-      confirm: () => {
-        this.confirmDisableAuth();
-      },
-      title: $r('app.string.Settings_auth_offTitle'),
-      content: $r('app.string.Settings_auth_offContent'),
-      tone: 'caution',
-      confirmLabel: $r('app.string.DialogAction_close'),
-    }),
-    customStyle: true,
-    maskColor: $r('app.color.dialogMask'),
-  });
-
-  aboutToAppear(): void {
-    // 身份认证、仅密码解锁、隐藏验证码、禁止截屏、显示下一个验证码默认开启
-    const defaultValue: boolean = this.settingsItem.key === SettingsKeys.HIDE_CODE ||
-      this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.PIN_UNLOCK ||
-      this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT || this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE;
-    this.settings.getBool(this.settingsItem.key, defaultValue).then((value: boolean) => {
-      this.isOn = value
-      if (this.settingsItem.key === SettingsKeys.HIDE_CODE) {
-        this.hideCodeLink = value
-      }
-    })
-  }
-
-  // 确认关闭身份认证：拉起系统二次验证，通过才关闭，未通过/失败回弹到开启
-  private confirmDisableAuth(): void {
-    const hostContext = this.getUIContext().getHostContext() as Context;
-    const authTitle: string = getStringSafe(hostContext, $r('app.string.Settings_auth_title'));
-    // 关闭身份认证属降级操作，只认锁屏密码
-    UserAuth(authTitle, hostContext, true).then((result: number) => {
-      if (result === AUTH_SUCCESS) {
-        this.settings.putBool(SettingsKeys.AUTH, false).catch((e: BusinessError) => {
-          showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
-          hilog.error(Constants.DOMAIN, TAG, "write auth fatal: %{public}s", String(e));
-        });
-        this.isOn = false;
-      } else {
-        this.isOn = true;
-        this.showAuthToast($r('app.string.Settings_auth_verifyFail'));
-      }
-    }).catch((e: BusinessError) => {
-      this.isOn = true;
-      this.showAuthToast($r('app.string.Settings_auth_verifyFail'));
-      hilog.error(Constants.DOMAIN, TAG, "disable auth verify fatal: %{public}s", String(e));
-    });
-  }
-
-  private showAuthToast(message: Resource): void {
-    showToastSafe(this.getUIContext(), message);
-  }
-
-  // 写配置：落盘失败给出编号提示，界面默认值仍以内存开关为准
-  private putSetting(key: string, value: boolean): void {
-    this.settings.putBool(key, value).catch((e: BusinessError) => {
-      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
-      hilog.error(Constants.DOMAIN, TAG, "putSetting(%{public}s) fatal: %{public}s", key, String(e));
-    });
-  }
-
-  // 按开关状态设置窗口隐私模式：开启即禁止截屏 / 录屏
-  private applyPrivacyMode(block: boolean): void {
-    const hostContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
-    window.getLastWindow(hostContext).then((win: window.Window) => {
-      win.setWindowPrivacyMode(block).catch((e: BusinessError) => {
-        hilog.error(Constants.DOMAIN, TAG, "setWindowPrivacyMode failed: %{public}s", String(e));
-      });
-    }).catch((e: BusinessError) => {
-      hilog.error(Constants.DOMAIN, TAG, "getLastWindow failed: %{public}s", String(e));
-    });
-  }
-
-  build() {
-    Row() {
-      SymbolGlyph($r(this.settingsItem.symbol))
-        .fontSize($r('app.float.SettingsItemView_ListItem_Symbol_size'))
-        .alignSelf(ItemAlign.Center)
-
-      Column({ space: 2 }) {
-        Text(this.settingsItem.title)
-          .width(Constants.SETTINGSITEMVIEW_LISTITEM_TITLE_WIDTH)
-          .fontSize($r('app.float.SettingsItemView_ListItem_Title_fontsize'))
-          .fontWeight(FontWeight.Medium)
-          .textAlign(TextAlign.Start)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .maxLines(Constants.SETTINGSITEMVIEW_LISTITEM_MAXLINE)
-
-        Text(this.settingsItem.content)
-          .width(Constants.SETTINGSITEMVIEW_LISTITEM_CONTENT_WIDTH)
-          .fontSize($r('app.float.SettingsItemView_ListItem_Content_fontsize'))
-          .fontColor($r('app.color.secondaryText'))
-          .textAlign(TextAlign.Start)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .maxLines(Constants.SETTINGSITEMVIEW_LISTITEM_CONTENT_MAXLINE)
-      }
-      .alignItems(HorizontalAlign.Start)
-      .margin({ left: $r('app.float.SettingsItemView_ListItem_Text_left_margin') })
-
-      if (this.settingsItem.key === SettingsKeys.AUTH || this.settingsItem.key === SettingsKeys.PIN_UNLOCK ||
-        this.settingsItem.key === SettingsKeys.HIDE_CODE || this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT ||
-        this.settingsItem.key === SettingsKeys.SHOW_NEXT_CODE) {
-        this.Toggle()
-      } else {
-        this.SwitchPage()
-      }
-    }
-    .width(Constants.SETTINGSITEMVIEW_LISTITEM_WIDTH)
-    .padding({
-      left: $r('app.float.SettingsItemView_ListItem_padding'),
-      right: $r('app.float.SettingsItemView_ListItem_padding'),
-      top: $r('app.float.SettingsItemView_ListItem_padding_v'),
-      bottom: $r('app.float.SettingsItemView_ListItem_padding_v')
-    })
-    .alignItems(VerticalAlign.Center)
-  }
-
-  @Builder
-  Toggle() {
-    Blank()
-
-    // 双向绑定：认证失败 / 取消时把状态写回，开关视觉才跟着回弹
-    Toggle({ type: ToggleType.Switch, isOn: $$this.isOn })
-      .onChange((isOn: boolean) => {
-        // 身份认证：开启直接生效；关闭属降级操作，先弹安全确认，确认后二次验证
-        if (this.settingsItem.key === SettingsKeys.AUTH) {
-          if (isOn) {
-            this.putSetting(SettingsKeys.AUTH, true);
-          } else {
-            this.warningAuthOff.open();
-          }
-          return;
-        }
-        this.putSetting(this.settingsItem.key, isOn);
-        // 隐藏验证码即时联动列表页
-        if (this.settingsItem.key === SettingsKeys.HIDE_CODE) {
-          this.hideCodeLink = isOn;
-          return;
-        }
-        // 禁止截屏即时切换窗口隐私模式
-        if (this.settingsItem.key === SettingsKeys.BLOCK_SCREENSHOT) {
-          this.applyPrivacyMode(isOn);
-        }
-      })
-      .size({
-        "width": $r('app.float.switchWidth'),
-        "height": $r('app.float.switchHeight')
-      })
-      .selectedColor($r('app.color.brandPrimary'))
-      .margin({ right: $r('app.float.SettingsItemView_ListItem_Control_margin') })
-      .alignSelf(ItemAlign.Center)
-  }
-
-  @Builder
-  SwitchPage() {
-    Blank()
-
-    SymbolGlyph($r('sys.symbol.chevron_right'))
-      .fontSize(20)
-      .fontWeight(FontWeight.Normal)
-      .fontColor([$r('app.color.secondaryText')])
-      .margin({ right: $r('app.float.SettingsItemView_ListItem_Control_margin') })
-      .alignSelf(ItemAlign.Center)
   }
 }
