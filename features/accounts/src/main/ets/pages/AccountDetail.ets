@@ -42,17 +42,15 @@ import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
 import { extractIssuer, matchSite } from "../common/BrandLogo";
 import { totpSummary } from "../common/TotpSummary";
+import { formatCode, formatTime, slotHeight, slotWidth, codeFontSize } from "../common/TotpFormat";
 import { ringGradient, ringTextColor } from "../common/TotpRing";
 
 const TAG: string = "AccountDetail";
 const QR_SIZE: number = 400;
 // 品牌素材 192×192，56vp 在 3× 屏仍不放大，与 42 主码构成上半视觉重心
 const AVATAR_SIZE: number = 56;
-const SLOT_HEIGHT_6: number = 50;
-const SLOT_HEIGHT_8: number = 46;
 // 更多菜单按 Material 3 最小宽度取 112，两字动词够放又不显空
 const MENU_WIDTH: number = 112;
-// 尾段剩余秒数进入该阈值时，环与秒数转警示色
 
 @Builder
 export function AccountDetailBuilder(name: string, param: Object) {
@@ -163,31 +161,12 @@ export struct AccountDetail {
     }
   }
 
-  private formatCode(code: string): string {
-    if (code.length === 6) {
-      return `${code.slice(0, 3)} ${code.slice(3)}`;
-    }
-    if (code.length === 8) {
-      return `${code.slice(0, 4)} ${code.slice(4)}`;
-    }
-    return code;
-  }
-
   private emptyText(): string {
     return getStringSafe(this.context, $r('app.string.AccountDetail_valueEmpty'), "-");
   }
 
   private valueOrEmpty(text?: string): string {
     return text && text.length > 0 ? text : this.emptyText();
-  }
-
-  private formatTime(ts?: number): string {
-    if (!ts || ts <= 0) {
-      return this.emptyText();
-    }
-    const d: Date = new Date(ts);
-    const pad = (n: number): string => n < 10 ? `0${n}` : `${n}`;
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
   // 导航标题与发行方判重都基于同一个显示名，避免标题留空时多出一行重复
@@ -212,18 +191,6 @@ export struct AccountDetail {
     return matchSite(this.brandLabel());
   }
 
-  private slotHeight(): number {
-    return this.item.digit === 8 ? SLOT_HEIGHT_8 : SLOT_HEIGHT_6;
-  }
-
-  private codeFontSize(): number {
-    return this.item.digit === 8 ? 36 : 42;
-  }
-
-  private slotWidth(): number {
-    return this.item.digit === 8 ? 24 : 27;
-  }
-
   private clearRollTimers(): void {
     if (this.rollStartTimerId !== -1) {
       clearTimeout(this.rollStartTimerId);
@@ -244,7 +211,7 @@ export struct AccountDetail {
     this.rollOffset = 0;
     this.rollStartTimerId = setTimeout(() => {
       this.getUIContext().animateTo({ duration: 240, curve: Curve.EaseOut }, () => {
-        this.rollOffset = -this.slotHeight();
+        this.rollOffset = -slotHeight(this.item.digit);
       });
     }, 16);
   }
@@ -544,25 +511,25 @@ export struct AccountDetail {
     Stack({ alignContent: Alignment.Top }) {
       Column() {
         Text(this.rollFrom[index] ?? digit)
-          .fontSize(this.codeFontSize())
+          .fontSize(codeFontSize(this.item.digit))
           .fontWeight(600)
           .fontColor($r('app.color.brandPrimary'))
-          .height(this.slotHeight())
-          .lineHeight(this.slotHeight())
+          .height(slotHeight(this.item.digit))
+          .lineHeight(slotHeight(this.item.digit))
 
         Text(this.rollTo[index] ?? digit)
-          .fontSize(this.codeFontSize())
+          .fontSize(codeFontSize(this.item.digit))
           .fontWeight(600)
           .fontColor($r('app.color.brandPrimary'))
-          .height(this.slotHeight())
-          .lineHeight(this.slotHeight())
+          .height(slotHeight(this.item.digit))
+          .lineHeight(slotHeight(this.item.digit))
       }
       .translate({
-        y: this.rollFrom[index] !== this.rollTo[index] ? this.rollOffset : -this.slotHeight()
+        y: this.rollFrom[index] !== this.rollTo[index] ? this.rollOffset : -slotHeight(this.item.digit)
       })
     }
-    .width(this.slotWidth())
-    .height(this.slotHeight())
+    .width(slotWidth(this.item.digit))
+    .height(slotHeight(this.item.digit))
     .clip(true)
   }
 
@@ -653,7 +620,7 @@ export struct AccountDetail {
                         .fontSize($r('app.float.fontCaption'))
                         .fontColor($r('app.color.tertiaryText'))
 
-                      Text(this.formatCode(this.nextCode))
+                      Text(formatCode(this.nextCode))
                         .fontSize($r('app.float.fontEmphasis'))
                         .fontWeight(FontWeight.Medium)
                         .fontColor($r('app.color.tertiaryText'))
@@ -780,7 +747,7 @@ export struct AccountDetail {
                     .fontColor($r('app.color.secondaryText'))
                     .width(76)
 
-                  Text(this.formatTime(this.item.createdAt))
+                  Text(formatTime(this.item.createdAt, this.emptyText()))
                     .fontSize($r('app.float.fontEmphasis'))
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.primaryText'))

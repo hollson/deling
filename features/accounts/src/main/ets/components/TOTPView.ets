@@ -34,6 +34,7 @@ import { hilog } from "@kit.PerformanceAnalysisKit";
 import { BrandAvatar } from "./BrandAvatar";
 import { extractIssuer } from "../common/BrandLogo";
 import { ringGradient, ringTextColor } from "../common/TotpRing";
+import { formatCode } from "../common/TotpFormat";
 
 const TAG: string = "TOTPView";
 
@@ -168,17 +169,6 @@ struct TOTPItem {
   private timerId: number = -1;
   private logger: Logger = new Logger();
 
-  // 展示分段：6 位 3+3，8 位 4+4；复制仍使用原始纯数字
-  private formatCode(code: string): string {
-    if (code.length === 6) {
-      return `${code.slice(0, 3)} ${code.slice(3)}`;
-    }
-    if (code.length === 8) {
-      return `${code.slice(0, 4)} ${code.slice(4)}`;
-    }
-    return code;
-  }
-
   private generateTOTP() {
     GenerateTOTP(this.totpItem.secret, this.totpItem.digit, this.totpItem.timeStep, this.totpItem.algorithm).then((result) => {
       this.code = result.code;
@@ -250,7 +240,7 @@ struct TOTPItem {
 
         // 验证码行：仅「隐藏验证码」关闭时展示
         if (!this.hideCode) {
-          Text(this.formatCode(this.code))
+          Text(formatCode(this.code))
             .width('100%')
             .fontSize($r('app.float.TOTPView_ListItem_Secret_fontsize'))
             .fontWeight(FontWeight.Bold)
