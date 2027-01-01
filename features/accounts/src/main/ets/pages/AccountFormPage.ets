@@ -36,6 +36,12 @@ import { Constants } from "../common/Constants";
 import { BRAND_LIST, BrandEntry, brandDisplayName, filterBrands, matchSite } from "../common/BrandLogo";
 import { totpSummary } from "../common/TotpSummary";
 import { BrandAvatar } from "../components/BrandAvatar";
+import { FormField } from "../components/form/FormField";
+import { FormLabel } from "../components/form/FormLabel";
+import { FormOptionGroup } from "../components/form/FormOptionGroup";
+import { NoteField } from "../components/form/NoteField";
+import { PreviewIdentity } from "../components/form/PreviewIdentity";
+import { ReadonlyField } from "../components/form/ReadonlyField";
 
 const TAG: string = "AccountFormPage";
 // 名称类可任意可见字符只限长度，账号是标识符禁空白；备注 200 可容纳 16 组恢复码
@@ -61,124 +67,6 @@ export interface AccountFormParam {
 interface PendingOverwrite {
   oldSecret: string;
   next: ISecretItem;
-}
-
-/**
- * 表单输入行：只有值需要随状态变化，其余为构造时固定的常量。
- * 用 @Component + @Prop 而不是 <按值传参的 @Builder>：后者参数是值拷贝，状态变化不会重绘。
- */
-/** 表单字段标签：同一套字号字色只写一份 */
-@Component
-struct FormLabel {
-  label: ResourceStr = '';
-  required: boolean = false;
-
-  build() {
-    Row() {
-      Text(this.label)
-        .fontSize($r('app.float.fontBody'))
-        .fontColor($r('app.color.secondaryText'))
-
-      if (this.required) {
-        Text(' *')
-          .fontSize($r('app.float.fontBody'))
-          .fontColor($r('app.color.warning'))
-      }
-    }
-    .width("100%")
-    .alignItems(VerticalAlign.Center)
-  }
-}
-
-/** 单行输入：字段标签 + 输入框，全站同一规格（高 44、圆角 12、填充底） */
-@Component
-struct FormField {
-  label: ResourceStr = '';
-  placeholder: ResourceStr = '';
-  @Prop value: string = '';
-  required: boolean = false;
-  /** 字数上限：原生 maxLength 硬禁止额外输入，超限不进 onChange（-1 不限） */
-  maxLength: number = -1;
-  enterKey: EnterKeyType = EnterKeyType.Next;
-  onChange: (input: string) => void = () => {
-  };
-  // 键盘弹出时页面要藏吸底栏，焦点进出由调用点透传
-  onInputFocus: () => void = () => {
-  };
-  onInputBlur: () => void = () => {
-  };
-
-  build() {
-    Column({ space: 8 }) {
-      FormLabel({ label: this.label, required: this.required })
-
-      TextInput({ text: this.value, placeholder: this.placeholder })
-        .width("100%")
-        .height(44)
-        .padding({ left: 14, right: 14 })
-        .fontSize($r('app.float.fontEmphasis'))
-        .fontColor($r('app.color.primaryText'))
-        .backgroundColor($r('app.color.fieldBackground'))
-        .borderRadius($r('app.float.radiusInput'))
-        .caretColor($r('app.color.brandPrimary'))
-        .placeholderColor($r('app.color.placeholder'))
-        .enterKeyType(this.enterKey)
-        .maxLength(this.maxLength)
-        .onChange((input: string) => {
-          this.onChange(input);
-        })
-        .onFocus(() => {
-          this.onInputFocus();
-        })
-        .onBlur(() => {
-          this.onInputBlur();
-        })
-    }
-    .width("100%")
-    .alignItems(HorizontalAlign.Start)
-  }
-}
-
-/** 分段单选：互斥参数的标准控件，滑块式切换，替代此前散落的小胶囊 */
-@Component
-struct FormOptionGroup {
-  label: ResourceStr = '';
-  options: string[] = [];
-  @Prop current: string = '';
-  onPick: (value: string) => void = () => {
-  };
-
-  build() {
-    // 单行式：label 左、分段控件右，展开区高度减半；控件占 2/3 宽保证 SHA512 不挤压
-    Row({ space: 12 }) {
-      FormLabel({ label: this.label })
-        .layoutWeight(1)
-
-      Row() {
-        ForEach(this.options, (option: string) => {
-          Text(option)
-            .fontSize($r('app.float.fontBody'))
-            .fontWeight(option === this.current ? FontWeight.Medium : FontWeight.Regular)
-            .fontColor(option === this.current ? Color.White : $r('app.color.secondaryText'))
-            .textAlign(TextAlign.Center)
-            .layoutWeight(1)
-            .height(32)
-            .borderRadius(8)
-            .backgroundColor(option === this.current ? $r('app.color.brandPrimary') : Color.Transparent)
-            .onClick(() => {
-              this.onPick(option);
-            })
-        }, (option: string) => option)
-      }
-      .layoutWeight(2)
-      .height(36)
-      .padding(2)
-      .borderRadius(10)
-      .backgroundColor($r('app.color.fieldBackground'))
-    }
-    .width("100%")
-    .alignItems(VerticalAlign.Center)
-  }
 }
 
 @Builder
@@ -211,10 +99,8 @@ export struct AccountFormPage {
   @State issuerError: string = "";
   @State accountError: string = "";
   /** 字数到达上限：额外输入已被原生 maxLength 静默拦截；红字只在「该字段聚焦编辑」时出现，
-   *  初始化回填触发的 onChange 不聚焦，不会在刚进页面时误报满额 */
-  @State noteAtLimit: boolean = false;
+   *  初始化回填触发的 onChange 不聚焦，不会在刚进页面时误报满额（标题字段的聚焦/到限状态已内聚到 NoteField 组件） */
   @State remarkAtLimit: boolean = false;
-  @State noteFocused: boolean = false;
   @State saving: boolean = false;
   /** 任一输入框聚焦即视为编辑中：键盘弹出时藏吸底保存栏，避免压住底部字段 */
   @State editing: boolean = false;
@@ -668,103 +554,6 @@ export struct AccountFormPage {
     .alignItems(HorizontalAlign.Start)
   }
 
-  // 预览/编辑态身份卡：品牌头沿用详情页规格（56 头像 + 17 Medium），标题复用手动页同款输入，
-  // 账号与网址为只读字段盒，规格与 FormField 完全一致——仅解析内容由可写变只读，布局不变
-  @Builder
-  PreviewIdentity() {
-    Row() {
-      // 与详情页同源的品牌图：按服务方匹配，服务方为空时退回账号首字母头像
-      BrandAvatar({ label: this.identityLabel(), avatarSize: 56 })
-
-      Text(this.issuer.length > 0 ? this.issuer : "—")
-        .fontSize($r('app.float.fontTitle'))
-        .fontWeight(FontWeight.Medium)
-        .fontColor($r('app.color.primaryText'))
-        .maxLines(1)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .layoutWeight(1)
-        .margin({ left: 12 })
-    }
-    .width("100%")
-    .alignItems(VerticalAlign.Center)
-
-    this.NoteField()
-
-    this.ReadonlyField($r('app.string.ManualAdd_account'), this.account, false)
-
-    // 官网只从品牌表取，匹配不到就不显示，与详情页同一规则，避免猜错域名
-    if (matchSite(this.identityLabel()).length > 0) {
-      this.ReadonlyField($r('app.string.AccountDetail_site'), matchSite(this.identityLabel()), false)
-    }
-  }
-
-  /** 只读字段：与 FormField 同标签规格，但值不带填充底——与可输入的圆角盒一眼区分，密钥等多行值自动撑高 */
-  @Builder
-  ReadonlyField(label: Resource, value: string, multiLine: boolean) {
-    Column({ space: 8 }) {
-      Text(label)
-        .fontSize($r('app.float.fontBody'))
-        .fontColor($r('app.color.secondaryText'))
-
-      Row() {
-        Text(value.length > 0 ? value : "—")
-          .fontSize($r('app.float.fontEmphasis'))
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.primaryText'))
-          .maxLines(multiLine ? 4 : 1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .layoutWeight(1)
-      }
-      .width("100%")
-      // 多行用 'auto'（API 12+ 自适应内容）替代 undefined，语义相同且类型合法
-      .height(multiLine ? 'auto' : 44)
-      .constraintSize({ minHeight: 44 })
-      .padding({ left: 2, right: 2 })
-      .alignItems(multiLine ? VerticalAlign.Top : VerticalAlign.Center)
-    }
-    .width("100%")
-    .alignItems(HorizontalAlign.Start)
-  }
-
-  /** 只读身份的头像标签：优先按服务方匹配品牌图 */
-  private identityLabel(): string {
-    return this.issuer.length > 0 ? this.issuer : this.account;
-  }
-
-  /** 手动录入的标题输入（选填）：原生 maxLength 禁止超 50 字，到达上限亮红字提示 */
-  @Builder
-  NoteField() {
-    Column({ space: 6 }) {
-      FormField({
-        label: $r('app.string.ManualAdd_note'),
-        placeholder: $r('app.string.ManualAdd_noteHint'),
-        value: this.note,
-        maxLength: NAME_MAX,
-        onInputFocus: () => {
-          this.editing = true;
-          this.noteFocused = true;
-        },
-        onInputBlur: () => {
-          this.editing = false;
-          this.noteFocused = false;
-        },
-        onChange: (input: string) => {
-          this.note = input;
-          this.noteAtLimit = input.length >= NAME_MAX;
-        }
-      })
-
-      if (this.noteAtLimit && this.noteFocused) {
-        Text($r('app.string.ManualAdd_noteMax'))
-          .fontSize($r('app.float.fontCaption'))
-          .fontColor($r('app.color.warning'))
-          .width("100%")
-          .padding({ left: 2 })
-      }
-    }
-    .width("100%")
-  }
-
   @Builder
   NavTitle(title: Resource) {
     Row() {
@@ -794,7 +583,19 @@ export struct AccountFormPage {
             Column({ space: 16 }) {
               if (this.isManualCreate()) {
                 // 标题与其他字段同一层级选填，不设内部分割线
-                this.NoteField()
+                NoteField({
+                  value: this.note,
+                  maxLength: NAME_MAX,
+                  onChange: (input: string) => {
+                    this.note = input;
+                  },
+                  onInputFocus: () => {
+                    this.editing = true;
+                  },
+                  onInputBlur: () => {
+                    this.editing = false;
+                  }
+                })
 
                 this.IssuerField()
 
@@ -829,7 +630,21 @@ export struct AccountFormPage {
                 .width("100%")
               } else {
                 // 预览态（编辑与扫码/粘贴来源同构）：品牌头 + 发行方，标题可改，解析数据只读
-                this.PreviewIdentity()
+                PreviewIdentity({
+                  issuer: this.issuer,
+                  account: this.account,
+                  note: this.note,
+                  maxLength: NAME_MAX,
+                  onChangeNote: (input: string) => {
+                    this.note = input;
+                  },
+                  onInputFocus: () => {
+                    this.editing = true;
+                  },
+                  onInputBlur: () => {
+                    this.editing = false;
+                  }
+                })
               }
             }
             .cardStyle()
@@ -960,7 +775,7 @@ export struct AccountFormPage {
             } else {
               // 预览/编辑的密钥与高级选项只读：卡片结构、标签样式与手动页完全一致，仅值不可改
               Column({ space: 16 }) {
-                this.ReadonlyField($r('app.string.ManualAdd_secret'), this.param.item?.secret ?? "", true)
+                ReadonlyField({ label: $r('app.string.ManualAdd_secret'), value: this.param.item?.secret ?? "", multiLine: true })
               }
               .cardStyle()
 
