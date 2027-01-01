@@ -59,17 +59,14 @@
     color:var(--brand);font-variant-numeric:tabular-nums;
   }
 .ring.tail i{color:var(--danger)}
-/* 下一组：可提前使用的第二组验证码。灰阶渐变字 + 码后灰色 ↑ 提示接替，仅供展示 */
+/* 下一组：可提前使用的第二组验证码。深灰 #4B5563 纯色字 + 码后灰色 ↑ 提示接替，仅供展示 */
 .code-next{
     font-size:24px;letter-spacing:.03em;line-height:1.15;
     font-variant-numeric:tabular-nums;white-space:nowrap;
-    background:linear-gradient(to top,#9AA0A6 0%,#4B5563 100%);
-    -webkit-background-clip:text;background-clip:text;
-    color:transparent;-webkit-text-fill-color:transparent;
+    color:#4B5563;
   }
 .code-next.eight{font-size:20px}
-.next-meta{display:flex;align-items:center;justify-content:center;gap:6px;align-self:flex-start;width:173px}
-.next-meta::before{content:"";width:12px;height:14px;flex:0 0 12px}
+.next-meta{display:flex;align-items:center;gap:6px;align-self:flex-start;width:173px}
 .next-arrow{width:12px;height:14px;flex:0 0 12px;display:block;color:var(--sub)}
 .copy{
     width:100%;height:48px;border-radius:24px;background:var(--brand);margin-top:auto;
@@ -135,7 +132,7 @@
 .scale .item b{font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
 .scale .item span{font-size:10.5px;color:var(--sub)}
 .s-main{font-size:42px;color:var(--brand)}
-.s-next{font-size:24px;font-weight:400;background:linear-gradient(to top,#9AA0A6 0%,#4B5563 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.s-next{font-size:24px;font-weight:400;color:#4B5563}
 .s-lb{font-size:14px;color:var(--sub)}
 </style>
 </head>
@@ -149,9 +146,9 @@
         <span class="pill">v1.0.0.0 · 2026.12.30</span>
       </div>
       <h1>账号详情</h1>
-      <p class="mh-sub">主码与下一组双码分层 · 下一组灰阶渐变仅展示 · 逐位滚轮动效 · 上下节奏一致 · 低频操作收于更多菜单</p>
+      <p class="mh-sub">主码与下一组双码分层 · 下一组深灰纯色仅展示 · 逐位滚轮动效 · 上下节奏一致 · 低频操作收于更多菜单</p>
       <div class="tags">
-        <span>主码 42 / 下一组 24 灰渐变</span>
+        <span>主码 42 / 下一组 24 深灰</span>
         <span>下一组码后灰 ↑</span>
         <span>逐位滚轮切换</span>
         <span>环 44 / 4 与列表同源</span>
@@ -230,7 +227,7 @@
         <h3><span class="badge">1</span>默认态 · 主码为主视觉，按钮位于拇指可达区</h3>
         <ul>
           <li>品牌行左上：<em>56 头像 + 17 发行方 + 12 账号</em>，192 高清素材保证不虚化。</li>
-          <li>主码 <em>42 号逐位滚轮</em>；下一组为 <em>24 号灰阶渐变字</em>（8 位 20，自下而上浅灰 #9AA0A6 → 深灰 #4B5563），码后配灰色向上小箭头，仅展示不可点按。</li>
+          <li>主码 <em>42 号逐位滚轮</em>；下一组为 <em>24 号深灰纯色字</em>（8 位 20，#4B5563），码后配灰色向上小箭头，仅展示不可点按。</li>
           <li>环 <em>44 / 4</em> 与列表规格一致，仅承担倒计时；复制按钮位于卡片底部，便于单手操作。</li>
           <li>复制成功仅提示一条 <em>2 秒轻提示</em>「验证码已复制」，按钮不变色、不复位动画；底部按钮只复制当前码。</li>
           <li>上半区卡片高 <em>310</em> 固定（下方信息行不变位）；关闭「下一组」时仅验证码区自适应：主码在品牌行与复制按钮之间垂直居中，不留空洞。</li>
@@ -437,10 +434,10 @@
     <div class="block-head">
       <h2>下一组交互</h2>
       <span class="num-tag">NEXT CODE</span>
-      <span class="note">灰阶渐变 + 码后灰箭头（仅展示）</span>
+      <span class="note">深灰纯色 + 码后灰箭头（仅展示）</span>
     </div>
     <p class="lead">
-      下一组不是注脚：当前码进入尾段后，它才是剩余时间更长、更适合使用的那一个。设计不再依赖文字与额外颜色：主码 42 号品牌蓝保持唯一展示级大字，下一组收小到 <b>24 号（8 位 20）并改用自下而上浅灰到深灰的渐变字</b>（#9AA0A6 → #6B7280）；<b>码后的灰色向上小箭头</b>指向当前码，表达「下一组将接替当前」（纯装饰、不加底色与热区）。下一组只作只读展示，不提供复制入口、不设点击热区；底部「复制验证码」仍只复制当前码，不悄悄改目标。
+      下一组不是注脚：当前码进入尾段后，它才是剩余时间更长、更适合使用的那一个。设计不再依赖文字与额外颜色：主码 42 号品牌蓝保持唯一展示级大字，下一组收小到 <b>24 号（8 位 20）并改用深灰纯色字</b>（#4B5563）；<b>码后的灰色向上小箭头</b>指向当前码，表达「下一组将接替当前」（纯装饰、不加底色与热区）。下一组只作只读展示，不提供复制入口、不设点击热区；底部「复制验证码」仍只复制当前码，不悄悄改目标。
     </p>
 
     <div style="display:flex;flex-wrap:wrap;gap:32px;margin-top:32px">
@@ -509,7 +506,7 @@
         <div class="cap">
           <h3><span class="badge">5</span>尾段 5 秒 · 下一组可提前读取使用</h3>
           <ul>
-            <li>当前环转红、秒数变红时，下一组保持<em>灰阶渐变字 + 码后灰色向上箭头</em>，不抢当前码的红色警示，也不新增杂色。</li>
+            <li>当前环转红、秒数变红时，下一组保持<em>深灰纯色字 + 码后灰色向上箭头</em>，不抢当前码的红色警示，也不新增杂色。</li>
             <li>尾段时下一组是剩余时间更长的一组，可直接读取使用；不提供复制入口，底部按钮只复制当前码。</li>
             <li>不做尾段自动放大上位：避免字号跳动、打乱滚轮落位；由红色警示与下一组蓝字对比承接。</li>
           </ul>
@@ -518,10 +515,10 @@
     </div>
 
     <div class="note-inline">
-      <b>为什么灰阶渐变：</b>下一组字号收到 24 号后，用自下而上浅灰 #9AA0A6 → 深灰 #4B5563 的渐变弱化体量，与 42 号品牌蓝主码拉开层次，同时保留可读性；不新增色相。<br>
+      <b>为什么用深灰纯色：</b>下一组字号收到 24 号后，用深灰 #4B5563 纯色弱化体量，与 42 号品牌蓝主码拉开层次，同时保留可读性；不新增色相。<br>
       <b>为什么不做等权双码：</b>两码同字号并排会失去 42 号主码这个视觉锚点，8 位码还会挤压宽度；42 蓝 / 24 灰主从清晰，下一组不再被弱化。<br>
       <b>为什么不提供下一组复制：</b>页面只保留「复制验证码」一个复制入口，避免用户不知道剪贴板里是哪一组；下一组仅作只读展示，可直接读取后手动输入，不设点击热区与图标。<br>
-      <b>为什么箭头放码后且用灰色：</b>「816 305 ↑」整行读成下一组码要顶上去；箭头是关系装饰而非操作入口，用次级灰 #6B7280 与渐变字深灰端一致，不加底色与热区。
+      <b>为什么箭头放码后且用灰色：</b>「816 305 ↑」整行读成下一组码要顶上去；箭头是关系装饰而非操作入口，用次级灰 #6B7280 与深灰字 #4B5563 同属灰阶，不加底色与热区。
     </div>
   </section>
 
@@ -538,11 +535,11 @@
         <div class="dtitle">Hierarchy</div>
         <div class="scale">
           <div class="item"><b class="s-main">416 902</b><span>主码 42 / 品牌蓝</span></div>
-          <div class="item"><span class="s-next">816 305</span><span>下一组 24 / 浅灰→深灰渐变</span></div>
+          <div class="item"><span class="s-next">816 305</span><span>下一组 24 / 深灰 #4B5563</span></div>
           <div class="item"><b class="s-lb">↑</b><span>箭头 12 / 次级灰（装饰）</span></div>
         </div>
         <div class="dmeta">
-          主码 42 品牌蓝与下一组 24 灰阶渐变，靠 <span class="spec">18 号字差 + 颜色强弱</span> 区分主从，下一组不再被弱化<br>
+          主码 42 品牌蓝与下一组 24 深灰纯色，靠 <span class="spec">18 号字差 + 颜色强弱</span> 区分主从，下一组不再被弱化<br>
           下一组码后 12 号 ↑ 指向当前码表接替（纯装饰、无热区）；下一组只读展示，不设复制入口与复制图标<br>
           逐位槽宽 <span class="spec">27</span> · 槽高 <span class="spec">50</span> · 分组空 <span class="spec">11</span>；8 位降 <span class="spec">36</span> / 槽 <span class="spec">24×46</span>
         </div>
@@ -654,7 +651,7 @@
           <tr><td class="k">发行方 / 账号</td><td>17 号 Medium / 12 号次级文字</td><td>发行方必显，空则回落；账号为空时不占位</td></tr>
           <tr><td class="k">主验证码</td><td>42 号 / Semibold / 品牌蓝</td><td>逐位滚轮槽 27×50；6 位三三分段、8 位 36 / 槽 24×46</td></tr>
           <tr><td class="k">倒计时环</td><td>44 · 环宽 4 · 秒数 13</td><td>与列表条目里的环同一规格，渐变与尾段判据共用</td></tr>
-          <tr><td class="k">下一组</td><td>码 24 号 Regular 自下而上浅灰 #9AA0A6 → 深灰 #4B5563 渐变（8 位 20）+ 码后 ↑ 箭头（次级灰 #6B7280）</td><td>无文字标签、无复制图标；码后 12 号 ↑ 指向当前码表接替（纯装饰、无热区）；仅展示不可点按，底部按钮只复制当前码；关闭时验证码区自适应，主码在品牌行与按钮间居中，不留空白</td></tr>
+          <tr><td class="k">下一组</td><td>码 24 号 Regular 深灰 #4B5563 纯色（8 位 20）+ 码后 ↑ 箭头（次级灰 #6B7280）</td><td>无文字标签、无复制图标；码后 12 号 ↑ 指向当前码表接替（纯装饰、无热区）；仅展示不可点按，底部按钮只复制当前码；关闭时验证码区自适应，主码在品牌行与按钮间居中，不留空白</td></tr>
           <tr><td class="k">切换动效</td><td>仅变化位同步上滚 · 240 毫秒</td><td>无逐位延迟、结束不回弹；未变位不动</td></tr>
           <tr><td class="k">上半区卡片</td><td>高 310 固定 · 内边距 24/18 · 头部到码区 20 · 码区到按钮 50（关闭下一组时码区居中）</td><td>下半信息行位置不变；关闭下一组仅验证码区自适应，不留空洞</td></tr>
           <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一复制入口，只复制当前码；下一组不提供复制</td></tr>
@@ -694,14 +691,14 @@
         <span class="n">01</span>
         <div>
           <h4>留白与视觉权重共同分配空间</h4>
-          <p>上半区卡片维持 <b>310 固定高</b>（下方信息行位置不变），头部到码区固定 20、码区到复制按钮 50；关闭「下一组」时只让<b>验证码区自适应</b>，主码在品牌行与按钮之间垂直居中，不会在码区下方留下空洞。视觉上以 56 头像、42 主码与 24 灰阶渐变下一组充实版面，不堆叠说明文字。</p>
+          <p>上半区卡片维持 <b>310 固定高</b>（下方信息行位置不变），头部到码区固定 20、码区到复制按钮 50；关闭「下一组」时只让<b>验证码区自适应</b>，主码在品牌行与按钮之间垂直居中，不会在码区下方留下空洞。视觉上以 56 头像、42 主码与 24 深灰纯色下一组充实版面，不堆叠说明文字。</p>
         </div>
       </div>
       <div class="note">
         <span class="n">02</span>
         <div>
           <h4>下一组不是注脚，可提前使用</h4>
-          <p>下一组在实际使用中常是剩余时间更长的一个。现主码 <b>42 品牌蓝</b>、下一组 <b>24 灰阶渐变字</b>（8 位 20），不写文字、不另设复制图标也不提供点按：靠字号、颜色强弱与位置区分主从，码后灰色 ↑（次级灰 #6B7280）指向当前码表达接替（仅装饰、不设热区），下一组仅作只读展示，底部按钮只复制当前码。页面配色只含品牌蓝、灰阶与既有语义色。滚轮仅在周期边界滚动变化的数位，不干扰主码识别。</p>
+          <p>下一组在实际使用中常是剩余时间更长的一个。现主码 <b>42 品牌蓝</b>、下一组 <b>24 深灰纯色字</b>（8 位 20），不写文字、不另设复制图标也不提供点按：靠字号、颜色强弱与位置区分主从，码后灰色 ↑（次级灰 #6B7280）指向当前码表达接替（仅装饰、不设热区），下一组仅作只读展示，底部按钮只复制当前码。页面配色只含品牌蓝、灰阶与既有语义色。滚轮仅在周期边界滚动变化的数位，不干扰主码识别。</p>
         </div>
       </div>
       <div class="note">

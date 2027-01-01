@@ -175,15 +175,6 @@ export struct TotpCodeView {
     .layoutWeight(1)
   }
 
-  /** 下一组文字：自下而上浅灰到深灰渐变（整体加深） */
-  private nextCodeGradient(): LinearGradientStyle {
-    const colors: Array<[ResourceColor, number]> = [
-      [$r('app.color.tertiaryText'), 0],
-      ['#4B5563', 1]
-    ];
-    return new LinearGradientStyle({ angle: 0, colors: colors });
-  }
-
   /** 当前主码（滚轮数字区）宽度：槽宽 × 位数 + 中间分隔 11 */
   private codePixelWidth(): number {
     return this.item.digit * slotWidth(this.item.digit) + 11;
@@ -218,24 +209,19 @@ export struct TotpCodeView {
       .width("100%")
       .alignItems(VerticalAlign.Center)
 
-      // 下一组为可提前使用的第二组码：灰阶渐变字 + 灰色 ↑ 提示接替，仅供展示不可点按
+      // 下一组为可提前使用的第二组码：深灰纯色字 + 灰色 ↑ 提示接替，仅供展示不可点按
       if (this.showNextCode && this.nextCode.length > 0) {
         Row({ space: 6 }) {
-          // 左侧对称占位（与右侧箭头同宽），使下一组码中心与主码中心同轴
-          Row()
-            .width(14)
-            .height(14)
           Text(formatCode(this.nextCode))
             .fontSize(this.item.digit === 8 ? 20 : 24)
+            .fontColor('#4B5563')
             .letterSpacing(0.8)
-            .shaderStyle(this.nextCodeGradient())
 
           SymbolGlyph($r('sys.symbol.arrow_up'))
             .fontSize(14)
             .fontColor([$r('app.color.secondaryText')])
         }
         .width(this.codePixelWidth())
-        .justifyContent(FlexAlign.Center)
         .alignItems(VerticalAlign.Center)
       }
     }
