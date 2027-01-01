@@ -98,40 +98,34 @@ export struct PasteLinkPage {
 
   build() {
     NavDestination() {
-      Column({ space: 16 }) {
-        Column({ space: 8 }) {
-          TextInput({ text: this.linkText, placeholder: $r('app.string.PasteLink_hint') })
-            .width("100%")
-            .height(44)
-            .padding({ left: 14, right: 14 })
-            .fontSize($r('app.float.fontEmphasis'))
-            .fontColor($r('app.color.primaryText'))
-            .backgroundColor($r('app.color.fieldBackground'))
-            .borderRadius($r('app.float.radiusInput'))
-            .caretColor($r('app.color.brandPrimary'))
-            .placeholderColor($r('app.color.placeholder'))
-            .enterKeyType(EnterKeyType.Done)
-            .onChange((input: string) => {
-              this.onLinkChange(input);
-            })
+      Column({ space: 8 }) {
+        TextInput({ text: this.linkText, placeholder: $r('app.string.PasteLink_hint') })
+          .width("100%")
+          .height(48)
+          .padding({ left: 16, right: 16 })
+          .fontSize($r('app.float.fontEmphasis'))
+          .fontColor($r('app.color.primaryText'))
+          .backgroundColor(Color.White)
+          .borderRadius($r('app.float.radiusInput'))
+          .border({ width: 1, color: this.linkInvalid ? $r('app.color.warning') : $r('app.color.divider') })
+          .caretColor($r('app.color.brandPrimary'))
+          .placeholderColor($r('app.color.placeholder'))
+          .enterKeyType(EnterKeyType.Done)
+          .onChange((input: string) => {
+            this.onLinkChange(input);
+          })
 
-          if (this.linkInvalid) {
-            Text($r('app.string.PasteLink_invalid'))
-              .fontSize($r('app.float.fontCaption'))
-              .fontColor($r('app.color.warning'))
-              .width("100%")
-              .padding({ left: 2 })
-          }
+        if (this.linkInvalid) {
+          Text($r('app.string.PasteLink_invalid'))
+            .fontSize($r('app.float.fontCaption'))
+            .fontColor($r('app.color.warning'))
+            .width("100%")
+            .padding({ left: 2 })
         }
-        .width("100%")
-        .alignItems(HorizontalAlign.Start)
-        .padding(16)
-        .borderRadius($r('app.float.BorderRadius'))
-        .backgroundColor(Color.White)
       }
       .width("100%")
       .padding(16)
-      .alignItems(HorizontalAlign.Center)
+      .alignItems(HorizontalAlign.Start)
     }
     .title(this.NavTitle(), {
       'backgroundColor': $r('app.color.brandPrimary'),
