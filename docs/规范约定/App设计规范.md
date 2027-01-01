@@ -123,7 +123,7 @@
 | 蓝底上的白色 | `#FFFFFF` | 蓝底上的标题、选中态图标、按钮文字 |
 | 蓝底上的弱化白 | `#BFD9F2` | 蓝底上未选中态图标、次要文字 |
 
-> 代码实现：品牌主色统一引用 `AppScope` 中的 `$r('app.color.brandPrimary')`，导航栏、标签栏、主按钮、选中态、进度环与强调字色均使用该资源，禁止在模块 `color.json` 中重复定义或硬编码。顶栏（Navigation / NavDestination 标题栏）必须同时传 `backgroundBlurStyle: BlurStyle.NONE`：系统材质会给底色叠层，同一 token 会在顶栏与页面内显示成两种蓝。
+> 代码实现：品牌主色统一引用 `AppScope` 中的 `$r('app.color.brandPrimary')`，导航栏、标签栏、主按钮、选中态、进度环与强调字色均使用该资源，禁止在模块 `color.json` 中重复定义或硬编码。顶栏（Navigation / NavDestination 标题栏）必须同时传 `backgroundBlurStyle: BlurStyle.NONE`；`AppButton` 必须同时设 `buttonStyle(ButtonStyleMode.NORMAL)` 与 `backgroundBlurStyle(BlurStyle.NONE)`：系统的强调样式与材质会给底色叠层，同一 token 会在顶栏与页面内显示成两种蓝。
 
 ### 文字色
 

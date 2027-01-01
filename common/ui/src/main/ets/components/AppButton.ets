@@ -99,6 +99,9 @@ export struct AppButton {
       .alignItems(VerticalAlign.Center)
     }
     .type(ButtonType.Normal)
+    // 关闭默认强调样式与系统材质，避免 brandPrimary 被叠亮；须在 backgroundColor 之前
+    .buttonStyle(ButtonStyleMode.NORMAL)
+    .backgroundBlurStyle(BlurStyle.NONE)
     .width('100%')
     .constraintSize(this.cta ? { maxWidth: $r('app.float.buttonCtaWidth') } : { maxWidth: '100%' })
     .height(this.heightValue())
