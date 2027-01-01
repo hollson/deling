@@ -20,7 +20,7 @@ import { JSON } from "@kit.ArkTS";
 import { Constants } from '../common/Constants';
 import { Logger } from '../utils/Logger';
 import { isEncryptedVault, vaultDecrypt, vaultEncrypt } from './LocalVault';
-import { cloneItem, ISecretItem, normalizeItem, normalizeSecret } from './SecretModel';
+import { cloneItem, ISecretItem, normalizeItem, normalizeSecret, parseImportRows } from './SecretModel';
 
 const TAG: string = "SecretStore";
 
@@ -28,24 +28,6 @@ const TAG: string = "SecretStore";
 export interface ImportResult {
   added: number;
   updated: number;
-}
-
-// 导入文件只接受应用能生成的参数取值，越界即整份拒绝
-const IMPORT_DIGITS: number[] = [6, 8];
-const IMPORT_PERIODS: number[] = [30, 60];
-const IMPORT_ALGORITHMS: string[] = ["SHA1", "SHA256", "SHA512"];
-
-// 导入条目校验：缺字段、类型不符、参数越界即整份拒绝，避免半导入脏数据
-function isValidImportItem(item: Record<string, Object>): boolean {
-  return typeof item.secret === "string" && item.secret.length > 0 &&
-    typeof item.digit === "number" && IMPORT_DIGITS.indexOf(item.digit) !== -1 &&
-    typeof item.timeStep === "number" && IMPORT_PERIODS.indexOf(item.timeStep) !== -1 &&
-    typeof item.algorithm === "string" && IMPORT_ALGORITHMS.indexOf(item.algorithm) !== -1 &&
-    (item.raw === undefined || typeof item.raw === "string") &&
-    (item.note === undefined || typeof item.note === "string") &&
-    (item.issuer === undefined || typeof item.issuer === "string") &&
-    (item.account === undefined || typeof item.account === "string") &&
-    (item.remark === undefined || typeof item.remark === "string");
 }
 
 // 新条目的排序值排在现有全部条目之后；排序值仅由仓库层分配，界面传入值一律忽略
@@ -404,14 +386,8 @@ export class SecretStore {
 
   /** 合并导入：格式非法整份拒绝；同密钥用导入参数更新原位条目，保留本地创建时间与列表位置 */
   async importItems(rawJson: string): Promise<ImportResult> {
-    const parsed = JSON.parse(rawJson);
-    if (!Array.isArray(parsed)) {
-      throw new Error("invalid import: not an array");
-    }
-    const rows: Record<string, Object>[] = parsed;
-    if (rows.length === 0 || !rows.every(isValidImportItem)) {
-      throw new Error("invalid import: missing or invalid fields");
-    }
+    // 校验与规范化是纯函数（SecretModel），落库编排与单次落盘留在仓库保证原子性
+    const rows: Record<string, Object>[] = parseImportRows(rawJson);
     const result: ImportResult = { added: 0, updated: 0 };
     await this.mutate((draft: ISecretItem[]) => {
       rows.forEach((row: Record<string, Object>) => {

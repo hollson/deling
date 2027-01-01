@@ -37,7 +37,9 @@ export {
   normalizeSecret,
   findSameAccount,
   sortItems,
-  applyCustomOrder
+  applyCustomOrder,
+  isValidImportItem,
+  parseImportRows
 } from './src/main/ets/data/SecretModel'
 
 export { SecretStore, ImportResult } from './src/main/ets/data/SecretStore'

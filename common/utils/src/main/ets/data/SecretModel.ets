@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { JSON } from "@kit.ArkTS";
+
 /** 账号条目的权威结构定义，界面与仓库共用 */
 export interface ISecretItem {
   type: string;
@@ -238,4 +240,35 @@ export function applyCustomOrder(items: ISecretItem[], customOrder: string[]): I
     }
   });
   return ordered.concat(remaining);
+}
+
+// 导入文件只接受应用能生成的参数取值，越界即整份拒绝
+const IMPORT_DIGITS: number[] = [6, 8];
+const IMPORT_PERIODS: number[] = [30, 60];
+const IMPORT_ALGORITHMS: string[] = ["SHA1", "SHA256", "SHA512"];
+
+/** 导入条目校验：缺字段、类型不符、参数越界即整份拒绝，避免半导入脏数据 */
+export function isValidImportItem(item: Record<string, Object>): boolean {
+  return typeof item.secret === "string" && item.secret.length > 0 &&
+    typeof item.digit === "number" && IMPORT_DIGITS.indexOf(item.digit) !== -1 &&
+    typeof item.timeStep === "number" && IMPORT_PERIODS.indexOf(item.timeStep) !== -1 &&
+    typeof item.algorithm === "string" && IMPORT_ALGORITHMS.indexOf(item.algorithm) !== -1 &&
+    (item.raw === undefined || typeof item.raw === "string") &&
+    (item.note === undefined || typeof item.note === "string") &&
+    (item.issuer === undefined || typeof item.issuer === "string") &&
+    (item.account === undefined || typeof item.account === "string") &&
+    (item.remark === undefined || typeof item.remark === "string");
+}
+
+/** 解析导入文件：非数组或存在非法条目即整份拒绝；返回待落库编排的原始行 */
+export function parseImportRows(rawJson: string): Record<string, Object>[] {
+  const parsed = JSON.parse(rawJson);
+  if (!Array.isArray(parsed)) {
+    throw new Error("invalid import: not an array");
+  }
+  const rows: Record<string, Object>[] = parsed;
+  if (rows.length === 0 || !rows.every(isValidImportItem)) {
+    throw new Error("invalid import: missing or invalid fields");
+  }
+  return rows;
 }
