@@ -7,7 +7,7 @@
   <a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/hvigor"><img src="https://img.shields.io/badge/hvigor-6.26.22-3178C6?style=flat-square" alt="hvigor"></a>
   <a href="#-tech-stack"><img src="https://img.shields.io/badge/Device-Phone-brightgreen?style=flat-square" alt="Device"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgreen?style=flat-square" alt="License"></a>
-  <p><b>Open source · Free · Secure native 2FA for HarmonyOS</b></p><br/><br/>
+  <p><b>Open source · Free · Secure native 2FA for HarmonyOS</b></p><br/>
  <a href="README.md">中文</a> | <a href="README.en.md">English</a>
 <br/>
 </div>
@@ -22,9 +22,9 @@ Deling Authenticator (Chinese name **得令验证器**) is a native HarmonyOS op
 
 ## 🖼️ Preview
 
-![Deling Authenticator](.github/assets/social-preview-en.png)
+![Deling Authenticator interface preview](.github/assets/preview-en.png)
 
-<sub>_Open source, free, and secure: a native 2FA authenticator for HarmonyOS._</sub>
+<sub>_From left to right: account list, account details, and add account. The interface follows the system language, supporting English and Simplified Chinese._</sub>
 
 <br/>
 
@@ -94,15 +94,15 @@ To print character QR codes in the terminal as well, run `make genqr ARGS=--term
 
 ## 🧱 Tech Stack
 
-| Item               | Details                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| Language / framework | ArkTS · Stage model                                                                          |
-| Minimum OS         | HarmonyOS 6.0.0 (API 20)                                                                      |
-| Build              | hvigor + Makefile                                                                             |
-| Modules            | `entry` + 5 HARs: `common/utils`, `common/totp`, `common/ui`, `features/accounts`, `features/settings` |
-| Backup encryption  | PBKDF2-SHA256 key derivation + AES-256-GCM                                                    |
-| OTP algorithm      | TOTP (RFC 6238), HMAC-SHA1 / 256 / 512                                                        |
-| Permissions        | `ohos.permission.ACCESS_BIOMETRIC`, `ohos.permission.PRIVACY_WINDOW`                          |
+| Item                 | Details                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------ |
+| Language / framework | ArkTS · Stage model                                                                                    |
+| Minimum OS           | HarmonyOS 6.0.0 (API 20)                                                                               |
+| Build                | hvigor + Makefile                                                                                      |
+| Modules              | `entry` + 5 HARs: `common/utils`, `common/totp`, `common/ui`, `features/accounts`, `features/settings` |
+| Backup encryption    | PBKDF2-SHA256 key derivation + AES-256-GCM                                                             |
+| OTP algorithm        | TOTP (RFC 6238), HMAC-SHA1 / 256 / 512                                                                 |
+| Permissions          | `ohos.permission.ACCESS_BIOMETRIC`, `ohos.permission.PRIVACY_WINDOW`                                   |
 
 <br/>
 
