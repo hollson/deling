@@ -58,6 +58,10 @@ struct Reward {
         subtype: photoAccessHelper.PhotoSubtype.DEFAULT
       };
       const targets: string[] = await phAccessHelper.showAssetsCreationDialog([srcPath], [config]);
+      // 系统弹窗里拒绝保存：静默返回，不算失败也不提示
+      if (targets.length === 0) {
+        return;
+      }
       const srcFile = await fileIo.open(srcPath, fileIo.OpenMode.READ_ONLY);
       const desFile = await fileIo.open(targets[0], fileIo.OpenMode.WRITE_ONLY);
       await fileIo.copyFile(srcFile.fd, desFile.fd);

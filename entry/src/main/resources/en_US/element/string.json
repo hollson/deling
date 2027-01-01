@@ -26,7 +26,7 @@
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "Local storage, sandboxed. No upload, no cloud sync."
+      "value": "Local storage, sandboxed. No uploads, no system migration."
     },
     {
       "name": "Onboarding_open_title",

@@ -656,7 +656,8 @@ export struct OnboardingView {
     .backgroundColor($r('app.color.background'))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .bindSheet($$this.showLegal, this.legalSheet(), {
-      detents: [SheetSize.MEDIUM, SheetSize.LARGE],
+      // 默认 86% 而非半屏：协议正文很长，矮首档要滑好几屏才见正文；上滑仍可到近全屏
+      detents: ['86%', SheetSize.LARGE],
       showClose: true,
       dragBar: true,
       backgroundColor: $r('app.color.background'),

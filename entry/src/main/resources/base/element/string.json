@@ -26,7 +26,7 @@
     },
     {
       "name": "Onboarding_safe_content",
-      "value": "本地存储，沙箱隔离，不上传，不同步云端。"
+      "value": "本地存储，沙箱隔离，不上传服务器，不随系统迁移。"
     },
     {
       "name": "Onboarding_open_title",

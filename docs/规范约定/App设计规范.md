@@ -361,7 +361,7 @@
 
 - 正文按字符串里的 `\n` 分段并分型渲染：首行标题居中加粗，日期行小字居中，「一、」等章节标题加粗并带主题色竖条，编号条目与正文分档留白；邮箱与网址可点击拉起系统邮件/浏览器；不在各页各写一遍排版。
 - 已在 `Navigation` 内的页面（设置页）推 `PrivacyStatement` / `UserAgreement` 二级页，正常带页眉返回。
-- 挂在 `Navigation` 之外的页面（首启引导）没有容器承接路由，改用 `bindSheet` 半屏面板就地打开：`detents` 取 `MEDIUM` / `LARGE`，`dragBar` 与 `showClose` 都开，同一组件按 `legalKind` 切换正文。正文由 sheet 内的组件按 `legalKind` 从资源表取，不通过页面参数层层传 `Resource`。
+- 挂在 `Navigation` 之外的页面（首启引导）没有容器承接路由，改用 `bindSheet` 就地打开：`detents` 取 `['86%', LARGE]`（协议正文很长，`MEDIUM` 的 60% 首档太矮，见引导页设计稿），`dragBar` 与 `showClose` 都开，同一组件按 `legalKind` 切换正文。正文由 sheet 内的组件按 `legalKind` 从资源表取，不通过页面参数层层传 `Resource`。
 
 ---
 
