@@ -24,7 +24,7 @@ export { Base32 } from './src/main/ets/utils/Base32'
 
 export {
   ProcessSecret,
-  ISecretParams } from './src/main/ets/utils/ProcessSecret'
+  ISecretParams } from './src/main/ets/domain/ProcessSecret'
 
 export {
   ISecretItem,
@@ -56,7 +56,7 @@ export {
 export { Logger } from './src/main/ets/utils/Logger'
 
 
-export { CatchSecretByScan } from './src/main/ets/utils/CatchSecretByScan'
+export { CatchSecretByScan } from './src/main/ets/domain/CatchSecretByScan'
 export { UserAuth, AUTH_SUCCESS } from './src/main/ets/utils/UserAuth'
 export { UpdateChecker, UpdateInfo } from './src/main/ets/utils/UpdateChecker'
 export { showToastSafe, showToastOptionsSafe, showErrorToast, getStringSafe, sanitizeText, sanitizeName, sanitizeAccount, hideKeyboard } from './src/main/ets/utils/UiSafe'

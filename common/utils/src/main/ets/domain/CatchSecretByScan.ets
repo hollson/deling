@@ -16,7 +16,7 @@
 
 import { scanBarcode, scanCore } from "@kit.ScanKit";
 import { BusinessError } from "@kit.BasicServicesKit";
-import { Logger } from "./Logger";
+import { Logger } from "../utils/Logger";
 import { ProcessSecret, ISecretParams } from "./ProcessSecret"
 import { Constants } from "../common/Constants"
 import { hilog } from "@kit.PerformanceAnalysisKit";
