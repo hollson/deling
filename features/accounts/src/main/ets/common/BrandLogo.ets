@@ -24,7 +24,7 @@ export function normalizeLabel(input: string): string {
   return input.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, "");
 }
 
-/** 从 otpauth 串解析 issuer，缺失时退回 fallback 前缀，再退回 fallback 整体 */
+/** 从 otpauth 串解析 issuer，缺失时退回 fallback（只按冒号截断旧式 Issuer:account，保留名称里的空格） */
 export function extractIssuer(raw: string, fallback: string): string {
   if (raw) {
     const match = raw.match(/[?&]issuer=([^&]*)/);
@@ -37,7 +37,7 @@ export function extractIssuer(raw: string, fallback: string): string {
     }
   }
   if (fallback) {
-    const idx = fallback.search(/[:\s]/);
+    const idx = fallback.indexOf(":");
     if (idx > 0) {
       return fallback.slice(0, idx);
     }
@@ -112,11 +112,17 @@ export function fallbackColor(label: string): string {
   return FALLBACK_PALETTE[hash];
 }
 
-/** 兜底头像文字：标识前两个字符，大写；为空返回 # */
+/** 兜底头像文字：多词取前两个单词的首字符，单词取前两个字符，统一大写；为空返回 # */
 export function fallbackInitials(label: string): string {
-  const cleaned = label.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, "");
-  if (!cleaned) {
+  const words: string[] = label
+    .split(/\s+/)
+    .map((word: string) => word.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, ""))
+    .filter((word: string) => word.length > 0);
+  if (words.length === 0) {
     return "#";
   }
-  return cleaned.slice(0, 2).toUpperCase();
+  if (words.length >= 2) {
+    return `${words[0].charAt(0)}${words[1].charAt(0)}`.toUpperCase();
+  }
+  return words[0].slice(0, 2).toUpperCase();
 }

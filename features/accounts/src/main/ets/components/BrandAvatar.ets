@@ -32,7 +32,7 @@ export struct BrandAvatar {
   private brand: BrandEntry | null = null;
 
   private get initialsFontSize(): number {
-    return Math.round(this.avatarSize * 0.62);
+    return Math.round(this.avatarSize * 0.7);
   }
 
   private resolve(): void {

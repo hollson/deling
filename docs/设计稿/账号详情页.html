@@ -56,9 +56,18 @@
     color:var(--brand);font-variant-numeric:tabular-nums;
   }
 .ring.tail i{color:var(--danger)}
-.next-row{display:flex;align-items:baseline;gap:10px}
-.next-row .lb{font-size:12px;color:var(--third)}
-.next-row .val{font-size:15px;font-weight:500;color:var(--third);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+/* 下一组：可提前使用的第二组验证码。灰阶渐变字 + 码后灰色 ↑ 提示接替，仅供展示 */
+.code-next{
+    font-size:24px;letter-spacing:.03em;line-height:1.15;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+    background:linear-gradient(to top,#9AA0A6 0%,#4B5563 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;
+  }
+.code-next.eight{font-size:20px}
+.next-meta{display:flex;align-items:center;justify-content:center;gap:6px;align-self:flex-start;width:173px}
+.next-meta::before{content:"";width:12px;height:14px;flex:0 0 12px}
+.next-arrow{width:12px;height:14px;flex:0 0 12px;display:block;color:var(--sub)}
 .copy{
     width:100%;height:48px;border-radius:24px;background:var(--brand);
     color:#fff;font-size:15px;font-weight:500;letter-spacing:.05em;
@@ -104,7 +113,7 @@
 .demo-left{min-width:300px;flex:1}
 .demo-title{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase}
 .demo-stage{display:flex;align-items:center;gap:18px;margin-top:18px;flex-wrap:wrap}
-.demo-next{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.demo-next{display:flex;align-items:center;gap:10px;margin-top:14px}
 .demo-next .lb{font-size:12px;color:var(--third)}
 .demo-next .val{font-size:15px;color:var(--third);letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .demo-actions{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
@@ -123,8 +132,8 @@
 .scale .item b{font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
 .scale .item span{font-size:10.5px;color:var(--sub)}
 .s-main{font-size:42px;color:var(--brand)}
-.s-next{font-size:15px;color:var(--third)}
-.s-lb{font-size:12px;color:var(--third)}
+.s-next{font-size:24px;font-weight:400;background:linear-gradient(to top,#9AA0A6 0%,#4B5563 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.s-lb{font-size:14px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -137,9 +146,10 @@
         <span class="pill">v1.0.0.0 · 2026.12.30</span>
       </div>
       <h1>账号详情</h1>
-      <p class="mh-sub">主码与下一组分层 · 逐位滚轮动效 · 上下节奏一致 · 低频操作收于更多菜单</p>
+      <p class="mh-sub">主码与下一组双码分层 · 下一组灰阶渐变仅展示 · 逐位滚轮动效 · 上下节奏一致 · 低频操作收于更多菜单</p>
       <div class="tags">
-        <span>主码 42 / 下一组弱化</span>
+        <span>主码 42 / 下一组 24 灰渐变</span>
+        <span>下一组码后灰 ↑</span>
         <span>逐位滚轮切换</span>
         <span>环 44 / 4 与列表同源</span>
         <span>按钮沉底单手可达</span>
@@ -180,12 +190,15 @@
                 </div>
               </div>
 
-              <div class="code-zone">
+              <div class="code-zone" style="gap:10px">
                 <div class="code-row">
                   <div class="wheel" id="phoneWheel"></div>
                   <div class="ring"><i>23</i></div>
                 </div>
-                <div class="next-row"><span class="lb">下一组</span><span class="val">816 305</span></div>
+                <div class="next-meta">
+                  <div class="code-next">816 305</div>
+                  <svg class="next-arrow" viewBox="0 0 12 14" fill="none"><path d="M6 12.5V2M2.2 5.4 6 1.8l3.8 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
               </div>
 
               <div class="copy">复制验证码</div>
@@ -214,9 +227,9 @@
         <h3><span class="badge">1</span>默认态 · 主码为主视觉，按钮位于拇指可达区</h3>
         <ul>
           <li>品牌行左上：<em>56 头像 + 17 发行方 + 12 账号</em>，192 高清素材保证不虚化。</li>
-          <li>主码 <em>42 号逐位滚轮</em>，下一组降至 15 号三级色，两者层级清晰可辨。</li>
+          <li>主码 <em>42 号逐位滚轮</em>；下一组为 <em>24 号灰阶渐变字</em>（8 位 20，自下而上浅灰 #9AA0A6 → 深灰 #4B5563），码后配灰色向上小箭头，仅展示不可点按。</li>
           <li>环 <em>44 / 4</em> 与列表规格一致，仅承担倒计时；复制按钮位于卡片底部，便于单手操作。</li>
-          <li>复制成功仅提示一条 <em>2 秒轻提示</em>「验证码已复制」，按钮不变色、不复位动画。</li>
+          <li>复制成功仅提示一条 <em>2 秒轻提示</em>「验证码已复制」，按钮不变色、不复位动画；底部按钮只复制当前码。</li>
           <li>上半区最小高 <em>310</em>，关闭「下一组」时高度不收缩，切换设置时按钮不位移。</li>
         </ul>
       </div>
@@ -316,12 +329,15 @@
                   <div class="brand-sub">hollson@gmail.com</div>
                 </div>
               </div>
-              <div class="code-zone">
+              <div class="code-zone" style="gap:10px">
                 <div class="code-row">
                   <div class="wheel" data-code="416902"></div>
                   <div class="ring"><i>23</i></div>
                 </div>
-                <div class="next-row"><span class="lb">下一组</span><span class="val">816 305</span></div>
+                <div class="next-meta">
+                  <div class="code-next">816 305</div>
+                  <svg class="next-arrow" viewBox="0 0 12 14" fill="none"><path d="M6 12.5V2M2.2 5.4 6 1.8l3.8 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
               </div>
               <div class="copy">复制验证码</div>
             </div>
@@ -403,7 +419,7 @@
       <div class="cap">
         <h3><span class="badge">4</span>转发 · 二维码弹层</h3>
         <ul>
-          <li>弹层宽 <em>84%</em>；琥珀色警示<em>水平居中</em>，与「下一组」等风险说明保持同一语气。</li>
+          <li>弹层宽 <em>84%</em>；琥珀色警示<em>水平居中</em>，与其它风险说明保持同一语气。</li>
           <li>底部<em>关闭（灰字）+ 复制链接（蓝字）</em>两枚中号按钮并排，整行与二维码同宽 260，各占一半。</li>
           <li>需身份认证后才生成，展示期间临时禁止截屏，关闭即释放内存中的二维码。</li>
           <li>「复制链接」成功后<em>自动收起弹层</em>，给出一条「链接已复制」提示；链接与二维码内容一致，均由 otpauth 链接生成。</li>
@@ -411,6 +427,99 @@
       </div>
     </div>
 
+  </section>
+
+  <!-- ========== 下一组交互 ========== -->
+  <section class="block">
+    <div class="block-head">
+      <h2>下一组交互</h2>
+      <span class="num-tag">NEXT CODE</span>
+      <span class="note">灰阶渐变 + 码后灰箭头（仅展示）</span>
+    </div>
+    <p class="lead">
+      下一组不是注脚：当前码进入尾段后，它才是剩余时间更长、更适合使用的那一个。设计不再依赖文字与额外颜色：主码 42 号品牌蓝保持唯一展示级大字，下一组收小到 <b>24 号（8 位 20）并改用自下而上浅灰到深灰的渐变字</b>（#9AA0A6 → #6B7280）；<b>码后的灰色向上小箭头</b>指向当前码，表达「下一组将接替当前」（纯装饰、不加底色与热区）。下一组只作只读展示，不提供复制入口、不设点击热区；底部「复制验证码」仍只复制当前码，不悄悄改目标。
+    </p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:32px;margin-top:32px">
+      <!-- 屏 5：主从双码 · 默认态 -->
+      <div class="unit">
+        <div class="phone">
+          <div class="inner">
+            <div class="appbar">
+              <div class="statusbar on-brand"><span>12:00</span>
+                <span class="sb-icons">
+                  <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect y="6" width="2.6" height="5" rx="1" fill="currentColor" opacity=".92"/><rect x="4.4" y="4" width="2.6" height="7" rx="1" fill="currentColor" opacity=".92"/><rect x="8.8" y="2" width="2.6" height="9" rx="1" fill="currentColor" opacity=".92"/><rect x="13.2" width="2.6" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+                  <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1.2 4.1a9.4 9.4 0 0 1 12.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.7 6.7a5.5 5.5 0 0 1 7.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.5" r="1.15" fill="currentColor"/></svg>
+                  <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="13.4" height="6.2" rx="1.8" fill="currentColor"/><path d="M22.5 4v3" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+              <div class="navbar">
+                <div class="back">‹</div>
+                <div class="navtitle">工作邮箱</div>
+                <div class="more">⋯</div>
+              </div>
+            </div>
+
+            <div class="screen">
+              <div class="hero">
+                <div class="hero-top">
+                  <div class="avatar-l"></div>
+                  <div class="brand-text">
+                    <div class="hero-name">Google</div>
+                    <div class="brand-sub">hollson@gmail.com</div>
+                  </div>
+                </div>
+
+                <div class="code-zone" style="gap:10px">
+                  <div class="code-row">
+                    <div class="code-plain">416 902</div>
+                    <div class="ring"><i>23</i></div>
+                  </div>
+                  <div class="next-meta">
+                    <div class="code-next">816 305</div>
+                    <svg class="next-arrow" viewBox="0 0 12 14" fill="none"><path d="M6 12.5V2M2.2 5.4 6 1.8l3.8 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </div>
+
+                <div class="copy">复制验证码</div>
+              </div>
+
+              <div class="card">
+                <div class="rows">
+                  <div class="row"><span class="k">标题</span><span class="v">工作邮箱</span></div>
+                  <div class="row"><span class="k">网址</span><span class="v link">google.com</span></div>
+                  <div class="row"><span class="k">账号</span><span class="v">hollson@gmail.com</span></div>
+                  <div class="row"><span class="k">参数</span><span class="v">TOTP · 6 位 · 30 秒 · SHA1</span></div>
+                  <div class="row"><span class="k">添加时间</span><span class="v">2026-12-18 14:32</span></div>
+                </div>
+              </div>
+
+              <div class="note-card">
+                <div class="cardhead"><span class="t">备注</span></div>
+                <div class="note-body">备用恢复码存在公司保险柜第二层。2026-12 换过手机，旧手机已解绑。</div>
+              </div>
+            </div>
+            <div class="scrim"><i>· 向下滚动 ·</i></div>
+          </div>
+        </div>
+
+        <div class="cap">
+          <h3><span class="badge">5</span>尾段 5 秒 · 下一组可提前读取使用</h3>
+          <ul>
+            <li>当前环转红、秒数变红时，下一组保持<em>灰阶渐变字 + 码后灰色向上箭头</em>，不抢当前码的红色警示，也不新增杂色。</li>
+            <li>尾段时下一组是剩余时间更长的一组，可直接读取使用；不提供复制入口，底部按钮只复制当前码。</li>
+            <li>不做尾段自动放大上位：避免字号跳动、打乱滚轮落位；由红色警示与下一组蓝字对比承接。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-inline">
+      <b>为什么灰阶渐变：</b>下一组字号收到 24 号后，用自下而上浅灰 #9AA0A6 → 深灰 #4B5563 的渐变弱化体量，与 42 号品牌蓝主码拉开层次，同时保留可读性；不新增色相。<br>
+      <b>为什么不做等权双码：</b>两码同字号并排会失去 42 号主码这个视觉锚点，8 位码还会挤压宽度；42 蓝 / 24 灰主从清晰，下一组不再被弱化。<br>
+      <b>为什么不提供下一组复制：</b>页面只保留「复制验证码」一个复制入口，避免用户不知道剪贴板里是哪一组；下一组仅作只读展示，可直接读取后手动输入，不设点击热区与图标。<br>
+      <b>为什么箭头放码后且用灰色：</b>「816 305 ↑」整行读成下一组码要顶上去；箭头是关系装饰而非操作入口，用次级灰 #6B7280 与渐变字深灰端一致，不加底色与热区。
+    </div>
   </section>
 
   <!-- ========== 局部特写 ========== -->
@@ -425,13 +534,13 @@
       <div class="dcard">
         <div class="dtitle">Hierarchy</div>
         <div class="scale">
-          <div class="item"><b class="s-main">416 902</b><span>主码 42 / 品牌色</span></div>
-          <div class="item"><b class="s-next">816 305</b><span>下一组 15 / 三级色</span></div>
-          <div class="item"><b class="s-lb">下一组</b><span>标签 12 / 三级色</span></div>
+          <div class="item"><b class="s-main">416 902</b><span>主码 42 / 品牌蓝</span></div>
+          <div class="item"><span class="s-next">816 305</span><span>下一组 24 / 浅灰→深灰渐变</span></div>
+          <div class="item"><b class="s-lb">↑</b><span>箭头 12 / 次级灰（装饰）</span></div>
         </div>
         <div class="dmeta">
-          主码与下一组形成 <span class="spec">27 号字差 + 2 个色阶差</span>，当前验证码明确可辨<br>
-          候补行无底色、无边框、不可点，避免误认为输入框或第二个复制目标<br>
+          主码 42 品牌蓝与下一组 24 灰阶渐变，靠 <span class="spec">18 号字差 + 颜色强弱</span> 区分主从，下一组不再被弱化<br>
+          下一组码后 12 号 ↑ 指向当前码表接替（纯装饰、无热区）；下一组只读展示，不设复制入口与复制图标<br>
           逐位槽宽 <span class="spec">27</span> · 槽高 <span class="spec">50</span> · 分组空 <span class="spec">11</span>；8 位降 <span class="spec">36</span> / 槽 <span class="spec">24×46</span>
         </div>
       </div>
@@ -492,7 +601,7 @@
           <div class="wheel" id="demoWheel"></div>
           <div class="ring" id="demoRing"><i id="demoSec">23</i></div>
         </div>
-        <div class="demo-next"><span class="lb">下一组</span><span class="val" id="demoNext">816 305</span></div>
+        <div class="demo-next"><span class="code-next" id="demoNext">816 305</span><svg class="next-arrow" viewBox="0 0 12 14" fill="none"><path d="M6 12.5V2M2.2 5.4 6 1.8l3.8 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="demo-actions">
           <button class="btn" id="rollBtn">模拟周期切换</button>
           <button class="btn ghost" id="tailBtn">预览尾段 5 秒</button>
@@ -508,7 +617,7 @@
           <div class="frame">
             <div class="ft">01 切换前</div>
             <div class="fv"><div class="wheel" data-code="416902"></div></div>
-            <div class="fd">主码 416 902，下一组 816 305 静默待命</div>
+            <div class="fd">主码 416 902，下一组 816 305 可提前使用，待命</div>
           </div>
           <div class="frame">
             <div class="ft">02 滚动中</div>
@@ -542,10 +651,10 @@
           <tr><td class="k">发行方 / 账号</td><td>17 号 Medium / 12 号次级文字</td><td>发行方必显，空则回落；账号为空时不占位</td></tr>
           <tr><td class="k">主验证码</td><td>42 号 / Semibold / 品牌蓝</td><td>逐位滚轮槽 27×50；6 位三三分段、8 位 36 / 槽 24×46</td></tr>
           <tr><td class="k">倒计时环</td><td>44 · 环宽 4 · 秒数 13</td><td>与列表条目里的环同一规格，渐变与尾段判据共用</td></tr>
-          <tr><td class="k">下一组</td><td>「下一组」12 号 + 码 15 号 / 三级文字</td><td>替补定位，无底色、不可点击；关闭时不收缩上半区高度</td></tr>
+          <tr><td class="k">下一组</td><td>码 24 号 Regular 自下而上浅灰 #9AA0A6 → 深灰 #4B5563 渐变（8 位 20）+ 码后 ↑ 箭头（次级灰 #6B7280）</td><td>无文字标签、无复制图标；码后 12 号 ↑ 指向当前码表接替（纯装饰、无热区）；仅展示不可点按，底部按钮只复制当前码；关闭时不收缩上半区高度</td></tr>
           <tr><td class="k">切换动效</td><td>仅变化位同步上滚 · 240 毫秒</td><td>无逐位延迟、结束不回弹；未变位不动</td></tr>
           <tr><td class="k">上半区卡片</td><td>最小高 310 · 内边距 24/18 · 固定间距 20</td><td>不以两端对齐摊开空白；复制按钮始终沉底于拇指可达区</td></tr>
-          <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一实心按钮，仅有这一个入口</td></tr>
+          <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一复制入口，只复制当前码；下一组不提供复制</td></tr>
           <tr><td class="k">信息行</td><td>标签 14 次级 / 值 15 主色 Medium</td><td>行上下内边距 16、卡内左右 18、卡间距 18，行间 .5px</td></tr>
           <tr><td class="k">备注卡</td><td>标签 14 / 正文 15 · 行高 26 · 内边距 18</td><td>独立成卡，完整展示（上限 200 字），空时显示「暂无」</td></tr>
           <tr><td class="k">更多菜单</td><td>宽 112 · 圆角 12 · 行高 48 · 15 Medium</td><td>编辑 / 转发 / 分割线 / 删除账号（红字）</td></tr>
@@ -558,7 +667,7 @@
       <div class="swi"><i style="background:#0A6FD8"></i><span>#0A6FD8 brand</span></div>
       <div class="swi"><i style="background:#87B8E6"></i><span>#87B8E6 ring</span></div>
       <div class="swi"><i style="background:#E7EDF4"></i><span>#E7EDF4 track</span></div>
-      <div class="swi"><i style="background:#9AA0A6"></i><span>#9AA0A6 next</span></div>
+      <div class="swi"><i style="background:#9AA0A6"></i><span>#9AA0A6 third</span></div>
       <div class="swi"><i style="background:#B45309"></i><span>#B45309 hint</span></div>
       <div class="swi"><i style="background:#E84026"></i><span>#E84026 danger</span></div>
       <div class="swi"><i style="background:#F0A094"></i><span>#F0A094 ring-tail</span></div>
@@ -582,14 +691,14 @@
         <span class="n">01</span>
         <div>
           <h4>留白与视觉权重共同分配空间</h4>
-          <p>上半区维持 <b>310 最小高</b>、块间距固定 20，余量留在卡片上下；关闭「下一组」时高度不收缩，<b>复制按钮始终位于拇指可达区</b>，切换设置不产生位移。视觉上以 56 头像与 42 主码充实版面，不额外增加说明文字。</p>
+          <p>上半区维持 <b>310 最小高</b>、块间距固定 20，余量留在卡片上下；关闭「下一组」时高度不收缩，<b>复制按钮始终位于拇指可达区</b>，切换设置不产生位移。视觉上以 56 头像、42 主码与 24 灰阶渐变下一组充实版面，不堆叠说明文字。</p>
         </div>
       </div>
       <div class="note">
         <span class="n">02</span>
         <div>
-          <h4>主码与下一组明确分层</h4>
-          <p>两组并列且字号接近时易误读。现主码 <b>42 品牌色</b>、下一组 <b>15 三级灰</b>，相差 27 号与 2 个色阶；滚轮仅在周期边界滚动变化的数位，对应「下一组接替」的语义，不干扰主码识别。</p>
+          <h4>下一组不是注脚，可提前使用</h4>
+          <p>下一组在实际使用中常是剩余时间更长的一个。现主码 <b>42 品牌蓝</b>、下一组 <b>24 灰阶渐变字</b>（8 位 20），不写文字、不另设复制图标也不提供点按：靠字号、颜色强弱与位置区分主从，码后灰色 ↑（次级灰 #6B7280）指向当前码表达接替（仅装饰、不设热区），下一组仅作只读展示，底部按钮只复制当前码。页面配色只含品牌蓝、灰阶与既有语义色。滚轮仅在周期边界滚动变化的数位，不干扰主码识别。</p>
         </div>
       </div>
       <div class="note">
