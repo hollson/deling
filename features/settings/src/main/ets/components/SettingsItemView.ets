@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, UserAuth, getStringSafe, showToastSafe, showErrorToast, ErrorCode } from "utils";
+import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, UserAuth, AUTH_SUCCESS, getStringSafe, showToastSafe, showErrorToast, ErrorCode } from "utils";
 import { WarningDialog } from "ui";
 import { BusinessError } from "@kit.BasicServicesKit";
 import { common, Want } from "@kit.AbilityKit";
@@ -506,7 +506,7 @@ struct SettingsItem {
     const authTitle: string = getStringSafe(hostContext, $r('app.string.Settings_auth_title'));
     // 关闭身份认证属降级操作，只认锁屏密码
     UserAuth(authTitle, hostContext, true).then((result: number) => {
-      if (result === 12500000) {
+      if (result === AUTH_SUCCESS) {
         this.settings.putBool(SettingsKeys.AUTH, false).catch((e: BusinessError) => {
           showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.PREFERENCE_WRITE_FAILED);
           hilog.error(Constants.DOMAIN, TAG, "write auth fatal: %{public}s", String(e));

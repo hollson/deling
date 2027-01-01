@@ -26,6 +26,7 @@ import {
   SettingsKeys,
   SettingsStore,
   UserAuth,
+  AUTH_SUCCESS,
   buildDisplayName,
   getStringSafe,
   showToastOptionsSafe,
@@ -44,7 +45,6 @@ import { totpSummary } from "../common/TotpSummary";
 import { ringGradient, ringTextColor } from "../common/TotpRing";
 
 const TAG: string = "AccountDetail";
-const AUTH_SUCCESS: number = 12500000;
 const QR_SIZE: number = 400;
 // 品牌素材 192×192，56vp 在 3× 屏仍不放大，与 42 主码构成上半视觉重心
 const AVATAR_SIZE: number = 56;

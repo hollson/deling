@@ -15,7 +15,7 @@
  */
 
 import { AppButton } from "ui";
-import { UserAuth, getStringSafe, SettingsKeys, SettingsStore } from "utils"
+import { UserAuth, AUTH_SUCCESS, getStringSafe, SettingsKeys, SettingsStore } from "utils"
 
 const CONTAINER_SIZE: string = '100%';
 const LOGO_SIZE: number = 120;
@@ -39,8 +39,8 @@ export struct UserAuthView {
     settings.getBool(SettingsKeys.PIN_UNLOCK, true).then((pinOnly: boolean) => {
       UserAuth(authTitle, hostContext, pinOnly).then((result) => {
         this.authenticating = false;
-        // 12500000 为系统认证成功码，其余为失败或取消
-        if (result === 12500000) {
+        // AUTH_SUCCESS 为系统认证成功码，其余为失败或取消
+        if (result === AUTH_SUCCESS) {
           this.login = true
         }
       }).catch(() => {

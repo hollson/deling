@@ -21,6 +21,9 @@ import { Constants } from "../common/Constants";
 
 const TAG: string = "UserAuth";
 
+/** 系统身份认证成功码（userAuth 固定值），判断认证结果一律用它，不写魔法数字 */
+export const AUTH_SUCCESS: number = 12500000;
+
 function generateChallenge(): Uint8Array {
   const hex: string = util.generateRandomUUID(false).replace(/-/g, '');
   const bytes = new Uint8Array(16);
@@ -35,7 +38,7 @@ function generateChallenge(): Uint8Array {
  * @param title 认证弹窗标题（由调用方传入已解析的字符串，避免工具模块引用业务资源）
  * @param uiContext 宿主 UI 上下文，传入后认证弹窗以应用模态展示
  * @param pinOnly 破坏性操作置 true，只接受锁屏密码：面容在手机已解锁时可被动通过，挡不住误删
- * @returns 12500000 表示认证成功，其余为失败/取消码
+ * @returns AUTH_SUCCESS 表示认证成功，其余为失败/取消码
  */
 export function UserAuth(title: string, uiContext?: Context, pinOnly: boolean = false): Promise<number> {
   return new Promise<number>((resolve, reject) => {
@@ -59,7 +62,7 @@ export function UserAuth(title: string, uiContext?: Context, pinOnly: boolean = 
 
       userAuthInstance.on('result', {
         onResult(result) {
-          if (result.result === 12500000) {
+          if (result.result === AUTH_SUCCESS) {
             hilog.debug(Constants.DOMAIN, TAG, "Authentication Successful")
           } else {
             hilog.debug(Constants.DOMAIN, TAG, "Authentication Failed: %{public}d", result.result)

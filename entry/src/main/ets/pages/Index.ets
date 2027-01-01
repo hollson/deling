@@ -26,6 +26,7 @@ import {
   SettingsStore,
   CatchSecretByScan,
   UserAuth,
+  AUTH_SUCCESS,
   getStringSafe,
   showToastOptionsSafe,
   showErrorToast,
@@ -333,8 +334,8 @@ struct Index {
       const authTitle: string = getStringSafe(this.context, $r('app.string.UserAuth_title'));
       const pinOnly: boolean = await this.settings.getBool(SettingsKeys.PIN_UNLOCK, true);
       UserAuth(authTitle, this.context, pinOnly).then((result) => {
-        // 12500000 为系统认证成功码，其余为失败或取消
-        if (result === 12500000) {
+        // AUTH_SUCCESS 为系统认证成功码，其余为失败或取消
+        if (result === AUTH_SUCCESS) {
           this.enterApp();
         } else {
           this.login = false;
