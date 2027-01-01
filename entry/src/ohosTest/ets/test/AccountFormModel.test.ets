@@ -1,7 +1,8 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { AccountFormModel, isBase32 } from 'accounts';
+import { ISecretItem } from 'utils';
 
-function buildItem(): object {
+function buildItem(): ISecretItem {
   return {
     type: 'normal',
     issuer: 'Google',

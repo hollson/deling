@@ -61,6 +61,8 @@ export struct PreviewIdentity {
       .alignItems(VerticalAlign.Center)
 
       NoteField({
+        label: $r('app.string.ManualAdd_note'),
+        placeholder: $r('app.string.ManualAdd_noteHint'),
         value: this.note,
         maxLength: this.maxLength,
         onChange: (input: string) => {

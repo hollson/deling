@@ -34,6 +34,8 @@ export struct IdentitySection {
       if (this.model.isManualCreate()) {
         // 标题与其他字段同一层级选填，不设内部分割线
         NoteField({
+          label: $r('app.string.ManualAdd_note'),
+          placeholder: $r('app.string.ManualAdd_noteHint'),
           value: this.model.note,
           maxLength: NAME_MAX,
           onChange: (input: string) => {

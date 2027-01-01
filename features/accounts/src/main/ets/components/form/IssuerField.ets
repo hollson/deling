@@ -38,10 +38,16 @@ export struct IssuerField {
   /** 服务方字段实测宽度，浮层按它出宽，避免按屏幕宽算越界 */
   @State issuerWidth: number = 0;
 
-  /** 边打边选：有命中共候选跟展开态一起变 */
-  private syncCandidates(): void {
-    this.candidates = filterBrands(this.issuer);
+  /** 边打边选：按本次输入过滤候选，不能读 @Prop issuer（同步到子组件晚于 onChange） */
+  private syncCandidates(keyword: string): void {
+    this.candidates = filterBrands(keyword);
     this.candidatesOpen = this.candidates.length > 0;
+  }
+
+  /** 收起候选浮层并清空暂存列表：选中或清空后由父级改写 issuer，本地候选不能残留 */
+  private closeCandidates(): void {
+    this.candidates = [];
+    this.candidatesOpen = false;
   }
 
   private toggleCandidates(): void {
@@ -72,6 +78,7 @@ export struct IssuerField {
         .padding({ right: 14 })
         .border({ width: { bottom: 0.5 }, color: $r('app.color.divider') })
         .onClick(() => {
+          this.closeCandidates();
           this.onClear();
         })
       }
@@ -92,6 +99,7 @@ export struct IssuerField {
             .padding({ left: 14, right: 14 })
             .border({ width: { bottom: 0.5 }, color: $r('app.color.divider') })
             .onClick(() => {
+              this.closeCandidates();
               this.onPick(entry);
             })
           }, (entry: BrandEntry) => entry.resource)
@@ -132,8 +140,9 @@ export struct IssuerField {
             this.onEditingChange(false);
           })
           .onChange((input: string) => {
-            this.onInput(sanitizeName(input, NAME_MAX));
-            this.syncCandidates();
+            const value: string = sanitizeName(input, NAME_MAX);
+            this.onInput(value);
+            this.syncCandidates(value);
           })
 
         // 下拉指示：chevron_down 原生朝下，展开翻 180°；次级色保证可发现，热区撑到 44 高

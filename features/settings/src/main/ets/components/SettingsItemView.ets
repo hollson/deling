@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, getStringSafe, showToastSafe, showErrorToast, ErrorCode } from "utils";
+import { bufferToString, Logger, SecretStore, SettingsKeys, SettingsStore, showToastSafe, showErrorToast, ErrorCode } from "utils";
 import { WarningDialog } from "ui";
 import { BusinessError } from "@kit.BasicServicesKit";
 import { common, Want } from "@kit.AbilityKit";
