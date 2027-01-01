@@ -72,7 +72,7 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    "package.json": "build-profile.json5,.editorconfig,code-linter.json5,hvigorfile.ts,oh-package.json5,oh-package-lock.json5,consumer-rules.txt,obfuscation-rules.txt,BuildProfile.ets,.gitignore",
+    "oh-package.json5": "package.json,build-profile.json5,.editorconfig,code-linter.json5,hvigorfile.ts,oh-package.json5,oh-package-lock.json5,consumer-rules.txt,obfuscation-rules.txt,BuildProfile.ets,.gitignore",
     "README.md": "README.zh.md,README.en.md,LICENSE,Makefile,.gitignore"
   },
   "harmonyos.defaultBuildMode": "release",
