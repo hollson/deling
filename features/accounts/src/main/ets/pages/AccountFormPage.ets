@@ -716,7 +716,8 @@ export struct AccountFormPage {
           .layoutWeight(1)
       }
       .width("100%")
-      .height(multiLine ? undefined : 44)
+      // 多行用 'auto'（API 12+ 自适应内容）替代 undefined，语义相同且类型合法
+      .height(multiLine ? 'auto' : 44)
       .constraintSize({ minHeight: 44 })
       .padding({ left: 2, right: 2 })
       .alignItems(multiLine ? VerticalAlign.Top : VerticalAlign.Center)

@@ -3,6 +3,34 @@
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "brandPrimary",
+      "value": "#0A6FD8"
+    },
+    {
+      "name": "secondaryText",
+      "value": "#6B7280"
+    },
+    {
+      "name": "dialogMask",
+      "value": "#66000000"
+    },
+    {
+      "name": "onBrandMuted",
+      "value": "#BFD9F2"
+    },
+    {
+      "name": "pageBackground",
+      "value": "#F7F8FA"
+    },
+    {
+      "name": "tertiaryText",
+      "value": "#9AA0A6"
     }
   ]
 }

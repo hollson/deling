@@ -75,10 +75,6 @@
     {
       "name": "Toast_programError",
       "value": "程序异常"
-    },
-    {
-      "name": "Toast_codeFormat",
-      "value": "（{0}）"
     }
   ]
 }
