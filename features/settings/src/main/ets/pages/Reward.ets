@@ -23,6 +23,8 @@ import { AppButton, BackButton } from "ui";
 
 const TAG: string = "Reward";
 const REWARD_FILE: string = "reward_wechat.png";
+/** 弹框预览专用垫白图：预览按填充裁切且比例不可配，原图略竖长会被裁掉上下；落库仍用原图 */
+const REWARD_PREVIEW_FILE: string = "reward_wechat_preview.png";
 
 @Entry
 @Component
@@ -37,18 +39,26 @@ struct Reward {
     showToastSafe(this.getUIContext(), message);
   }
 
-  // 将本地收款码原图写入沙箱，再经系统授权弹窗保存到图库，无需申请写图库权限
+  // 弹框预览用垫白图（裁切只裁白边、内容完整），确认后落库复制的是原图字节，图库里保持原始内容
   private async saveToAlbum(): Promise<void> {
     if (this.saving) {
       return;
     }
     this.saving = true;
+    let previewPath: string = "";
     try {
       const data: Uint8Array = await this.context.resourceManager.getMediaContent($r('app.media.reward_wechat').id);
       const srcPath: string = `${this.context.filesDir}/${REWARD_FILE}`;
       const file = fileIo.openSync(srcPath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
       fileIo.writeSync(file.fd, data.buffer);
       fileIo.closeSync(file);
+
+      const previewData: Uint8Array =
+        await this.context.resourceManager.getMediaContent($r('app.media.reward_wechat_preview').id);
+      previewPath = `${this.context.filesDir}/${REWARD_PREVIEW_FILE}`;
+      const previewFile = fileIo.openSync(previewPath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
+      fileIo.writeSync(previewFile.fd, previewData.buffer);
+      fileIo.closeSync(previewFile);
 
       const phAccessHelper = photoAccessHelper.getPhotoAccessHelper(this.context);
       const config: photoAccessHelper.PhotoCreationConfig = {
@@ -57,7 +67,7 @@ struct Reward {
         photoType: photoAccessHelper.PhotoType.IMAGE,
         subtype: photoAccessHelper.PhotoSubtype.DEFAULT
       };
-      const targets: string[] = await phAccessHelper.showAssetsCreationDialog([srcPath], [config]);
+      const targets: string[] = await phAccessHelper.showAssetsCreationDialog([previewPath], [config]);
       // 系统弹窗里拒绝保存：静默返回，不算失败也不提示
       if (targets.length === 0) {
         return;
@@ -73,6 +83,13 @@ struct Reward {
       this.toast($r('app.string.Reward_saveFail'));
     } finally {
       this.saving = false;
+      if (previewPath !== "") {
+        try {
+          fileIo.unlinkSync(previewPath);
+        } catch (e) {
+          this.logger.error(Constants.DOMAIN, TAG, "clean preview temp failed: %{public}s", String(e));
+        }
+      }
     }
   }
 
