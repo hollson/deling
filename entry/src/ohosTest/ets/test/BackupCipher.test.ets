@@ -10,7 +10,7 @@ export default function backupCipherTest() {
       const encrypted: string = await encryptBackup(PLAIN, PASS);
       expect(isEncryptedBackup(encrypted)).assertTrue();
       expect(encrypted.includes('JBSWY3DPEHPK3PXP')).assertFalse();
-      expect(encrypted.includes('"appName": "Open Authenticator"')).assertTrue();
+      expect(encrypted.includes('"appName": "Deling Authenticator"')).assertTrue();
       expect(await decryptBackup(encrypted, PASS)).assertEqual(PLAIN);
       done();
     })

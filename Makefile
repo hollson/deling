@@ -45,7 +45,7 @@ ENV := DEVECO_SDK_HOME="$(DEVECO_SDK_HOME)" PATH="$(DEV_PATH):$$PATH"
 MODULE ?= entry@default
 PRODUCT ?= default
 BUILD_MODE ?= debug
-BUNDLE ?= com.openauthenticator.app
+BUNDLE ?= com.deling.authenticator
 DEVICE ?=
 DEVICE_OPT := $(if $(DEVICE),--device $(DEVICE),)
 ARGS ?=
@@ -125,7 +125,7 @@ lint: check_env
 	@echo "🔍 运行 DevEco Code Linter..."
 	@$(ENV) $(DEVECOCLI) check lint
 
-#HELP genqr@生成测试二维码（终端打印 + PNG）
+#HELP genqr@生成测试二维码（PNG + accounts.csv）
 .PHONY: genqr
 genqr:
 	@echo "🔳 生成 otpauth 测试二维码..."

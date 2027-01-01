@@ -21,8 +21,8 @@ import { util } from '@kit.ArkTS';
 /** 本机文件格式版本，与导出备份的 version 无关；换机后密钥不在，凭 version 判断是否密文 */
 const VAULT_VERSION: number = 2;
 /** 加密与完整性各一把密钥：只在本机安全环境内，不导出、不参与跨设备 */
-const CIPHER_ALIAS: string = 'open_authenticator_db_cbc';
-const MAC_ALIAS: string = 'open_authenticator_db_mac';
+const CIPHER_ALIAS: string = 'deling_authenticator_db_cbc';
+const MAC_ALIAS: string = 'deling_authenticator_db_mac';
 const IV_BYTES: number = 16;
 
 /** 落盘密文头：顶层对象带 version/iv/cipher/mac，缺字段即非本应用数据 */

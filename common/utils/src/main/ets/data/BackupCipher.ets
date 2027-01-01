@@ -32,7 +32,7 @@ export class BackupFormat {
   /** 建议长度，界面提示用，不拦截 */
   static readonly MinPassphrase: number = 8;
   /** 写死的应用名：系统 label 会随语言变，反而认不出 */
-  static readonly AppName: string = "Open Authenticator";
+  static readonly AppName: string = "Deling Authenticator";
 }
 
 /**

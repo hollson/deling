@@ -1,6 +1,6 @@
-《Open Authenticator 隐私声明》
+《得令验证器隐私声明》
 
-Open Authenticator（以下简称“本应用”）是一个开源、免费的鸿蒙原生动态口令（TOTP）管理工具，由 Hollson 开发并以 Apache-2.0 许可证发布。本声明说明本应用如何处理与您有关的数据。
+得令验证器（英文名 Deling Authenticator，以下简称“本应用”）是一个开源、免费的鸿蒙原生动态口令（TOTP）管理工具，由 Hollson 开发并以 Apache-2.0 许可证发布。本声明说明本应用如何处理与您有关的数据。
 
 一、总则
 

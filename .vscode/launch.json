@@ -45,7 +45,7 @@
       "runtimeExecutable": "devecocli",
       "runtimeArgs": [
         "log",
-        "--bundle-name", "com.openauthenticator.app",
+        "--bundle-name", "com.deling.authenticator",
         "--level", "D",
         "--follow"
       ]

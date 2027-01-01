@@ -17,12 +17,9 @@
 import { http } from "@kit.NetworkKit";
 import { Logger } from "./Logger";
 import { Constants } from "../common/Constants";
+import { AppLinks } from "../common/AppLinks";
 
 const TAG: string = "UpdateChecker";
-
-// GitHub 最新 Release 接口与 release 页面；仅公开版本信息，不携带设备或账号数据
-const LATEST_RELEASE_API: string = "https://api.github.com/repos/hollson/open_authenticator/releases/latest";
-const RELEASE_PAGE_URL: string = "https://github.com/hollson/open_authenticator/releases";
 
 export interface UpdateInfo {
   hasUpdate: boolean;
@@ -71,7 +68,7 @@ export class UpdateChecker {
     try {
       const client: http.HttpRequest = http.createHttp();
       request = client;
-      const response = await client.request(LATEST_RELEASE_API, {
+      const response = await client.request(AppLinks.LATEST_RELEASE_API, {
         method: http.RequestMethod.GET,
         connectTimeout: 8000,
         readTimeout: 8000
@@ -89,7 +86,7 @@ export class UpdateChecker {
       }
 
       const hasUpdate: boolean = compareVersion(latest, currentVersion) > 0;
-      return { hasUpdate, latestVersion: latest, releaseUrl: RELEASE_PAGE_URL };
+      return { hasUpdate, latestVersion: latest, releaseUrl: AppLinks.RELEASES };
     } catch (e) {
       throw new Error(`checkUpdate failed: ${e}`);
     } finally {

@@ -160,7 +160,7 @@ struct ImportAndExport {
     const now: Date = new Date();
     const day: string = `${now.getFullYear()}${this.pad2(now.getMonth() + 1)}${this.pad2(now.getDate())}`;
     const time: string = `${this.pad2(now.getHours())}${this.pad2(now.getMinutes())}`;
-    return `OpenAuthenticator_${day}_${time}.json`;
+    return `DelingAuthenticator_${day}_${time}.json`;
   }
 
   // 导入：选文件后分流——加密备份直接进口令弹窗（覆盖风险写在弹窗内），明文旧文件仍需确认一次

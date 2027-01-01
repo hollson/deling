@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { JumpToApp, Logger, UpdateChecker, UpdateInfo, getStringSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
+import { AppLinks, JumpToApp, Logger, UpdateChecker, UpdateInfo, getStringSafe, showToastOptionsSafe, showErrorToast, ErrorCode } from "utils";
 import { AppButton, BackButton, InfoRow, WarningDialog } from "ui";
 import { Constants } from "../common/Constants";
 import { bundleManager, common } from "@kit.AbilityKit";
@@ -222,7 +222,7 @@ struct About {
             .onClick(() => {
               const title: string = getStringSafe(this.context, $r('app.string.About_appName'));
               const desc: string = getStringSafe(this.context, $r('app.string.About_shareDesc'));
-              this.jumpToApp.shareLink(title, desc, "https://github.com/hollson/open_authenticator");
+              this.jumpToApp.shareLink(title, desc, AppLinks.REPO);
             })
           }
 
@@ -243,7 +243,7 @@ struct About {
           .padding({ left: 16, right: 16 })
           .alignItems(VerticalAlign.Center)
           .onClick(() => {
-            const url: string = "https://github.com/hollson/open_authenticator"
+            const url: string = AppLinks.REPO;
             this.jumpToApp.browser(url)
           })
 
@@ -264,7 +264,7 @@ struct About {
           .padding({ left: 16, right: 16 })
           .alignItems(VerticalAlign.Center)
           .onClick(() => {
-            const url: string = "https://github.com/hollson/open_authenticator/releases"
+            const url: string = AppLinks.RELEASES;
             this.jumpToApp.browser(url)
           })
 
@@ -285,7 +285,7 @@ struct About {
           .padding({ left: 16, right: 16 })
           .alignItems(VerticalAlign.Center)
           .onClick(() => {
-            const subject: string = "Open Authenticator Feedback";
+            const subject: string = "Deling Authenticator Feedback";
             const body: string = `App version: ${this.versionName}\n`;
             this.jumpToApp.mail("hollson@qq.com", subject, body).catch(() => {
               showToastOptionsSafe(this.getUIContext(), {
