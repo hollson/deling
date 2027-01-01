@@ -15,16 +15,11 @@
  */
 
 import { BusinessError, pasteboard } from "@kit.BasicServicesKit";
-import { window } from "@kit.ArkUI";
 import { common } from "@kit.AbilityKit";
-import { image } from "@kit.ImageKit";
-import { generateBarcode, scanCore } from "@kit.ScanKit";
 import {
   ISecretItem,
   Logger,
   SecretStore,
-  SettingsKeys,
-  SettingsStore,
   UserAuth,
   AUTH_SUCCESS,
   buildDisplayName,
@@ -35,22 +30,20 @@ import {
   JumpToApp,
   ErrorCode
 } from "utils";
-import { GenerateTOTP, GetTOTPRemainFloat } from "totp";
-import { AppButton, BackButton, TopBarIconButton, CautionNote, WarningDialog } from "ui";
+import { AppButton, BackButton, WarningDialog } from "ui";
 import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
+import { TotpCodeView } from "../components/TotpCodeView";
+import { QrPanel } from "../components/QrPanel";
+import { DetailMenu } from "../components/DetailMenu";
 import { extractIssuer, matchSite } from "../common/BrandLogo";
 import { totpSummary } from "../common/TotpSummary";
-import { formatCode, formatTime, slotHeight, slotWidth, codeFontSize } from "../common/TotpFormat";
-import { ringGradient, ringTextColor } from "../common/TotpRing";
+import { formatTime } from "../common/TotpFormat";
 
 const TAG: string = "AccountDetail";
-const QR_SIZE: number = 400;
 // 品牌素材 192×192，56vp 在 3× 屏仍不放大，与 42 主码构成上半视觉重心
 const AVATAR_SIZE: number = 56;
-// 更多菜单按 Material 3 最小宽度取 112，两字动词够放又不显空
-const MENU_WIDTH: number = 112;
 
 @Builder
 export function AccountDetailBuilder(name: string, param: Object) {
@@ -75,27 +68,12 @@ export struct AccountDetail {
   @LocalStorageLink("dataVersion") @Watch("onDataChanged") dataVersion: number = 0;
 
   @State code: string = "";
-  @State nextCode: string = "";
-  // 详情页是否预显示下一组，设置项默认开启
-  @State showNextCode: boolean = true;
-  @State remainInt: number = 0;
-  @State remainValue: number = 0;
   @State showQr: boolean = false;
-  @State showMenu: boolean = false;
-  @State qrPixelMap: image.PixelMap | undefined = undefined;
-  // 周期切换时的逐位滚轮：槽内恒两行（旧码/新码），rollOffset 决定视口落在哪一行
-  @State rollFrom: string = '';
-  @State rollTo: string = '';
-  @State rollOffset: number = 0;
-  private rollStartTimerId: number = -1;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
   private jumpToApp = new JumpToApp(this.context);
-  private settings: SettingsStore = SettingsStore.get(this.context);
   private store: SecretStore = SecretStore.get(this.context);
-  private timerId: number = -1;
-  private tempPrivacy: boolean = false;
 
   // 仓库变更由首页统一递增 dataVersion 广播到此，本页不再自己订阅
   onDataChanged(): void {
@@ -186,98 +164,6 @@ export struct AccountDetail {
     return totpSummary(this.item.digit, this.item.timeStep, this.item.algorithm, digitUnit, secondUnit);
   }
 
-  // 官网只从品牌表取，匹配不到就不显示，避免猜错域名
-  private siteDomain(): string {
-    return matchSite(this.brandLabel());
-  }
-
-  private clearRollTimers(): void {
-    if (this.rollStartTimerId !== -1) {
-      clearTimeout(this.rollStartTimerId);
-      this.rollStartTimerId = -1;
-    }
-  }
-
-  /**
-   * 滚轮状态机：槽内恒定两行（上行旧码、下行新码），视口由 rollOffset 决定落在哪一行。
-   * 静止态 offset=-槽高（视口=下行=最新码）；进入滚动先把 offset 瞬时归零（视口=上行=旧码，
-   * 与上一帧显示内容一致，故无闪动），16ms 后用 animateTo 滚回 -槽高——动画期间视口渐变为最新码。
-   * 结束零操作：offset 已停在 -槽高，不切数据源、不增删行，无二次内容切换。
-   */
-  private startRoll(from: string, to: string): void {
-    this.clearRollTimers();
-    this.rollFrom = from;
-    this.rollTo = to;
-    this.rollOffset = 0;
-    this.rollStartTimerId = setTimeout(() => {
-      this.getUIContext().animateTo({ duration: 240, curve: Curve.EaseOut }, () => {
-        this.rollOffset = -slotHeight(this.item.digit);
-      });
-    }, 16);
-  }
-
-  // 环与秒数共用同一颜色判据：尾段转红，其余走品牌色
-  private generate(withRoll: boolean = false): void {
-    const epoch: number = Math.floor(Date.now() / 1000);
-    const previous: string = this.code;
-    GenerateTOTP(this.item.secret, this.item.digit, this.item.timeStep, this.item.algorithm, epoch)
-      .then((result) => {
-        this.code = result.code;
-        if (withRoll && previous.length === result.code.length && previous !== result.code) {
-          this.startRoll(previous, result.code);
-        }
-      })
-      .catch((e: BusinessError) => {
-        this.logger.error(Constants.DOMAIN, TAG, "GenerateTOTP fatal: %{public}s", e.message);
-      });
-    if (!this.showNextCode) {
-      return;
-    }
-    // 下一组按"下一个时间窗"算，跨周期后它自然顶上来，像电表翻页
-    GenerateTOTP(this.item.secret, this.item.digit, this.item.timeStep, this.item.algorithm, epoch + this.item.timeStep)
-      .then((result) => {
-        this.nextCode = result.code;
-      })
-      .catch((e: BusinessError) => {
-        this.logger.error(Constants.DOMAIN, TAG, "GenerateTOTP(next) fatal: %{public}s", e.message);
-      });
-  }
-
-  aboutToAppear(): void {
-    this.settings.getBool(SettingsKeys.SHOW_NEXT_CODE, true).then((value: boolean) => {
-      this.showNextCode = value;
-      this.generate();
-    }).catch((e: BusinessError) => {
-      this.logger.error(Constants.DOMAIN, TAG, "read showNextCode fatal: %{public}s", String(e));
-      this.generate();
-    });
-    this.remainValue = GetTOTPRemainFloat(this.item.timeStep);
-    this.remainInt = Math.ceil(this.remainValue);
-    try {
-      this.timerId = setInterval(() => {
-        const remain: number = GetTOTPRemainFloat(this.item.timeStep);
-        const remainInt = Math.ceil(remain);
-        const crossedBoundary = this.remainInt === 1 && remainInt === this.item.timeStep;
-        this.remainValue = remain;
-        this.remainInt = remainInt;
-        if (crossedBoundary) {
-          this.generate(true);
-        }
-      }, 50);
-    } catch (e) {
-      this.logger.error(Constants.DOMAIN, TAG, "timer fatal: %{public}s", String(e));
-    }
-  }
-
-  aboutToDisappear(): void {
-    if (this.timerId !== -1) {
-      clearInterval(this.timerId);
-      this.timerId = -1;
-    }
-    this.clearRollTimers();
-    this.releaseQr();
-  }
-
   private async onCopy(): Promise<void> {
     try {
       await pasteboard.getSystemPasteboard()
@@ -293,40 +179,6 @@ export struct AccountDetail {
     }
   }
 
-  /** 复制 otpauth 链接：与二维码同源（buildOtpAuthUri），成功后收起弹框 */
-  private async onCopyLink(): Promise<void> {
-    try {
-      await pasteboard.getSystemPasteboard()
-        .setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, this.buildOtpAuthUri()));
-      showToastOptionsSafe(this.getUIContext(), {
-        message: $r('app.string.AccountDetail_linkCopied'),
-        duration: 2000
-      });
-      this.closeQr();
-    } catch (error) {
-      const e = error as BusinessError;
-      this.logger.error(Constants.DOMAIN, TAG, "copy link failed: %{public}s", e.message);
-      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.CLIPBOARD_COPY_FAILED);
-    }
-  }
-
-  // 转发二维码：字段重拼标准 otpauth 链接，优先使用扫码时的原始链接
-  private buildOtpAuthUri(): string {
-    const raw: string = this.item.raw ?? "";
-    if (raw.startsWith("otpauth://") && raw.indexOf("secret=") > 0) {
-      return raw;
-    }
-    const issuer: string = this.item.issuer ?? "";
-    const account: string = this.item.account ?? "";
-    const label: string = issuer.length > 0
-      ? `${encodeURIComponent(issuer)}:${encodeURIComponent(account)}`
-      : encodeURIComponent(account);
-    const params: string =
-      `secret=${this.item.secret}&issuer=${encodeURIComponent(issuer)}` +
-        `&algorithm=${this.item.algorithm}&digits=${this.item.digit}&period=${this.item.timeStep}`;
-    return `otpauth://totp/${label}?${params}`;
-  }
-
   // pinOnly 用于删除这类破坏性操作，只认锁屏密码
   private async requireAuth(pinOnly: boolean = false): Promise<boolean> {
     const title: string = getStringSafe(this.context, $r('app.string.AccountDetail_authTitle'), "");
@@ -339,49 +191,7 @@ export struct AccountDetail {
     }
   }
 
-  // 未开启全局禁截屏时，二维码展示期间临时开启，关闭后恢复
-  private async enableTempPrivacy(): Promise<void> {
-    try {
-      const blocked: boolean = await this.settings.getBool(SettingsKeys.BLOCK_SCREENSHOT, true);
-      if (blocked) {
-        return;
-      }
-      const win: window.Window = await window.getLastWindow(this.context);
-      await win.setWindowPrivacyMode(true);
-      this.tempPrivacy = true;
-    } catch (e) {
-      this.logger.error(Constants.DOMAIN, TAG, "enableTempPrivacy failed: %{public}s", String(e));
-    }
-  }
-
-  private async restorePrivacy(): Promise<void> {
-    if (!this.tempPrivacy) {
-      return;
-    }
-    this.tempPrivacy = false;
-    try {
-      const win: window.Window = await window.getLastWindow(this.context);
-      await win.setWindowPrivacyMode(false);
-    } catch (e) {
-      this.logger.error(Constants.DOMAIN, TAG, "restorePrivacy failed: %{public}s", String(e));
-    }
-  }
-
-  private releaseQr(): void {
-    if (this.qrPixelMap) {
-      this.qrPixelMap.release().catch((e: BusinessError) => {
-        this.logger.error(Constants.DOMAIN, TAG, "release pixelMap failed: %{public}s", e.message);
-      });
-      this.qrPixelMap = undefined;
-    }
-  }
-
-  private closeQr(): void {
-    this.showQr = false;
-    this.releaseQr();
-    this.restorePrivacy();
-  }
-
+  // 设备不支持二维码生成或身份认证未通过时不开面板；生成、防截屏与释放由 QrPanel 自理
   private async onShowQr(): Promise<void> {
     if (!canIUse('SystemCapability.Multimedia.Scan.GenerateBarcode')) {
       showToastOptionsSafe(this.getUIContext(), {
@@ -391,96 +201,23 @@ export struct AccountDetail {
       return;
     }
     const passed: boolean = await this.requireAuth();
-    if (!passed) {
-      return;
-    }
-    try {
-      await this.enableTempPrivacy();
-      const options: generateBarcode.CreateOptions = {
-        scanType: scanCore.ScanType.QR_CODE,
-        height: QR_SIZE,
-        width: QR_SIZE,
-        margin: 2
-      };
-      this.qrPixelMap = await generateBarcode.createBarcode(this.buildOtpAuthUri(), options);
+    if (passed) {
       this.showQr = true;
-    } catch (e) {
-      this.logger.error(Constants.DOMAIN, TAG, "createBarcode failed: %{public}s", String(e));
-      showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.QRCODE_GENERATE_FAILED);
-      await this.restorePrivacy();
     }
   }
 
   @Builder
-  NavMenus() {
-    Row() {
-      TopBarIconButton({
-        icon: $r('sys.symbol.more'),
-        onTap: () => {
-          this.showMenu = !this.showMenu;
-        }
-      })
-    }
-    // 与首页标题栏完全同一套数值：高度铺满标题栏并居中，右侧留白同首页标题 Row 的 right 8
-    .height("100%")
-    .padding({ right: 8 })
-    .alignItems(VerticalAlign.Center)
-    .justifyContent(FlexAlign.Center)
-    .bindPopup(this.showMenu, {
-      builder: this.ActionMenu,
-      placement: Placement.BottomRight,
-      popupColor: Color.White,
-      enableArrow: false,
-      radius: 12,
-      width: MENU_WIDTH,
-      onStateChange: (event) => {
-        if (!event.isVisible) {
-          this.showMenu = false;
-        }
-      }
-    })
-  }
-
-  // 编辑、转发、删除都是低频或危险操作，统一收进更多菜单，删除置底标红
-  @Builder
-  ActionMenu() {
-    Column() {
-      this.ActionRow($r('app.string.AccountDetail_edit'), false, () => {
+  Menus() {
+    DetailMenu({
+      onEdit: () => {
         this.openEdit();
-      })
-
-      this.ActionRow($r('app.string.AccountDetail_actionShare'), false, () => {
+      },
+      onShare: () => {
         this.onShowQr();
-      })
-
-      Divider()
-        .strokeWidth(0.5)
-        .color($r('app.color.divider'))
-        .margin({ left: 12, right: 12 })
-
-      this.ActionRow($r('app.string.AccountDetail_delete'), true, () => {
+      },
+      onDelete: () => {
         this.deleteDialog.open();
-      })
-    }
-    .width("100%")
-    .padding({ top: 4, bottom: 4 })
-  }
-
-  @Builder
-  ActionRow(label: Resource, danger: boolean, action: () => void) {
-    Row() {
-      Text(label)
-        .fontSize($r('app.float.fontEmphasis'))
-        .fontColor(danger ? $r('app.color.warning') : $r('app.color.primaryText'))
-        .layoutWeight(1)
-        .textAlign(TextAlign.Start)
-    }
-    .width("100%")
-    .height(48)
-    .padding({ left: 16, right: 16 })
-    .onClick(() => {
-      this.showMenu = false;
-      action();
+      }
     })
   }
 
@@ -502,51 +239,6 @@ export struct AccountDetail {
     .layoutWeight(1)
     .margin({ left: 8 })
     .justifyContent(FlexAlign.Start)
-  }
-
-  @Builder
-  DigitSlot(digit: string, index: number) {
-    // 槽内双行顶部对齐：上行旧码、下行新码，恒定渲染、随数据更新；
-    // 变化位 offset 0 → -槽高 让新码滚入视口，未变化位恒 -槽高（视口恒停在新码行，数字相同故静止）
-    Stack({ alignContent: Alignment.Top }) {
-      Column() {
-        Text(this.rollFrom[index] ?? digit)
-          .fontSize(codeFontSize(this.item.digit))
-          .fontWeight(600)
-          .fontColor($r('app.color.brandPrimary'))
-          .height(slotHeight(this.item.digit))
-          .lineHeight(slotHeight(this.item.digit))
-
-        Text(this.rollTo[index] ?? digit)
-          .fontSize(codeFontSize(this.item.digit))
-          .fontWeight(600)
-          .fontColor($r('app.color.brandPrimary'))
-          .height(slotHeight(this.item.digit))
-          .lineHeight(slotHeight(this.item.digit))
-      }
-      .translate({
-        y: this.rollFrom[index] !== this.rollTo[index] ? this.rollOffset : -slotHeight(this.item.digit)
-      })
-    }
-    .width(slotWidth(this.item.digit))
-    .height(slotHeight(this.item.digit))
-    .clip(true)
-  }
-
-  @Builder
-  CodeWheel() {
-    Row() {
-      ForEach(this.code.split(''), (digit: string, index: number) => {
-        Row() {
-          if (index === (this.item.digit === 8 ? 4 : 3)) {
-            Row().width(11)
-          }
-          this.DigitSlot(digit, index)
-        }
-      }, (digit: string, index: number) => `${index}`)
-    }
-    .alignItems(VerticalAlign.Center)
-    .layoutWeight(1)
   }
 
   build() {
@@ -585,52 +277,7 @@ export struct AccountDetail {
                   .width("100%")
                   .alignItems(VerticalAlign.Center)
 
-                  Column({ space: 20 }) {
-                  // 主码逐位滚轮，环与列表卡完全同源（44 / 4 / 13）
-                  Row() {
-                    this.CodeWheel()
-
-                    Stack({ alignContent: Alignment.Center }) {
-                      Progress({ value: this.remainValue, total: this.item.timeStep, type: ProgressType.Ring })
-                        .color(ringGradient(this.remainInt))
-                        .style({
-                          strokeWidth: $r('app.float.TOTPView_ListItem_Progress_strokeWidth'),
-                          shadow: false,
-                          enableScanEffect: false
-                        })
-                        .width($r('app.float.TOTPView_ListItem_Progress_size'))
-                        .height($r('app.float.TOTPView_ListItem_Progress_size'))
-
-                      Text(`${this.remainInt}`)
-                        .fontSize($r('app.float.TOTPView_ListItem_Progress_fontsize'))
-                        .fontWeight(FontWeight.Medium)
-                        .fontColor(ringTextColor(this.remainInt))
-                    }
-                    .width($r('app.float.TOTPView_ListItem_Progress_size'))
-                    .height($r('app.float.TOTPView_ListItem_Progress_size'))
-                    .margin({ left: 12 })
-                  }
-                  .width("100%")
-                  .alignItems(VerticalAlign.Center)
-
-                  // 下一组是替补项：小字、三级色、不可点击
-                  if (this.showNextCode && this.nextCode.length > 0) {
-                    Row({ space: 10 }) {
-                      Text($r('app.string.AccountDetail_nextLabel'))
-                        .fontSize($r('app.float.fontCaption'))
-                        .fontColor($r('app.color.tertiaryText'))
-
-                      Text(formatCode(this.nextCode))
-                        .fontSize($r('app.float.fontEmphasis'))
-                        .fontWeight(FontWeight.Medium)
-                        .fontColor($r('app.color.tertiaryText'))
-                        .letterSpacing(1.2)
-                    }
-                    .width("100%")
-                    .alignItems(VerticalAlign.Center)
-                  }
-                  }
-                  .width("100%")
+                  TotpCodeView({ item: this.item, code: this.code })
                 }
                 .width("100%")
 
@@ -675,14 +322,14 @@ export struct AccountDetail {
 
                 Divider().strokeWidth(0.5).color($r('app.color.divider'))
 
-                if (this.siteDomain().length > 0) {
+                if (matchSite(this.brandLabel()).length > 0) {
                   Row() {
                     Text($r('app.string.AccountDetail_site'))
                       .fontSize($r('app.float.fontBody'))
                       .fontColor($r('app.color.secondaryText'))
                       .width(76)
 
-                    Text(this.siteDomain())
+                    Text(matchSite(this.brandLabel()))
                       .fontSize($r('app.float.fontEmphasis'))
                       .fontWeight(FontWeight.Medium)
                       .fontColor($r('app.color.brandPrimary'))
@@ -694,7 +341,7 @@ export struct AccountDetail {
                   .alignItems(VerticalAlign.Top)
                   .padding({ top: 16, bottom: 16 })
                   .onClick(() => {
-                    this.jumpToApp.browser(`https://${this.siteDomain()}`);
+                    this.jumpToApp.browser(`https://${matchSite(this.brandLabel())}`);
                   })
 
                   Divider().strokeWidth(0.5).color($r('app.color.divider'))
@@ -795,64 +442,9 @@ export struct AccountDetail {
         .width("100%")
         .height("100%")
 
-        // 二维码展示层
+        // 二维码展示层：生成、防截屏、复制链接与释放由 QrPanel 内聚
         if (this.showQr) {
-          Column() {
-            Column({ space: 14 }) {
-              Text($r('app.string.AccountDetail_qrcode'))
-                .fontSize($r('app.float.fontTitle'))
-                .fontWeight(FontWeight.Medium)
-
-              if (this.qrPixelMap) {
-                Image(this.qrPixelMap)
-                  .width(240)
-                  .height(240)
-                  .borderRadius(8)
-              }
-
-              Text($r('app.string.AccountDetail_qrcode_tip'))
-                .fontSize($r('app.float.fontCaption'))
-                .fontColor($r('app.color.secondaryText'))
-                .textAlign(TextAlign.Center)
-
-              // 二维码等同密钥，展示期间明确风险与处理方式
-              CautionNote({ text: $r('app.string.AccountDetail_qrcode_warning'), centered: true })
-
-              // 复制链接是主操作（Medium），关闭是同组次要位（Regular），总宽与二维码对齐
-              Row({ space: 12 }) {
-                AppButton({
-                  label: $r('app.string.AccountDetail_close'),
-                  variant: 'secondary',
-                  buttonSize: 'M',
-                  emphasized: false,
-                  onTap: () => {
-                    this.closeQr();
-                  }
-                })
-                  .layoutWeight(1)
-
-                AppButton({
-                  label: $r('app.string.DialogAction_copyLink'),
-                  variant: 'secondary',
-                  buttonSize: 'M',
-                  onTap: () => {
-                    this.onCopyLink();
-                  }
-                })
-                  .layoutWeight(1)
-              }
-              .width(240)
-            }
-            .width("84%")
-            .padding(20)
-            .borderRadius($r('app.float.BorderRadius'))
-            .backgroundColor(Color.White)
-            .alignItems(HorizontalAlign.Center)
-          }
-          .width("100%")
-          .height("100%")
-          .justifyContent(FlexAlign.Center)
-          .backgroundColor($r('app.color.dialogMask'))
+          QrPanel({ item: this.item, visible: this.showQr })
         }
       }
       .width("100%")
@@ -862,12 +454,12 @@ export struct AccountDetail {
         'backgroundColor': $r('app.color.brandPrimary'),
         'backgroundBlurStyle': BlurStyle.NONE
       })
-    .menus(this.NavMenus())
+    .menus(this.Menus())
     .hideBackButton(true)
     .backgroundColor($r('app.color.pageBackground'))
     .onBackPressed(() => {
       if (this.showQr) {
-        this.closeQr();
+        this.showQr = false;
         return true;
       }
       this.pathStack.pop();
