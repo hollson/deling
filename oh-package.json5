@@ -1,9 +1,9 @@
 {
   "modelVersion": "26.0.0",
-  "description": "Open Authenticator - a native HarmonyOS TOTP authenticator.",
+  "description": "Deling Authenticator - a native HarmonyOS TOTP authenticator.",
   "author": "Hollson",
   "license": "Apache-2.0",
-  "repository": "https://github.com/hollson/open_authenticator",
+  "repository": "https://github.com/hollson/deling",
   "dependencies": {},
   "dynamicDependencies": {}
 }

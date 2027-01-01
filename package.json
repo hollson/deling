@@ -1,16 +1,16 @@
 {
-  "name": "open_authenticator",
+  "name": "deling_authenticator",
   "version": "1.0.0",
   "ohos": {
     "org": "huawei",
     "buildTool": "hvigor",
     "directoryLevel": "project"
   },
-  "description": "Open Authenticator - a native HarmonyOS TOTP authenticator.",
+  "description": "Deling Authenticator - a native HarmonyOS TOTP authenticator.",
   "author": "Hollson",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hollson/open_authenticator.git"
+    "url": "https://github.com/hollson/deling.git"
   },
   "license": "Apache-2.0",
   "dependencies": {

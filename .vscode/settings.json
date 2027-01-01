@@ -77,7 +77,7 @@
   },
   "harmonyos.defaultBuildMode": "release",
   "harmonyos.defaultProduct": "default",
-  "harmonyos.bundleName": "com.openauthenticator.app",
+  "harmonyos.bundleName": "com.deling.authenticator",
   "harmonyos.abilityName": "EntryAbility",
   "terminal.integrated.env.windows": {
     "DEVECO_HOME": "/Applications/DevEco-Studio.app/Contents",

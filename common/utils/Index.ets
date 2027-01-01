@@ -66,5 +66,7 @@ export { ErrorCode } from './src/main/ets/utils/ErrorCode'
 
 export { Constants } from './src/main/ets/common/Constants'
 
+export { AppLinks } from './src/main/ets/common/AppLinks'
+
 /** 本地账号数据文件相对沙箱目录路径（全应用唯一落库位置） */
 export const SECRET_FILE_DIR: string = Constants.SECRET_FILE_DIR;

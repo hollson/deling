@@ -67,7 +67,7 @@
       "label": "HarmonyOS: 设备日志",
       "type": "shell",
       "command": "devecocli",
-      "args": ["log", "--bundle-name", "com.openauthenticator.app", "--level", "D", "--follow"],
+      "args": ["log", "--bundle-name", "com.deling.authenticator", "--level", "D", "--follow"],
       "isBackground": true,
       "problemMatcher": []
     }

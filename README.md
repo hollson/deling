@@ -1,160 +1,129 @@
 <div align="center">
-<h1>Open Authenticator 🚀</h1>
-<a href="#"><img src="https://img.shields.io/badge/HarmonyOS-API%2012%2B-0A59F7" /></a>
-<a href="#"><img src="https://img.shields.io/badge/ArkTS-Stage-3178C6" /></a>
-<a href="#"><img src="https://img.shields.io/badge/Hvigor-6.26-00B48A" /></a>
-<a href="#"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgreen" /></a>
-<p>开源 · 免费 · 安全，原生鸿蒙双因素认证（2FA）身份验证器</p>
+  <img src=".github/assets/logo.png" width="108" alt="Deling Authenticator">
+  <h3>Deling Authenticator</h3>
+  <a href="#"><img src="https://img.shields.io/badge/HarmonyOS-6.0%2B-0A59F7?style=flat-square" alt="HarmonyOS"></a>
+  <a href="#"><img src="https://img.shields.io/badge/ArkTS-Stage%20Model-3178C6?style=flat-square" alt="ArkTS"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgreen?style=flat-square" alt="License"></a>
+  <p><b>开源 · 免费 · 安全的鸿蒙原生 2FA 认证器</b></p>
 </div>
 
 <br/>
 
-## 📋 概述
+## 📖 概述
 
-- 🔐 **密钥留在手机**：账号文件加密存储、不上传、无需注册，不上云备份、不随系统迁移
-- ✈️ **离线照常取码**：验证码本地计算，飞行、无信号环境照常使用
-- 📖 **开源可自查**：Apache-2.0 协议公开全部源码，无广告、无追踪、无隐藏权限
-- 🛡️ **解锁有把关**：生物识别 / PIN 验证后才能查看口令
-- ⏱️ **扫码即添加**：兼容标准 `otpauth://` 二维码，支持 SHA1 / SHA256 / SHA512、6 / 8 位与自定义周期
-- 📷 **换机不丢账号**：导出加密备份再导入，随时备份与迁移
+Deling Authenticator（中文名**得令验证器**）是一款鸿蒙原生的开源 2FA 认证器。它用来看管网站与 App 的两步验证口令：扫码或粘贴密钥添加账号，打开即可取码。密钥只存在手机本地，无需注册与联网，代码以 Apache-2.0 全部开放。
 
-> ⚠️ 通过 DevEco Studio 或 HAP 安装到真机时，必须开启手机「开发者模式」，否则应用无法运行。
+### ✨ 特性
+
+- 🔒 **本地保存**：账号与密钥只存在设备本地，无需注册，不上传、不云同步。
+
+- 📴 **离线取码**：验证码由本地计算生成，无网络或飞行模式下仍可正常使用。
+
+- 🛡️ **打开需验证**：启动应用需通过指纹、面容或锁屏密码验证。
+
+- ⌨️ **多种添加方式**：支持扫码、手动输入、粘贴链接，兼容常见验证码参数。
+
+- 💾 **备份迁移**：导出加密备份后可在新设备导入恢复，备份需口令才能解密。
+
+- 👁️ **显示控制**：可隐藏列表验证码、预显下一组，支持防截屏录屏，仅申请 2 项系统权限。
+
+
+
+### 🖼️ 预览
+
+![Deling Authenticator 界面预览](.github/assets/preview.png)
+
+账号列表・账号详情・添加账号；界面语言跟随系统设置，支持简体中文与 English。
+
 
 <br/>
 
-## 🗂️ 项目结构
+### 🧱 技术栈
+
+| 项目        | 说明                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------- |
+| 语言 / 框架 | ArkTS・Stage 模型                                                                                        |
+| 最低系统    | HarmonyOS 6.0.0（API 20）                                                                                |
+| 构建        | hvigor + Makefile                                                                                        |
+| 模块划分    | `entry` + 5 个 HAR：`common/utils`、`common/totp`、`common/ui`、`features/accounts`、`features/settings` |
+| 备份加密    | PBKDF2-SHA256 派生密钥 + AES-256-GCM                                                                     |
+| 口令算法    | TOTP（RFC 6238），HMAC-SHA1 / 256 / 512                                                                  |
+| 申请权限    | `ohos.permission.ACCESS_BIOMETRIC`、`ohos.permission.PRIVACY_WINDOW`                                     |
+
+<br/>
+
+### 📁 项目结构
 
 ```bash
-$ open_authenticator/
-├── AppScope/                       #  应用全局配置（bundleName / 版本 / 全局资源）
-├── entry/                          #  entry 应用壳（模块名 entry）
-│   └── src/main/ets/
-│       ├── entryability/           #  入口 Ability
-│       ├── components/             #  通用组件（免责声明、认证视图、数据无法读取出口）
-│       ├── utils/                  #  设备能力封装（身份认证）
-│       ├── common/                 #  全局常量
-│       └── pages/                  #  首页
-├── common/                         #  基础 HAR 共享库
-│   ├── utils/                      #  编码、日志、偏好存储、扫码、JSON 读写
-│   ├── totp/                       #  TOTP / HMAC 算法
-│   └── ui/                          #  可复用自定义弹窗
-├── features/                       #  业务 HAR 模块
-│   ├── accounts/                   #  账号列表（页面 / 模型 / 组件）
-│   └── settings/                   #  设置页（路由页面 / 模型 / 组件）
-├── docs/                           #  项目文档
-│   ├── 规范约定/                   #  设计规范、文案与术语约定、组件词汇
-│   ├── 设计稿/                     #  页面视觉稿（HTML，共用 assets/mockup.css）
-│   ├── 功能方案/                   #  功能实现方案
-│   ├── 法律文本/                   #  用户协议、隐私声明
-│   └── 开发文档/                   #  鸿蒙开发指南
-├── scripts/                        #  测试辅助脚本（二维码生成）
-├── Makefile                        #  工程命令（非 IDE 环境推荐）
-├── hvigor/                         #  hvigor 构建配置（modelVersion / 构建参数）
-├── hvigorfile.ts                   #  hvigor 构建入口脚本
-├── build-profile.json5             #  产品、模块、签名配置
-├── oh-package.json5                #  应用三方依赖
-├── code-linter.json5               #  代码检查规则
-├── LICENSE                         #  Apache-2.0 许可证
-└── README.md
+$ deling/
+├── AppScope/                  # 全局配置：bundleName、版本、应用图标
+├── entry/                     # 应用壳：入口 Ability、首页、全局组件
+├── common/
+│   ├── totp/                  # TOTP / HMAC 算法
+│   ├── utils/                 # 编码、日志、偏好存储、扫码、本地加密存储
+│   └── ui/                    # 可复用组件与自定义弹窗
+├── features/
+│   ├── accounts/              # 账号列表、详情、录入表单
+│   └── settings/              # 设置、导入导出、协议与关于
+├── scripts/                   # 二维码生成等辅助脚本
+├── Makefile                   # 命令行构建入口
+└── code-linter.json5          # 代码检查规则
 ```
 
 <br/>
 
 ## 🚀 快速开始
 
-- **帮助命令**
+> 前三步任选一种即可把应用跑起来；第一次接触鸿蒙开发，直接用 DevEco Studio 最省事。
+
+### DevEco Studio（推荐）
+
+官方 IDE，自带 SDK、模拟器与签名向导，无需另外配置命令行工具。
 
 ```bash
-$ make help
-Usage:  make [command] [options]
-
-Available Commands:
-   init           检查工具链并安装依赖
-   build          构建 HAP 包（默认 debug）
-   release        构建 Release HAP 包
-   run            编译并安装运行到设备
-   install        只安装已构建 HAP（跳过编译）
-   uninstall      卸载应用
-   sign           生成调试签名
-   devices        查看已连接设备
-   logs           实时查看应用日志
-   lint           ArkTS 代码检查
-   genqr          生成测试二维码（终端打印 + PNG）
-   clean          清理构建产物
-   cleans         深度清理（含依赖与缓存）
-   help           查看帮助
-
-For more to see https://github.com/hollson
+$ git clone https://github.com/hollson/deling.git
 ```
 
-- **DevEco Studio 运行（推荐）**
+用 DevEco Studio 打开工程 → 完成[自动签名](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/ide-signing-V5) → `Shift + F10` 运行。
+
+### 命令行
+
+适合习惯 VS Code 等编辑器的开发者，依赖 DevEco Studio 或 Command Line Tools 提供的 `hvigorw` 与 `ohpm`，`make` 会自动定位工具链。
 
 ```bash
-$ git clone https://github.com/hollson/open_authenticator.git
+$ make init      # 检查工具链、安装依赖
+$ make devices   # 确认设备已连接
+$ make sign      # 首次运行生成调试签名
+$ make run       # 编译 + 安装 + 启动
 ```
 
-用 DevEco Studio 打开项目 → 完成 [自动签名](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/ide-signing-V5) → `Shift + F10` 构建运行。
+`make help` 可查看全部命令（构建、Lint、日志、清理等）。
 
-- **非 IDE 环境（VS Code + Command Line Tools）**
+### 安装 HAP
+
+HAP 是鸿蒙应用的安装包，作用类似 Android 的 APK。不想自己编译时，从 [Release](https://github.com/hollson/deling/releases) 下载 `.hap`，用 [Auto-Installer](https://github.com/likuai2010/auto-installer.git) 推到真机安装即可。
+
+> 真机经 DevEco 或 HAP 安装时，需先开启「开发者模式」与「USB 调试」。
+
+### 生成测试二维码
+
+生成一批 `otpauth://` 测试账号二维码，输出到 `scripts/qrcodes/`（同目录附 `accounts.csv` 清单），扫描其中任意一张即可添加测试账号。
 
 ```bash
-$ make init        # 检查工具链、ohpm install
-$ make devices     # 确认已连接设备
-$ make sign        # 首次运行生成调试签名
-$ make run         # 编译 + 安装 + 启动
+$ make genqr
 ```
 
-手机需开启「开发者模式」与「USB 调试」，并完成调试签名后才能安装运行。
-
-- **从已编译 HAP 安装**：从 [Release](https://github.com/hollson/open_authenticator/releases) 下载 HAP 包，使用 [Auto-Installer](https://github.com/likuai2010/auto-installer.git) 安装。
-- **生成测试二维码**：`make genqr`，终端直接打印白底黑块二维码（可用手机扫码），同时保存 PNG。
+需要同时在终端打印字符二维码时，执行 `make genqr ARGS=--terminal`。
 
 <br/>
 
-## 📋 测试验证
-```bash
-$ make genqr
-🔳 生成 otpauth 测试二维码...
-[test-01]
-  URL   : otpauth://totp/Test%3Atest-01?secret=JBSWY3DPEHPK3PXP&issuer=Test&algorithm=SHA1&digits=6&period=30
-  密钥  : JBSWY3DPEHPK3PXP
-  参数  : SHA1 / 6 位 / 30 秒
-  二维码: /Users/sybs/gitee/open_authenticator/scripts/qrcodes/test-01.png
-  当前码: 105078（13s 后刷新，App 应对照一致）/                                           
-                                                 
-    █▀▀▀▀▀█  █▄█▀▀▄▄█▀█ ▄▄▄█▄▀▀█  █▀  █▀▀▀▀▀█    
-    █ ███ █  ▄▀▄▀█▄▄▀▄██▄▄▀▀▀ █▄█▀▀▄█ █ ███ █    
-    █ ▀▀▀ █ ▄ █    ▄▄ ██ ▄▄  ██▄███▄  █ ▀▀▀ █    
-    ▀▀▀▀▀▀▀ ▀▄█▄█ █ █▄█▄▀▄█▄▀ ▀ █▄█ █ ▀▀▀▀▀▀▀    
-    ▀▄ █▄█▀ ▀▄█ ▄▀▀▄█▄▄ ▄█▀▀▄█  ▄▄▀  █▄▀  ▄▄▄    
-    ▀ ██▀█▀ ▄▀█▀▄ ▀▀▄ ▀█▀▄█▄ ▄ ▄▄  ▀█ ▀█▀ ▄█▄    
-    █▄█▀█ ▀███▄▀▄▀  ▄ ▄  ▄▄  ▄▄ ▀███ ▀▀  ▀ █▀    
-     ███ ▀▀▀▄ ▀▀   ▀▄█▀▄▀▄ ▀ ▄▀ ▀█▄▄█▀▀▄ ▄ ██    
-     ▀   ▀▀▄██▄▄  ▀▀█  █ ▀▀▄█ ▄ ▄▀▄▄ ▀▄█ ▄ ▀▄         
-     ▀ ▄  ▀█▄▀ ▄█▄▀█▀ ▄█▀ █▄ ▄▀▀█   ▄▀▄█ ▄▄▄▄    
-    ▀  █▄█▀ ▀▀▄█▀█▀▄█▄███▄█▄▄▀▄▄ ██▄ ██▀▄▀▀▄█    
-    ▀ ▀▀▀ ▀▀██▀▄█ ▀▀▀ █▀▀█  ▄█▀ ▀▄▄ █▀▀▀██▀▄█    
-    █▀▀▀▀▀█ ▄▄ ██▄ ▀██ █ ▄▄▄▄█▄▄▄ ▀▄█ ▀ █ ▄▄     
-    █ ███ █ ▄█▄ ██ █▀▄ ▀█▄▀██▀█▄▀█  █▀███▀▄█▀    
-    █ ▀▀▀ █  ▀▀ ▀█▀ ▄█▀▄ ██▀ ▄▀ ▀█  ▄▄ ▄▀▀ █▀    
-    ▀▀▀▀▀▀▀ ▀▀ ▀     ▀▀▀▀ ▀ ▀  ▀ ▀  ▀▀▀ ▀▀ ▀     
-                                                 
-                                                 
-二维码已输出到：/Users/sybs/gitee/open_authenticator/scripts/qrcodes
-提示：直接扫上方终端二维码，或把 PNG 显示在电脑屏幕上，用真机「扫描添加」扫码即可。
-```
+## 💬 问题反馈
+
+遇到问题或有改进建议，欢迎[提交 Issue](https://github.com/hollson/deling/issues)。如果这个项目对你有帮助，欢迎点一个 **Star**。
 
 <br/>
 
 ## 📄 许可证
 
-源码以 [Apache-2.0 License](LICENSE) 发布。
+本项目采用 [Apache-2.0 License](LICENSE) 协议开源。账号品牌图标等第三方素材的归属与许可，见 [第三方素材归属声明](THIRD-PARTY-NOTICES.md)。
 
-### 第三方图标
-
-账号列表中的品牌标识来源于开源图标集，统一归一化为 96×96 透明底 PNG：
-
-- [simple-icons](https://simpleicons.org)（CC0 1.0）
-- [Font Awesome Free](https://fontawesome.com)（CC BY 4.0），部分品牌图标版权归各商标方所有，仅用于服务方识别
-
-暂未收录的服务以「品牌色块 + 首字母」兜底头像展示。
