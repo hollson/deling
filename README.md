@@ -1,13 +1,15 @@
 <div align="center">
   <img src=".github/assets/logo.png" width="108" alt="Deling Authenticator">
   <h3>Deling Authenticator</h3>
-  <a href="#"><img src="https://img.shields.io/badge/HarmonyOS-6.0%2B-0A59F7?style=flat-square" alt="HarmonyOS"></a>
-  <a href="#"><img src="https://img.shields.io/badge/API-20-0A59F7?style=flat-square" alt="HarmonyOS API"></a>
-  <a href="#"><img src="https://img.shields.io/badge/ArkTS-Stage%20Model-3178C6?style=flat-square" alt="ArkTS"></a>
-  <a href="#"><img src="https://img.shields.io/badge/hvigor-6.26.22-3178C6?style=flat-square" alt="hvigor"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Device-Phone-brightgreen?style=flat-square" alt="Device"></a>
+  <a href="https://www.harmonyos.com/"><img src="https://img.shields.io/badge/HarmonyOS-6.0%2B-0A59F7?style=flat-square" alt="HarmonyOS"></a>
+  <a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-references/"><img src="https://img.shields.io/badge/API-20-0A59F7?style=flat-square" alt="HarmonyOS API"></a>
+  <a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/arkts-get-started"><img src="https://img.shields.io/badge/ArkTS-Stage%20Model-3178C6?style=flat-square" alt="ArkTS"></a>
+  <a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/hvigor"><img src="https://img.shields.io/badge/hvigor-6.26.22-3178C6?style=flat-square" alt="hvigor"></a>
+  <a href="#-技术栈"><img src="https://img.shields.io/badge/Device-Phone-brightgreen?style=flat-square" alt="Device"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgreen?style=flat-square" alt="License"></a>
-  <p><b>开源 · 免费 · 安全的鸿蒙原生 2FA 认证器</b></p>
+  <p><b>开源 · 免费 · 安全的鸿蒙原生 2FA 认证器</b></p><br/><br/>
+ <a href="README.md">中文</a> | <a href="README.en.md">English</a>
+<br/>
 </div>
 
 <br/>
@@ -56,16 +58,16 @@ $ git clone https://github.com/hollson/deling.git
 
 ### 命令行构建
 
-适合习惯 VS Code 等编辑器的开发者。依赖 DevEco Studio 或 Command Line Tools 提供的 `hvigorw` 与 `ohpm`，`make` 会自动定位工具链，一条命令走完编译、安装与启动。
+适合习惯 VS Code 等编辑器的开发者，编译、签名、安装、启动全在终端完成，无需打开 IDE。依赖 DevEco Studio 或 Command Line Tools 提供的 `hvigorw`、`ohpm`、`hdc` 与签名工具，`make` 会自动定位工具链。
 
 ```bash
 $ make init      # 检查工具链、安装依赖
 $ make devices   # 确认设备已连接
-$ make sign      # 首次运行生成调试签名
-$ make run       # 编译 + 安装 + 启动
+$ make key       # 生成密钥与 CSR，首次需到 AGC 换回证书与 Profile
+$ make run       # 编译 + 签名 + 安装 + 启动
 ```
 
-`make help` 可查看全部命令（构建、Lint、日志、清理等）。
+证书与 Profile 需在 AGC 申请，流程见[华为签名指南](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/ide-signing)；之后日常只需 `make run`。`make help` 可查看全部命令（构建、签名、Lint、日志、清理等）。
 
 ### 安装 HAP
 
@@ -119,7 +121,7 @@ $ deling/
 ├── features/
 │   ├── accounts/              # 账号列表、详情、录入表单
 │   └── settings/              # 设置、导入导出、协议与关于
-├── scripts/                   # 二维码生成等辅助脚本
+├── scripts/                   # 二维码生成、命令行签名等辅助脚本
 ├── Makefile                   # 命令行构建入口
 └── code-linter.json5          # 代码检查规则
 ```
