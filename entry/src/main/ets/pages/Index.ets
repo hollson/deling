@@ -35,7 +35,7 @@ import {
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Constants } from '../common/Constants';
 import { UserAuthView } from '../components/UserAuthView';
-import { TopBarIconButton, AddMethodDialog } from "ui";
+import { TopBarIconButton, AddMethodDialog, BackButton } from "ui";
 const TAG: string = "Index";
 
 // 身份认证宽限时长：离开应用不超过 30 秒回来免重复认证
@@ -152,9 +152,8 @@ struct Index {
     Row() {
       if (this.isSearching && this.currentIndex === 0) {
         Row({ space: 4 }) {
-          TopBarIconButton({
-            icon: $r('sys.symbol.chevron_left'),
-            onTap: () => {
+          BackButton({
+            onBack: () => {
               this.exitSearch();
             }
           })
