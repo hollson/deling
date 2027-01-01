@@ -19,3 +19,5 @@ export { AccountsPage } from './src/main/ets/pages/AccountsPage'
 export { NoAccountView } from './src/main/ets/components/NoAccountView'
 
 export { AccountFormParam } from './src/main/ets/pages/AccountFormPage'
+
+export { AccountFormModel, isBase32 } from './src/main/ets/common/AccountFormModel'
