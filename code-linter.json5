@@ -16,6 +16,8 @@
     "plugin:@typescript-eslint/recommended"
   ],
   "rules": {
+    // 公共组件库刻意使用 @Component：需要 @Prop 单向同步、内部状态与 @Require 约束，@Builder 无法表达
+    "@performance/avoid-overusing-custom-component-check": "off",
     "@security/no-unsafe-aes": "error",
     "@security/no-unsafe-hash": "error",
     "@security/no-unsafe-mac": "warn",

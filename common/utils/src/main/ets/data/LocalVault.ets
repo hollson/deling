@@ -101,7 +101,11 @@ async function ensureCipherKey(): Promise<void> {
   if (await keyExists(CIPHER_ALIAS, cipherKeySpec())) {
     return;
   }
-  await huks.generateKeyItem(CIPHER_ALIAS, { properties: cipherKeySpec() });
+  try {
+    await huks.generateKeyItem(CIPHER_ALIAS, { properties: cipherKeySpec() });
+  } catch (e) {
+    throw new Error(`vault cipher key init failed: ${e}`);
+  }
 }
 
 function macSpec(): Array<huks.HuksParam> {
@@ -117,16 +121,24 @@ async function ensureMacKey(): Promise<void> {
   if (await keyExists(MAC_ALIAS, macSpec())) {
     return;
   }
-  await huks.generateKeyItem(MAC_ALIAS, { properties: macSpec() });
+  try {
+    await huks.generateKeyItem(MAC_ALIAS, { properties: macSpec() });
+  } catch (e) {
+    throw new Error(`vault mac key init failed: ${e}`);
+  }
 }
 
 async function macOf(data: Uint8Array): Promise<Uint8Array> {
   await ensureMacKey();
   const properties: Array<huks.HuksParam> = macSpec();
-  const handle: huks.HuksSessionHandle = await huks.initSession(MAC_ALIAS, { properties: properties });
-  const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
-    { properties: properties, inData: data });
-  return output.outData as Uint8Array;
+  try {
+    const handle: huks.HuksSessionHandle = await huks.initSession(MAC_ALIAS, { properties: properties });
+    const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
+      { properties: properties, inData: data });
+    return output.outData as Uint8Array;
+  } catch (e) {
+    throw new Error(`vault mac failed: ${e}`);
+  }
 }
 
 function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
@@ -151,13 +163,18 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
 /** 明文 JSON → 密文头文本；CBC 本身没有完整性，故另用 HMAC-SHA256 覆盖 iv 与密文 */
 export async function vaultEncrypt(plain: string): Promise<string> {
   await ensureCipherKey();
-  const iv: Uint8Array = (await cryptoFramework.createRandom().generateRandom(IV_BYTES)).data;
-  const properties: Array<huks.HuksParam> = cipherSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_ENCRYPT, iv);
-
-  const handle: huks.HuksSessionHandle = await huks.initSession(CIPHER_ALIAS, { properties: properties });
-  const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
-    { properties: properties, inData: toBytes(plain) });
-  const cipher: Uint8Array = output.outData as Uint8Array;
+  let iv: Uint8Array = new Uint8Array(0);
+  let cipher: Uint8Array = new Uint8Array(0);
+  try {
+    iv = (await cryptoFramework.createRandom().generateRandom(IV_BYTES)).data;
+    const properties: Array<huks.HuksParam> = cipherSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_ENCRYPT, iv);
+    const handle: huks.HuksSessionHandle = await huks.initSession(CIPHER_ALIAS, { properties: properties });
+    const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
+      { properties: properties, inData: toBytes(plain) });
+    cipher = output.outData as Uint8Array;
+  } catch (e) {
+    throw new Error(`vault encrypt failed: ${e}`);
+  }
   const mac: Uint8Array = await macOf(concat(iv, cipher));
 
   const file: VaultFile = {
@@ -185,8 +202,14 @@ export async function vaultDecrypt(text: string): Promise<string> {
   }
 
   const properties: Array<huks.HuksParam> = cipherSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_DECRYPT, iv);
-  const handle: huks.HuksSessionHandle = await huks.initSession(CIPHER_ALIAS, { properties: properties });
-  const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
-    { properties: properties, inData: cipher });
-  return toText(output.outData as Uint8Array);
+  let plain: Uint8Array = new Uint8Array(0);
+  try {
+    const handle: huks.HuksSessionHandle = await huks.initSession(CIPHER_ALIAS, { properties: properties });
+    const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
+      { properties: properties, inData: cipher });
+    plain = output.outData as Uint8Array;
+  } catch (e) {
+    throw new Error(`vault decrypt failed: ${e}`);
+  }
+  return toText(plain);
 }

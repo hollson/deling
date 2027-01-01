@@ -118,19 +118,34 @@ async function deriveKey(passphrase: string, salt: Uint8Array, iterations: numbe
     iterations: iterations,
     keySize: BackupFormat.KeyBytes
   };
-  const secret: cryptoFramework.DataBlob = await cryptoFramework.createKdf(BackupFormat.KdfAlg).generateSecret(spec);
+  let secret: cryptoFramework.DataBlob = { data: new Uint8Array(0) };
+  try {
+    secret = await cryptoFramework.createKdf(BackupFormat.KdfAlg).generateSecret(spec);
+  } catch (e) {
+    throw new Error(`backup key derive failed: ${e}`);
+  }
   return secret.data;
 }
 
 async function aesKey(keyBytes: Uint8Array): Promise<cryptoFramework.SymKey> {
-  return cryptoFramework.createSymKeyGenerator("AES256").convertKey({ data: keyBytes });
+  try {
+    return await cryptoFramework.createSymKeyGenerator("AES256").convertKey({ data: keyBytes });
+  } catch (e) {
+    throw new Error(`backup aes key failed: ${e}`);
+  }
 }
 
 /** 明文 JSON → 加密备份 JSON 文本 */
 export async function encryptBackup(plainJson: string, passphrase: string): Promise<string> {
-  const random: cryptoFramework.Random = cryptoFramework.createRandom();
-  const salt: Uint8Array = (await random.generateRandom(BackupFormat.SaltBytes)).data;
-  const iv: Uint8Array = (await random.generateRandom(BackupFormat.IvBytes)).data;
+  let salt: Uint8Array = new Uint8Array(0);
+  let iv: Uint8Array = new Uint8Array(0);
+  try {
+    const random: cryptoFramework.Random = cryptoFramework.createRandom();
+    salt = (await random.generateRandom(BackupFormat.SaltBytes)).data;
+    iv = (await random.generateRandom(BackupFormat.IvBytes)).data;
+  } catch (e) {
+    throw new Error(`backup random failed: ${e}`);
+  }
   const saltB64: string = toBase64(salt);
   const ivB64: string = toBase64(iv);
 
@@ -144,9 +159,14 @@ export async function encryptBackup(plainJson: string, passphrase: string): Prom
     authTag: { data: new Uint8Array(BackupFormat.TagBytes) }
   };
 
-  const cipher: cryptoFramework.Cipher = cryptoFramework.createCipher(BackupFormat.CipherAlg);
-  await cipher.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, key, params);
-  const output: Uint8Array = (await cipher.doFinal({ data: toBytes(plainJson) })).data;
+  let output: Uint8Array = new Uint8Array(0);
+  try {
+    const cipher: cryptoFramework.Cipher = cryptoFramework.createCipher(BackupFormat.CipherAlg);
+    await cipher.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, key, params);
+    output = (await cipher.doFinal({ data: toBytes(plainJson) })).data;
+  } catch (e) {
+    throw new Error(`backup encrypt failed: ${e}`);
+  }
   const bodyLength: number = output.length - BackupFormat.TagBytes;
 
   const file: BackupFile = {
@@ -191,8 +211,13 @@ export async function decryptBackup(text: string, passphrase: string): Promise<s
     authTag: { data: tag }
   };
 
-  const cipher: cryptoFramework.Cipher = cryptoFramework.createCipher(BackupFormat.CipherAlg);
-  await cipher.init(cryptoFramework.CryptoMode.DECRYPT_MODE, key, params);
-  const output: Uint8Array = (await cipher.doFinal({ data: body })).data;
+  let output: Uint8Array = new Uint8Array(0);
+  try {
+    const cipher: cryptoFramework.Cipher = cryptoFramework.createCipher(BackupFormat.CipherAlg);
+    await cipher.init(cryptoFramework.CryptoMode.DECRYPT_MODE, key, params);
+    output = (await cipher.doFinal({ data: body })).data;
+  } catch (e) {
+    throw new Error(`backup decrypt failed: ${e}`);
+  }
   return toText(output);
 }

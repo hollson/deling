@@ -7,46 +7,6 @@
     {
       "name": "TOTPView_ListItem_Progress_end",
       "value": "#87B8E6"
-    },
-    {
-      "name": "pageBackground",
-      "value": "#F7F8FA"
-    },
-    {
-      "name": "brandPrimary",
-      "value": "#0A6FD8"
-    },
-    {
-      "name": "primaryText",
-      "value": "#1F2329"
-    },
-    {
-      "name": "secondaryText",
-      "value": "#6B7280"
-    },
-    {
-      "name": "tertiaryText",
-      "value": "#9AA0A6"
-    },
-    {
-      "name": "fieldBackground",
-      "value": "#F1F3F5"
-    },
-    {
-      "name": "divider",
-      "value": "#E8EAEE"
-    },
-    {
-      "name": "warning",
-      "value": "#E84026"
-    },
-    {
-      "name": "placeholder",
-      "value": "#BFBFBF"
-    },
-    {
-      "name": "dialogMask",
-      "value": "#66000000"
     }
   ]
 }
