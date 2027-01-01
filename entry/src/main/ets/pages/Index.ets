@@ -216,12 +216,8 @@ struct Index {
           TopBarIconButton({
             icon: $r('sys.symbol.xmark'),
             onTap: () => {
-              // 有关键字先清空；已为空则退出搜索栏
-              if (this.searchKeyword.length > 0) {
-                this.searchKeyword = "";
-              } else {
-                this.exitSearch();
-              }
+              // 清空并退出搜索，一步回列表
+              this.exitSearch();
             }
           })
         }
