@@ -28,6 +28,7 @@ const TAG: string = "TotpCodeView";
 export struct TotpCodeView {
   @Prop item: ISecretItem;
   @Link code: string;
+  onShowNextChange: (show: boolean) => void = () => {};
   @State nextCode: string = "";
   // 详情页是否预显示下一组，设置项默认开启
   @State showNextCode: boolean = true;
@@ -97,6 +98,7 @@ export struct TotpCodeView {
   aboutToAppear(): void {
     this.settings.getBool(SettingsKeys.SHOW_NEXT_CODE, true).then((value: boolean) => {
       this.showNextCode = value;
+      this.onShowNextChange(value);
       this.generate();
     }).catch((e: BusinessError) => {
       this.logger.error(Constants.DOMAIN, TAG, "read showNextCode fatal: %{public}s", String(e));

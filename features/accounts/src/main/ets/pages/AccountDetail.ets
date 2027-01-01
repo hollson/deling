@@ -69,6 +69,7 @@ export struct AccountDetail {
 
   @State code: string = "";
   @State showQr: boolean = false;
+  @State showNextCode: boolean = true;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
@@ -247,39 +248,49 @@ export struct AccountDetail {
         Column() {
           Scroll() {
             Column({ space: 18 }) {
-              // 上半：信息块内部固定间距 20，SpaceBetween 只落在码区与按钮之间，按钮始终沉底
+              // 上半：卡片高 310 固定（下半不变）；仅验证码区自适应：开启下一组时头部下 20 / 码区下 50，
+              // 关闭时主码在头部与按钮之间垂直居中，避免留下空洞
               Column() {
-                Column({ space: 20 }) {
-                  Row() {
-                    BrandAvatar({ label: this.brandLabel(), avatarSize: AVATAR_SIZE })
+                Row() {
+                  BrandAvatar({ label: this.brandLabel(), avatarSize: AVATAR_SIZE })
 
-                    Column() {
-                      Text(this.brandLabel())
-                        .fontSize($r('app.float.fontTitle'))
-                        .fontWeight(FontWeight.Medium)
-                        .fontColor($r('app.color.primaryText'))
+                  Column() {
+                    Text(this.brandLabel())
+                      .fontSize($r('app.float.fontTitle'))
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor($r('app.color.primaryText'))
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+                    if (this.item.account.length > 0) {
+                      Text(this.item.account)
+                        .fontSize($r('app.float.fontCaption'))
+                        .fontColor($r('app.color.secondaryText'))
                         .maxLines(1)
                         .textOverflow({ overflow: TextOverflow.Ellipsis })
-
-                      if (this.item.account.length > 0) {
-                        Text(this.item.account)
-                          .fontSize($r('app.float.fontCaption'))
-                          .fontColor($r('app.color.secondaryText'))
-                          .maxLines(1)
-                          .textOverflow({ overflow: TextOverflow.Ellipsis })
-                          .margin({ top: 2 })
-                      }
+                        .margin({ top: 2 })
                     }
-                    .layoutWeight(1)
-                    .alignItems(HorizontalAlign.Start)
-                    .margin({ left: 12 })
                   }
-                  .width("100%")
-                  .alignItems(VerticalAlign.Center)
-
-                  TotpCodeView({ item: this.item, code: this.code })
+                  .layoutWeight(1)
+                  .alignItems(HorizontalAlign.Start)
+                  .margin({ left: 12 })
                 }
                 .width("100%")
+                .alignItems(VerticalAlign.Center)
+
+                Column() {
+                  TotpCodeView({
+                    item: this.item,
+                    code: this.code,
+                    onShowNextChange: (show: boolean) => {
+                      this.showNextCode = show;
+                    }
+                  })
+                }
+                .width("100%")
+                .layoutWeight(1)
+                .justifyContent(this.showNextCode ? FlexAlign.Start : FlexAlign.Center)
+                .padding({ top: this.showNextCode ? 20 : 0 })
 
                 AppButton({
                   label: $r('app.string.AccountDetail_copy'),
@@ -293,7 +304,6 @@ export struct AccountDetail {
               }
               .width("100%")
               .constraintSize({ minHeight: 310 })
-              .justifyContent(FlexAlign.SpaceBetween)
               .padding({ left: 18, right: 18, top: 24, bottom: 24 })
               .borderRadius($r('app.float.BorderRadius'))
               .backgroundColor(Color.White)

@@ -15,7 +15,7 @@
 .card{background:#fff;border-radius:16px;padding:2px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(16,30,50,.05)}
 .hero{
     background:#fff;border-radius:16px;margin-bottom:18px;padding:24px 18px;
-    min-height:310px;display:flex;flex-direction:column;justify-content:space-between;
+    min-height:310px;display:flex;flex-direction:column;
     box-shadow:0 1px 3px rgba(16,30,50,.05);
   }
 .hero-top{display:flex;align-items:center;gap:12px}
@@ -28,6 +28,9 @@
     overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
   }
 .brand-sub{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hero > :nth-child(2){margin-top:20px}
+.hero.no-next > :nth-child(2){margin-top:auto}
+.hero.no-next > .copy{margin-top:auto}
 .code-zone{display:flex;flex-direction:column;gap:20px}
 .code-row{display:flex;align-items:center;gap:12px}
 .code-plain{
@@ -69,7 +72,7 @@
 .next-meta::before{content:"";width:12px;height:14px;flex:0 0 12px}
 .next-arrow{width:12px;height:14px;flex:0 0 12px;display:block;color:var(--sub)}
 .copy{
-    width:100%;height:48px;border-radius:24px;background:var(--brand);
+    width:100%;height:48px;border-radius:24px;background:var(--brand);margin-top:auto;
     color:#fff;font-size:15px;font-weight:500;letter-spacing:.05em;
     display:flex;align-items:center;justify-content:center;
   }
@@ -230,7 +233,7 @@
           <li>主码 <em>42 号逐位滚轮</em>；下一组为 <em>24 号灰阶渐变字</em>（8 位 20，自下而上浅灰 #9AA0A6 → 深灰 #4B5563），码后配灰色向上小箭头，仅展示不可点按。</li>
           <li>环 <em>44 / 4</em> 与列表规格一致，仅承担倒计时；复制按钮位于卡片底部，便于单手操作。</li>
           <li>复制成功仅提示一条 <em>2 秒轻提示</em>「验证码已复制」，按钮不变色、不复位动画；底部按钮只复制当前码。</li>
-          <li>上半区最小高 <em>310</em>，关闭「下一组」时高度不收缩，切换设置时按钮不位移。</li>
+          <li>上半区卡片高 <em>310</em> 固定（下方信息行不变位）；关闭「下一组」时仅验证码区自适应：主码在品牌行与复制按钮之间垂直居中，不留空洞。</li>
         </ul>
       </div>
     </div>
@@ -255,7 +258,7 @@
           </div>
 
           <div class="screen">
-            <div class="hero">
+            <div class="hero no-next">
               <div class="hero-top">
                 <div class="avatar-l"></div>
                 <div class="brand-text">
@@ -296,7 +299,7 @@
         <ul>
           <li>标题留空时该行<em>回落显示发行方</em>，与其他字段同为 15 Medium 主色，不单独灰显。</li>
           <li>最后 5 秒环与秒数同时转红，<em>弧长仅剩一截</em>；验证码本身始终为品牌蓝。</li>
-          <li>关闭「显示下一组」后上半区仍保持 <em>310 高</em>，复制按钮位置不变。</li>
+          <li>关闭「显示下一组」后卡片仍保持 <em>310 高</em>，仅验证码区自适应，主码居中于品牌行与按钮之间，不留空白断层。</li>
         </ul>
       </div>
     </div>
@@ -391,7 +394,7 @@
           </div>
 
           <div class="screen" style="padding:0">
-            <div class="hero" style="margin:16px">
+            <div class="hero no-next" style="margin:16px">
               <div class="hero-top"><div class="avatar-l"></div><div class="brand-text"><div class="hero-name">Google</div></div></div>
               <div class="code-row"><div class="code-plain">558 031</div><div class="ring"><i>17</i></div></div>
               <div class="copy">复制验证码</div>
@@ -651,9 +654,9 @@
           <tr><td class="k">发行方 / 账号</td><td>17 号 Medium / 12 号次级文字</td><td>发行方必显，空则回落；账号为空时不占位</td></tr>
           <tr><td class="k">主验证码</td><td>42 号 / Semibold / 品牌蓝</td><td>逐位滚轮槽 27×50；6 位三三分段、8 位 36 / 槽 24×46</td></tr>
           <tr><td class="k">倒计时环</td><td>44 · 环宽 4 · 秒数 13</td><td>与列表条目里的环同一规格，渐变与尾段判据共用</td></tr>
-          <tr><td class="k">下一组</td><td>码 24 号 Regular 自下而上浅灰 #9AA0A6 → 深灰 #4B5563 渐变（8 位 20）+ 码后 ↑ 箭头（次级灰 #6B7280）</td><td>无文字标签、无复制图标；码后 12 号 ↑ 指向当前码表接替（纯装饰、无热区）；仅展示不可点按，底部按钮只复制当前码；关闭时不收缩上半区高度</td></tr>
+          <tr><td class="k">下一组</td><td>码 24 号 Regular 自下而上浅灰 #9AA0A6 → 深灰 #4B5563 渐变（8 位 20）+ 码后 ↑ 箭头（次级灰 #6B7280）</td><td>无文字标签、无复制图标；码后 12 号 ↑ 指向当前码表接替（纯装饰、无热区）；仅展示不可点按，底部按钮只复制当前码；关闭时验证码区自适应，主码在品牌行与按钮间居中，不留空白</td></tr>
           <tr><td class="k">切换动效</td><td>仅变化位同步上滚 · 240 毫秒</td><td>无逐位延迟、结束不回弹；未变位不动</td></tr>
-          <tr><td class="k">上半区卡片</td><td>最小高 310 · 内边距 24/18 · 固定间距 20</td><td>不以两端对齐摊开空白；复制按钮始终沉底于拇指可达区</td></tr>
+          <tr><td class="k">上半区卡片</td><td>高 310 固定 · 内边距 24/18 · 头部到码区 20 · 码区到按钮 50（关闭下一组时码区居中）</td><td>下半信息行位置不变；关闭下一组仅验证码区自适应，不留空洞</td></tr>
           <tr><td class="k">复制按钮</td><td>高 48 · 圆角 24 · 15 Medium</td><td>页面唯一复制入口，只复制当前码；下一组不提供复制</td></tr>
           <tr><td class="k">信息行</td><td>标签 14 次级 / 值 15 主色 Medium</td><td>行上下内边距 16、卡内左右 18、卡间距 18，行间 .5px</td></tr>
           <tr><td class="k">备注卡</td><td>标签 14 / 正文 15 · 行高 26 · 内边距 18</td><td>独立成卡，完整展示（上限 200 字），空时显示「暂无」</td></tr>
@@ -691,7 +694,7 @@
         <span class="n">01</span>
         <div>
           <h4>留白与视觉权重共同分配空间</h4>
-          <p>上半区维持 <b>310 最小高</b>、块间距固定 20，余量留在卡片上下；关闭「下一组」时高度不收缩，<b>复制按钮始终位于拇指可达区</b>，切换设置不产生位移。视觉上以 56 头像、42 主码与 24 灰阶渐变下一组充实版面，不堆叠说明文字。</p>
+          <p>上半区卡片维持 <b>310 固定高</b>（下方信息行位置不变），头部到码区固定 20、码区到复制按钮 50；关闭「下一组」时只让<b>验证码区自适应</b>，主码在品牌行与按钮之间垂直居中，不会在码区下方留下空洞。视觉上以 56 头像、42 主码与 24 灰阶渐变下一组充实版面，不堆叠说明文字。</p>
         </div>
       </div>
       <div class="note">
