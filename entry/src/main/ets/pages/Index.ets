@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Hollson
+ * Copyright (c) 2026 Hollson
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,13 +34,13 @@ import {
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Constants } from '../common/Constants';
 import { UserAuthView } from '../components/UserAuthView';
-import { TopBarIconButton, AddMethodDialog } from "ui"
-const TAG: string = "Index"
+import { TopBarIconButton, AddMethodDialog } from "ui";
+const TAG: string = "Index";
 
 // 身份认证宽限时长：离开应用不超过 30 秒回来免重复认证
 const AUTH_GRACE_MS: number = 30 * 1000;
 
-// 开发者模式彩蛋：设置页标题栏连点 7 次切换，本组总时长窗口 3 秒
+// 开发者模式彩蛋
 const DEV_TAP_TARGET: number = 7;
 const DEV_TAP_WINDOW: number = 3000;
 
@@ -49,7 +49,7 @@ const storage = new LocalStorage();
 @Entry(storage)
 @Component
 struct Index {
-  @Provide("pathStack") pathStack: NavPathStack = new NavPathStack();;
+  @Provide("pathStack") pathStack: NavPathStack = new NavPathStack();
   @LocalStorageLink("login") login: boolean = false;
   @LocalStorageLink("hasKey") hasKey: boolean = false;
   // 离开前台时刻，用于按离开时长判断是否免验证
@@ -58,7 +58,6 @@ struct Index {
   // 仓库变更广播：订阅只留在本页一份，各页面用 @Watch 响应
   @LocalStorageLink("dataVersion") dataVersion: number = 0;
 
-  // 开发者模式彩蛋连点计数
   private devTapCount: number = 0;
   private devGroupStartTime: number = 0;
   @LocalStorageLink("tabIndex") currentIndex: number = 0;
@@ -67,7 +66,6 @@ struct Index {
   private searchFocusPending: boolean = false;
   @State searchKeyword: string = "";
   @State showOnboarding: boolean = false;
-  // 添加方式选择弹窗
   dialogControllerList: CustomDialogController = new CustomDialogController({
     builder: AddMethodDialog({
       title: $r('app.string.EntrySelect_title'),
@@ -82,7 +80,6 @@ struct Index {
     maskColor: $r('app.color.dialogMask'),
   })
 
-  // 初始化必要数据
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
   private logger: Logger = new Logger();
   private store: SecretStore = SecretStore.get(this.context);
@@ -107,7 +104,7 @@ struct Index {
       this.hasKey = all.some((item: ISecretItem) => item.type === "normal");
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "refreshHasKey fatal: %{public}s", String(e));
-      // 解不开的数据已无恢复价值，归档坏文件后按空库继续，不给用户做技术选择题
+      // 解不开的数据已无恢复价值：归档坏文件后按空库继续，不向用户暴露恢复选项
       if (this.store.isUnreadable()) {
         try {
           await this.store.rebuildAfterFailure();
@@ -118,7 +115,6 @@ struct Index {
     }
   }
 
-  // 退出搜索态，清空关键字，回到主页导航栏
   private exitSearch(): void {
     this.isSearching = false;
     this.searchFocusPending = false;
@@ -150,7 +146,6 @@ struct Index {
     }
   }
 
-  // 标题栏
   @Builder
   Title() {
     Row() {
@@ -250,7 +245,6 @@ struct Index {
     .justifyContent(FlexAlign.End)
   };
 
-  // 导航栏
   private tabsController: TabsController = new TabsController()
 
   private addTOTPKeyByInput(): void {
@@ -267,7 +261,7 @@ struct Index {
   private async addTOTPKeyByScan(): Promise<void> {
     try {
       const scanned = await CatchSecretByScan(this.context);
-      // 扫码页直接退出算取消，什么都不提示
+      // 扫码页直接退出视为取消，静默返回
       if (!scanned) {
         return;
       }
@@ -339,6 +333,7 @@ struct Index {
       const authTitle: string = getStringSafe(this.context, $r('app.string.UserAuth_title'));
       const pinOnly: boolean = await this.settings.getBool(SettingsKeys.PIN_UNLOCK, true);
       UserAuth(authTitle, this.context, pinOnly).then((result) => {
+        // 12500000 为系统认证成功码，其余为失败或取消
         if (result === 12500000) {
           this.enterApp();
         } else {
@@ -362,7 +357,6 @@ struct Index {
     this.startAuth();
   }
 
-  // 生命周期函数
   async onPageShow(): Promise<void> {
     const confirmed: boolean = await this.settings.getBool(SettingsKeys.DISCLAIMER_CONFIRMED, false);
     this.showOnboarding = !confirmed;
@@ -372,7 +366,6 @@ struct Index {
 
     this.developerModeOn = await this.settings.getBool(SettingsKeys.DEVELOPER_MODE, false);
 
-    // 校验是否已有账号数据
     await this.refreshHasKey();
   }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Hollson
+ * Copyright (c) 2026 Hollson
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,13 +20,9 @@ import { LegalDocView } from "settings";
 
 /**
  * 首启引导：三页一特性（开源 / 免费 / 安全），左右滑动切换。
- * 版面上下分区：上半是海报区（含 44vp 状态栏，首两页 392vp、安全页 380vp），只放大元素与页名；
- * 下半是白底信息区，放卖点、进度点与操作。
- * 页名三页同位置，收在海报下部居中：中文大字第二字半透明，下一行等宽英文。
- * 三页右上角统一「跳过」胶囊，前两页另有进度点，末页才出条款与主按钮，避免一路按「下一步」。
- * 图形全部用容器、圆角、渐变与路径拼成，不引位图：省体积，换密度也不糊边。
- * 隐私声明与用户协议在本页上滑面板打开——本组件挂在 Navigation 之外，推路由没有容器承接。
- * 三页海报均为蓝色底，状态栏图标始终浅色；进入应用后换回深色。
+ * 版面上下分区：上半海报区只放视觉，下半白底信息区放卖点、进度点与操作。
+ * 图形全部用容器、圆角、渐变与路径拼成，不引位图：省体积，换屏幕密度也不糊边。
+ * 隐私声明与用户协议走本页上滑面板：本组件挂在 Navigation 之外，推路由没有容器承接。
  */
 @Component
 export struct OnboardingView {
@@ -45,7 +41,7 @@ export struct OnboardingView {
   private readonly posterGradient: Array<[ResourceColor, number]> = [
     ['#0B5DA8', 0.0], [$r('app.color.brandPrimary'), 0.46], ['#3E93DC', 1.0]
   ];
-  // 与一、三页同角度、同色系：仍是三页里最亮的一页，但去掉接近粉白的浅端，避免失衡
+  // 二页渐变最亮，但与一、三页同角度同色系，去掉接近粉白的浅端以免失衡
   private readonly freeGradient: Array<[ResourceColor, number]> = [
     ['#6DBBF0', 0.0], ['#3692DF', 0.46], ['#1572C4', 1.0]
   ];
@@ -85,8 +81,8 @@ export struct OnboardingView {
     this.onConfirm();
   }
 
-  // 右上角半透明胶囊：相对安全区顶部 14vp（外层已 expandSafeArea，不再叠加状态栏高度）
-  // 前两页跳到末页；末页不再给跳过，同意条款只能走「同意并继续」，两个出口并存会互相打架
+  // 右上角半透明胶囊，相对安全区顶部定位（外层已 expandSafeArea，不再叠加状态栏高度）
+  // 前两页跳到末页；末页不再给跳过，同意条款只能走「同意并继续」，避免双出口语义冲突
   @Builder
   private skipText() {
     Text($r('app.string.Onboarding_skip'))
@@ -311,7 +307,7 @@ export struct OnboardingView {
         this.ring(372, '#1CFFFFFF', -8)
         this.ring(290, '#1CFFFFFF', -8)
 
-        // 主图整体上移，把海报下部的页名位置让出来
+        // 主图整体上移，为海报下部的页名让位
         Column() {
           this.codeWindow()
 
@@ -494,7 +490,7 @@ export struct OnboardingView {
           .hitTestBehavior(HitTestMode.None)
 
         Column({ space: 11 }) {
-          // 6 位遮罩码：每格一个白点，密钥不外露
+          // 6 位遮罩：每格一个白点，不显示真实密钥
           Row({ space: 5 }) {
             ForEach([0, 1, 2, 3, 4, 5], (index: number) => {
               Column() {
@@ -570,7 +566,7 @@ export struct OnboardingView {
 
         Blank()
 
-        // 底部操作区自带 26 左右留白，避免与 copyBlock 的 32 内边距叠加导致标题偏右
+        // 底部操作区自带留白，避免与 copyBlock 内边距叠加导致标题偏右
         Column() {
           Text() {
             Span($r('app.string.Onboarding_terms_prefix'))
@@ -591,7 +587,7 @@ export struct OnboardingView {
           .width('100%')
           .margin({ bottom: 18 })
 
-          // 主按钮不铺满信息区，留出左右呼吸空间
+          // 主按钮不铺满信息区，两侧留白
           Column() {
             AppButton({
               label: $r('app.string.Onboarding_accept'),
@@ -656,7 +652,7 @@ export struct OnboardingView {
     .backgroundColor($r('app.color.background'))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .bindSheet($$this.showLegal, this.legalSheet(), {
-      // 默认 86% 而非半屏：协议正文很长，矮首档要滑好几屏才见正文；上滑仍可到近全屏
+      // 默认 86% 而非半屏：正文较长，过矮的首档需多次滚动；上滑仍可近全屏
       detents: ['86%', SheetSize.LARGE],
       showClose: true,
       dragBar: true,

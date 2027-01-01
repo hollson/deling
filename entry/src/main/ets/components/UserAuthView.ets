@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Hollson
+ * Copyright (c) 2026 Hollson
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,6 +39,7 @@ export struct UserAuthView {
     settings.getBool(SettingsKeys.PIN_UNLOCK, true).then((pinOnly: boolean) => {
       UserAuth(authTitle, hostContext, pinOnly).then((result) => {
         this.authenticating = false;
+        // 12500000 为系统认证成功码，其余为失败或取消
         if (result === 12500000) {
           this.login = true
         }
@@ -52,7 +53,6 @@ export struct UserAuthView {
 
   build() {
     Column() {
-      // 品牌区独占上半：logo 与标语放在上部视觉舒适区
       Column() {
         Image($r("app.media.app_icon_startwindow"))
           .width(LOGO_SIZE)
@@ -68,7 +68,7 @@ export struct UserAuthView {
       .justifyContent(FlexAlign.Center)
       .alignItems(HorizontalAlign.Center)
 
-      // 唯一主按钮：胶囊、CTA 封顶宽，落在屏幕下方拇指可及区
+      // 唯一主按钮，落在屏幕下方拇指可及区
       Column() {
         AppButton({
           label: $r('app.string.UserAuthView_button'),
