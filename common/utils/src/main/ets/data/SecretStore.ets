@@ -393,13 +393,14 @@ export class SecretStore {
   async importItems(rawJson: string): Promise<ImportResult> {
     // 校验与规范化是纯函数（SecretModel），落库编排与单次落盘留在仓库保证原子性
     const rows: Record<string, Object>[] = parseImportRows(rawJson);
+    const items: ISecretItem[] = rows.map((row: Record<string, Object>) => normalizeItem(row));
     const result: ImportResult = { added: 0, updated: 0 };
     await this.mutate((draft: ISecretItem[]) => {
       // 上限按净新增计数：已有条目的更新不占额度，超出即整份拒绝，不会写进一半
       const existing: Set<string> = new Set(draft.map((it: ISecretItem) => normalizeSecret(it.secret)));
       const newKeys: Set<string> = new Set<string>();
-      rows.forEach((row: Record<string, Object>) => {
-        const key: string = normalizeSecret(normalizeItem(row).secret);
+      items.forEach((item: ISecretItem) => {
+        const key: string = normalizeSecret(item.secret);
         if (!existing.has(key)) {
           newKeys.add(key);
         }
@@ -407,8 +408,7 @@ export class SecretStore {
       if (draft.length + newKeys.size > SecretStore.MaxItems) {
         throw new Error("limit reached");
       }
-      rows.forEach((row: Record<string, Object>) => {
-        const item: ISecretItem = normalizeItem(row);
+      items.forEach((item: ISecretItem) => {
         const target: string = normalizeSecret(item.secret);
         const index: number = draft.findIndex((it: ISecretItem) => normalizeSecret(it.secret) === target);
         if (index >= 0) {

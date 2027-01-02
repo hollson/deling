@@ -28,6 +28,7 @@ export interface RichLine {
 }
 
 // [标签](地址)：界面只显示标签，地址藏在跳转里，避免把长网址摊在正文里
+// shortcut: 每行只解析第一个链接，同一行出现第二个会原样露出 [b](u2)，目前文案不这样写
 const MD_LINK_RE: RegExp = /\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/;
 const EMAIL_RE: RegExp = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const URL_RE: RegExp = /https?:\/\/[^\s，。；]+/;

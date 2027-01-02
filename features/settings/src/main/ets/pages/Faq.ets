@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-import { BackButton } from "ui";
 import { FaqDocView } from "../components/FaqDocView";
+import { DocNavTitle } from "../components/DocNavTitle";
 
 const TAG: string = "Faq";
 
@@ -30,21 +30,7 @@ struct Faq {
 
   @Builder
   NavTitle(title: Resource) {
-    Row() {
-      BackButton({ onBack: () => this.pathStack.pop() })
-
-      Text(title)
-        .fontSize($r('app.float.NavTitle_fontSize'))
-        .fontWeight(FontWeight.Medium)
-        .fontColor(Color.White)
-        .maxLines(1)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .margin({ left: 4 })
-    }
-    .height("100%")
-    .layoutWeight(1)
-    .margin({ left: 8 })
-    .justifyContent(FlexAlign.Start)
+    DocNavTitle({ title: title })
   }
 
   build() {

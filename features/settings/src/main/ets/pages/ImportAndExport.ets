@@ -230,8 +230,10 @@ struct ImportAndExport {
       return false;
     }
     this.pendingEncrypted = "";
-    // 解密与入库合并进同一个确认回调：弹窗等待态覆盖全程，成功后由弹窗自行关闭
-    return this.applyImport(plain.trim());
+    // 入库被拒（上限/格式）时 toast 已提示，同文件同口令重试无意义：一律关闭弹窗，
+    // 返回 false 会让弹窗误显「口令错误」
+    await this.applyImport(plain.trim());
+    return true;
   }
 
   /** 合并入库：格式非法整份拒绝，成功即提示并回首页列表，由 dataVersion 广播刷新；返回是否成功 */
