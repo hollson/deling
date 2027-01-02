@@ -33,6 +33,22 @@
       }
     },
     {
+      "name": "ThirdPartyNotices",
+      "pageSourceFile": "src/main/ets/pages/ThirdPartyNotices.ets",
+      "buildFunction": "ThirdPartyNoticesBuilder",
+      "data": {
+        "description": "This is ThirdPartyNotices"
+      }
+    },
+    {
+      "name": "Faq",
+      "pageSourceFile": "src/main/ets/pages/Faq.ets",
+      "buildFunction": "FaqBuilder",
+      "data": {
+        "description": "This is Faq"
+      }
+    },
+    {
       "name": "Reward",
       "pageSourceFile": "src/main/ets/pages/Reward.ets",
       "buildFunction": "RewardBuilder",

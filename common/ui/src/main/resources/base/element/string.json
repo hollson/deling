@@ -77,8 +77,12 @@
       "value": "程序异常"
     },
     {
-      "name": "Auth_needScreenLock",
-      "value": "请先为手机设置锁屏密码"
+      "name": "Passphrase_busy",
+      "value": "正在导入…"
+    },
+    {
+      "name": "Toast_codeFormat",
+      "value": "（{0}）"
     }
   ]
 }

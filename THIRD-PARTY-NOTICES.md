@@ -1,24 +1,25 @@
-# 第三方素材归属声明
+# Third-Party Notices
 
-本项目源码以 [Apache-2.0 License](LICENSE) 开源。仓库与应用内另有部分素材来自第三方，其许可与归属如下，不受 Apache-2.0 覆盖。
+The source code of this project is released under the [Apache-2.0 License](LICENSE). The licenses and attribution of the third-party assets listed below are not covered by that license.
 
-## 账号品牌图标
+## 1. Icon Assets and Licenses
 
-账号列表与详情页展示的品牌标识，来自以下开源图标集，统一归一化为 96×96 透明底 PNG 后打包进应用：
+Service icons in the account list and the detail page come from these open-source icon sets:
 
-| 图标集 | 许可 | 要求 |
-| --- | --- | --- |
-| [simple-icons](https://simpleicons.org) | CC0 1.0 | 无需署名 |
-| [Font Awesome Free](https://fontawesome.com) | CC BY 4.0 | 需署名 |
+1. [simple-icons](https://simpleicons.org), CC0 1.0, no attribution required
+2. [Font Awesome Free](https://fontawesome.com/license/free), CC BY 4.0, attribution required; icon copyright belongs to the Font Awesome project
 
-Font Awesome Free 图标版权归 Font Awesome 项目所有，许可证全文见 <https://fontawesome.com/license/free>。
+## 2. Trademarks
 
-## 商标说明
+1. The icons and service names above are trademarks of their respective owners.
+2. The project uses them on screen only to identify a service (for example Google, Microsoft), and implies no affiliation, sponsorship or endorsement.
+3. Services without an icon use a brand-colored block with the initial letter.
 
-上述图标及其对应的品牌名称，商标权归各自权利人所有。本项目仅在界面上将其用于识别对应的服务方（如 Google、Microsoft、Apple、GitHub、PayPal），不代表任何关联、赞助或背书关系。
+## 3. System Capabilities and Own Assets
 
-未收录的服务不使用第三方图标，以品牌色块加名称首字母兜底。
+1. QR scanning, biometric verification, file selection, system sharing and clipboard access are provided by the system under its service terms, and are not third-party assets of the project.
+2. The application name, app icon and interface design are the project's own assets.
 
-## 其他
+## 4. Contact
 
-应用图标与界面设计稿为项目自有素材，不包含第三方内容。
+Email: hollson@qq.com

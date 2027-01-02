@@ -77,8 +77,12 @@
       "value": "Unexpected error"
     },
     {
-      "name": "Auth_needScreenLock",
-      "value": "Set a screen lock password first"
+      "name": "Passphrase_busy",
+      "value": "Importing…"
+    },
+    {
+      "name": "Toast_codeFormat",
+      "value": " ({0})"
     }
   ]
 }

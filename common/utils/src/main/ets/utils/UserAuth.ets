@@ -16,9 +16,11 @@
 
 import { userAuth } from '@kit.UserAuthenticationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { UIContext } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { util } from '@kit.ArkTS';
 import { Constants } from "../common/Constants";
+import { showToastSafe } from './UiSafe';
 
 const TAG: string = "UserAuth";
 
@@ -38,6 +40,13 @@ export function isNoCredentialError(e: Object | undefined): boolean {
   return e !== undefined && (e as BusinessError).code === AUTH_NO_CREDENTIAL;
 }
 
+/** 无锁屏密码时提示引导设置；提示统一在这里发，调用方不再各自判码 */
+function showNeedScreenLock(ui?: UIContext): void {
+  if (ui) {
+    showToastSafe(ui, $r('app.string.Auth_needScreenLock'));
+  }
+}
+
 function generateChallenge(): Uint8Array {
   const hex: string = util.generateRandomUUID(false).replace(/-/g, '');
   const bytes = new Uint8Array(16);
@@ -52,9 +61,10 @@ function generateChallenge(): Uint8Array {
  * @param title 认证弹窗标题（由调用方传入已解析的字符串，避免工具模块引用业务资源）
  * @param uiContext 宿主 UI 上下文，传入后认证弹窗以应用模态展示
  * @param pinOnly 敏感或破坏性操作置 true，只接受锁屏密码：面容在手机已解锁时可被动通过
+ * @param ui 宿主 UIContext；传入后无锁屏密码的提示在本函数内统一弹出
  * @returns AUTH_SUCCESS 表示认证成功，其余为失败/取消码
  */
-export function UserAuth(title: string, uiContext?: Context, pinOnly: boolean = false): Promise<number> {
+export function UserAuth(title: string, uiContext?: Context, pinOnly: boolean = false, ui?: UIContext): Promise<number> {
   return new Promise<number>((resolve, reject) => {
     try {
       const authParam: userAuth.AuthParam = {
@@ -86,6 +96,9 @@ export function UserAuth(title: string, uiContext?: Context, pinOnly: boolean = 
           } catch (err) {
             hilog.warn(Constants.DOMAIN, TAG, "off('result') failed: %{public}s", String(err));
           }
+          if (isNoCredential(result.result)) {
+            showNeedScreenLock(ui);
+          }
           resolve(result.result);
         },
       });
@@ -93,6 +106,9 @@ export function UserAuth(title: string, uiContext?: Context, pinOnly: boolean = 
       userAuthInstance.start();
     } catch (e) {
       hilog.fatal(Constants.DOMAIN, TAG, "Authentication FATAL: %{public}s", String(e));
+      if (isNoCredentialError(e)) {
+        showNeedScreenLock(ui);
+      }
       reject(e);
     }
   });

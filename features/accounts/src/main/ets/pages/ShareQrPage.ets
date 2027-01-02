@@ -123,7 +123,7 @@ export struct ShareQrPage {
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "createBarcode failed: %{public}s", String(e));
       showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.QRCODE_GENERATE_FAILED);
-      this.pathStack.pop();
+      // 生成失败不弹栈：转场未完成就 pop 会闪烁，留在本页由返回键退出
     }
   }
 

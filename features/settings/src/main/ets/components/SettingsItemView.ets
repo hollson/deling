@@ -44,7 +44,7 @@ export struct SettingsItemView {
     [SettingsKeys.AUTH, SettingsKeys.PIN_UNLOCK, SettingsKeys.HIDE_CODE, SettingsKeys.SHOW_NEXT_CODE],
     ["language", SettingsKeys.BLOCK_SCREENSHOT, "reset"],
     ["importExport", "passwordVault"],
-    ["privacy", "agreement", "about"]
+    ["privacy", "agreement", "thirdParty", "faq", "about"]
   ];
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -171,6 +171,12 @@ export struct SettingsItemView {
         break;
       case "agreement":
         this.pushPage("UserAgreement");
+        break;
+      case "thirdParty":
+        this.pushPage("ThirdPartyNotices");
+        break;
+      case "faq":
+        this.pushPage("Faq");
         break;
     }
   }

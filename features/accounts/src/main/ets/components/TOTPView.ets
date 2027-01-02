@@ -125,6 +125,17 @@ export struct TOTPView {
             this.showDragHint();
           }
         })
+
+        // 尾部数量给滑到底的用户一个确定感；搜索时显示的是命中数
+        if (this.getFilteredList().length > 0) {
+          ListItem() {
+            Text($r('app.string.AccountList_total', this.getFilteredList().length))
+              .fontSize($r('app.float.fontCaption'))
+              .fontColor($r('app.color.secondaryText'))
+              .width('100%')
+              .textAlign(TextAlign.Center)
+          }
+        }
       }
       .transition(TransitionEffect.OPACITY.animation({ duration: Constants.ANIMATION_DURING }))
       .width(Constants.TOTPVIEW_LIST_SIZE)

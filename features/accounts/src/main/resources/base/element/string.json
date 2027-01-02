@@ -41,6 +41,10 @@
       "value": "长按条目可拖动排序"
     },
     {
+      "name": "AccountList_total",
+      "value": "--- 共 %d 个账号 ---"
+    },
+    {
       "name": "AccountDetail_copy",
       "value": "复制验证码"
     },

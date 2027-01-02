@@ -44,6 +44,14 @@
     "symbol": "sys.symbol.key_shield"
   },
   {
+    "key": "thirdParty",
+    "symbol": "sys.symbol.doc_text"
+  },
+  {
+    "key": "faq",
+    "symbol": "sys.symbol.questionmark_circle"
+  },
+  {
     "key": "about",
     "symbol": "sys.symbol.info_circle"
   }

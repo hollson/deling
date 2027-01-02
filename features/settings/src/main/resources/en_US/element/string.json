@@ -314,7 +314,7 @@
     },
     {
       "name": "Settings_passwordVault_content",
-      "value": "Open system vault: Settings > Privacy & security"
+      "value": "Open HarmonyOS system vault: Settings > Privacy & security"
     },
     {
       "name": "Settings_passwordVault_unavailable",
@@ -327,6 +327,38 @@
     {
       "name": "ImportAndExport_invalidFile",
       "value": "Not a valid backup file"
+    },
+    {
+      "name": "ThirdParty_title",
+      "value": "Third-party notices"
+    },
+    {
+      "name": "ThirdParty_body",
+      "value": "Deling Authenticator Third-Party Notices\nDeling Authenticator (hereinafter \"the app\") is open-sourced under the Apache-2.0 License. This notice covers the third-party assets used by the app and their attribution, which that license does not cover.\nI. Icon Assets and Licenses\nService icons in the account list and the detail page come from these open-source icon sets:\n1. [simple-icons](https://simpleicons.org), CC0 1.0, no attribution required\n2. [Font Awesome Free](https://fontawesome.com/license/free), CC BY 4.0, attribution required; icon copyright belongs to the Font Awesome project\nII. Trademarks\n1. The icons and service names above are trademarks of their respective owners.\n2. The app uses them on screen only to identify a service (for example Google, Microsoft), and implies no affiliation, sponsorship or endorsement.\n3. Services without an icon use a brand-colored block with the initial letter.\nIII. System Capabilities and Own Assets\n1. QR scanning, biometric verification, file selection, system sharing and clipboard access are provided by the system under its service terms and are not third-party assets of the app.\n2. The app name, app icon and interface design are the project's own assets.\nIV. Contact\nThis notice is updated with the assets it references and published in the app.\nEmail: hollson@qq.com"
+    },
+    {
+      "name": "Settings_thirdParty_title",
+      "value": "Third-party notices"
+    },
+    {
+      "name": "Settings_thirdParty_content",
+      "value": "Icon credits, trademarks and system capabilities"
+    },
+    {
+      "name": "Faq_title",
+      "value": "FAQ"
+    },
+    {
+      "name": "Faq_body",
+      "value": "Frequently Asked Questions\nI. Accounts\n**What is two-factor authentication (2FA)?**\n2FA adds a second check to your account: when you sign in, you enter a one-time code in addition to your password. Many services offer it, such as Google and GitHub; whether to enable it is up to you, and once it is on your account is harder to break into. This app generates that code.\n**How do I add an account?**\nSign in to the account you want to protect (Google or GitHub, for example); two-factor authentication (2FA) is usually under Settings or Security. When you turn it on, the service shows a QR code or a secret key: scan the code with this app or enter the key manually, then type the code shown in the app on the service's page to confirm. Most services explain these steps on their website. Keep the default parameters; a few services need different ones, which you can adjust while entering.\n**Should I keep a recovery code from the service?**\nYes. The recovery code comes from the service and is the only fallback outside this app.\nII. Codes\n**Why is my code always rejected?**\nFirst make sure automatic time sync is on, since clock drift directly produces wrong codes. If the time is correct, check that digits, period and algorithm match the service.\n**What is the \"next code\"?**\nCodes switch over at each period boundary, and the previous one stops working immediately. With \"Show next code\" on, the detail page also shows the code for the upcoming period. You can enter it early, and whether it passes is up to the service: most accept one period of clock skew, strict ones accept only the current period. Its purpose is to give you more time to enter the code. The switch is on by default and affects the detail page only.\n**Do codes need a network connection?**\nNo. Codes are computed on this device from the secret key and the device clock.\n**Why is the code missing from the list?**\nCheck whether \"Hide codes\" is on. When it is on, the list shows accounts only; open an account to see its code.\nIII. Backup and Migration\n**I forgot my export passphrase. What now?**\nThe app does not store passphrases, so that backup cannot be decrypted. Re-bind two-factor authentication at the service and add the account again. Keep the passphrase apart from the backup file.\n**Do I keep my data after switching phones or reinstalling?**\nNo. Accounts are stored encrypted on this device only, and the key is held by the system key store and cannot be exported. After a device change, an uninstall, or clearing app data in system settings, the data cannot be decrypted. Migration works only through an exported encrypted backup.\n**Can system cloud backup carry my data?**\nNo. The app takes no part in system backup, cloud backup or device migration.\n**Can a deleted account be restored?**\nNo. Deletion is immediate and permanent, with no recycle bin and no undo. Export a backup first.\nIV. Security and Authentication\n**Why does the app ask for authentication when opened?**\nSo that someone picking up an unlocked phone cannot read your codes.\n**Why do export, sharing, QR transfer and account deletion require the screen lock password instead of face or fingerprint?**\nThose actions either hand out secret keys or cannot be undone, so they always require the screen lock password and ignore the \"Password only\" switch.\n**Does \"Password only\" conflict with that rule?**\nNo. That switch only governs how you unlock the app: with it on, face and fingerprint unlock are unavailable.\n**Why does nothing happen on a sensitive action without a screen lock password?**\nSet a screen lock password first. Without one, these actions are not performed at all and are not downgraded to another method.\n**Why am I asked to authenticate again after switching to another app?**\nLeaving the app for more than 30 seconds requires authentication and returns you to the home page. Coming back within 30 seconds leaves your current page untouched.\n**Why can't I take screenshots?**\nThe app blocks screenshots and screen recording by default so codes cannot be captured. The QR transfer page blocks them while you stay on it and restores them on exit.\nV. Other\n**How is the interface language decided?**\nIt follows the system language: a Chinese system shows Chinese, an English system shows English, and there is no in-app switch. The launcher icon name follows the system language as well.\n**What is \"HarmonyOS Vault\"?**\nIt is only a shortcut to the password vault in system settings (Settings > Privacy and security). The app never writes to or reads from it.\n**How do I check for a new version?**\nSettings → About → Check for updates. The app never checks for versions in the background.\n**Is there an account system or support that can recover my data?**\nNo. The app has no server side and no accounts, and holds no copy of your data.\nVI. Contact\nEmail: hollson@qq.com"
+    },
+    {
+      "name": "Settings_faq_title",
+      "value": "FAQ"
+    },
+    {
+      "name": "Settings_faq_content",
+      "value": "Answers to common questions"
     }
   ]
 }

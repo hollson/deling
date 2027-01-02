@@ -37,7 +37,8 @@ export struct UserAuthView {
     const authTitle: string = getStringSafe(hostContext, $r('app.string.UserAuth_title'));
     const settings: SettingsStore = SettingsStore.get(hostContext);
     settings.getBool(SettingsKeys.PIN_UNLOCK, true).then((pinOnly: boolean) => {
-      UserAuth(authTitle, hostContext, pinOnly).then((result) => {
+      // 无锁屏密码的提示由 UserAuth 统一弹出
+      UserAuth(authTitle, hostContext, pinOnly, this.getUIContext()).then((result) => {
         this.authenticating = false;
         // AUTH_SUCCESS 为系统认证成功码，其余为失败或取消
         if (result === AUTH_SUCCESS) {

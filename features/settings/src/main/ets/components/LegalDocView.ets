@@ -17,17 +17,12 @@
 import { common } from '@kit.AbilityKit';
 import { getStringSafe, JumpToApp } from "utils";
 import { Constants } from "../common/Constants";
+import { RichLine, RichLink, parseRichLine } from "../common/RichText";
 
 interface LegalBlock {
   text: string;
   kind: string;
-  link: LegalLink | null;
-}
-
-interface LegalLink {
-  start: number;
-  end: number;
-  target: string;
+  link: RichLink | null;
 }
 
 const KIND_TITLE: string = 'title';
@@ -35,9 +30,6 @@ const KIND_META: string = 'meta';
 const KIND_HEADING: string = 'heading';
 const KIND_ITEM: string = 'item';
 const KIND_BODY: string = 'body';
-
-const EMAIL_RE: RegExp = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
-const URL_RE: RegExp = /https?:\/\/[^\s，。；]+/;
 
 /**
  * 隐私声明 / 用户协议的统一正文视图。
@@ -70,7 +62,8 @@ export struct LegalDocView {
       } else if (/^\d+\./.test(line)) {
         kind = KIND_ITEM;
       }
-      blocks.push({ text: line, kind: kind, link: this.findLink(line) });
+      const rich: RichLine = parseRichLine(line);
+      blocks.push({ text: rich.text, kind: kind, link: rich.link });
     });
     // 生效日期单独成资源：正文不再包含日期行，改日期只改 Legal_effectiveDate
     blocks.push({
@@ -83,16 +76,6 @@ export struct LegalDocView {
 
   private isHeading(line: string): boolean {
     return /^[一二三四五六七八九十]+、/.test(line) || /^[IVX]+\.\s/.test(line);
-  }
-
-  private findLink(line: string): LegalLink | null {
-    const email: RegExpExecArray | null = EMAIL_RE.exec(line);
-    const url: RegExpExecArray | null = URL_RE.exec(line);
-    const match: RegExpExecArray | null = email !== null ? email : url;
-    if (match === null) {
-      return null;
-    }
-    return { start: match.index, end: match.index + match[0].length, target: match[0] };
   }
 
   private linkTarget(block: LegalBlock): string {

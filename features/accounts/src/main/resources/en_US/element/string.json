@@ -41,6 +41,10 @@
       "value": "Long press to drag and reorder"
     },
     {
+      "name": "AccountList_total",
+      "value": "--- %d accounts ---"
+    },
+    {
       "name": "AccountDetail_copy",
       "value": "Copy code"
     },

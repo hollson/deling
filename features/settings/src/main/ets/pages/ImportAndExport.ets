@@ -33,9 +33,7 @@ import {
   ErrorCode,
   sortItems,
   UserAuth,
-  AUTH_SUCCESS,
-  isNoCredential,
-  isNoCredentialError
+  AUTH_SUCCESS
 } from "utils";
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
@@ -75,28 +73,17 @@ struct ImportAndExport {
 
   /**
    * 导出/分享等同把种子搬出去，先确认是本人在操作：恒定只认锁屏密码，不受「仅密码解锁」影响。
-   * 取消或失败静默退回；设备没有锁屏密码时提示先去设置。
+   * 取消或失败静默退回；无锁屏密码的提示由 UserAuth 统一弹出。
    */
   private async requireAuth(): Promise<boolean> {
     const title: string = getStringSafe(this.context, $r('app.string.ImportAndExport_authTitle'), "");
     try {
-      const result: number = await UserAuth(title, this.context, true);
-      if (isNoCredential(result)) {
-        this.showNeedScreenLock();
-      }
+      const result: number = await UserAuth(title, this.context, true, this.getUIContext());
       return result === AUTH_SUCCESS;
     } catch (e) {
-      if (isNoCredentialError(e as Object)) {
-        this.showNeedScreenLock();
-        return false;
-      }
       this.logger.error(Constants.DOMAIN, TAG, "auth failed: %{public}s", String(e));
       return false;
     }
-  }
-
-  private showNeedScreenLock(): void {
-    showToastSafe(this.getUIContext(), $r('app.string.Auth_needScreenLock'));
   }
 
   /** 零账号导出的是一份空备份，会让人误以为已备份，故在设口令前拦下 */
@@ -233,7 +220,7 @@ struct ImportAndExport {
     this.unlockDialog.open();
   }
 
-  /** 口令确认后解密；解不开返回 false，由弹窗原地提示而不是关掉重来 */
+  /** 口令确认后解密并入库；解不开返回 false，弹窗原地提示；成功返回 true，弹窗显示等待态直到完成 */
   private async onSubmitPassphrase(passphrase: string): Promise<boolean> {
     let plain: string = "";
     try {
@@ -242,17 +229,13 @@ struct ImportAndExport {
       this.logger.error(Constants.DOMAIN, TAG, "decrypt failed: %{public}s", String(e));
       return false;
     }
-    const text: string = plain.trim();
     this.pendingEncrypted = "";
-    // 等弹窗关掉再入库，否则切页时弹窗还挂在窗口上
-    setTimeout(() => {
-      this.applyImport(text);
-    }, 0);
-    return true;
+    // 解密与入库合并进同一个确认回调：弹窗等待态覆盖全程，成功后由弹窗自行关闭
+    return this.applyImport(plain.trim());
   }
 
-  /** 合并入库：格式非法整份拒绝，成功即提示并回首页列表，由 dataVersion 广播刷新 */
-  private async applyImport(text: string): Promise<void> {
+  /** 合并入库：格式非法整份拒绝，成功即提示并回首页列表，由 dataVersion 广播刷新；返回是否成功 */
+  private async applyImport(text: string): Promise<boolean> {
     try {
       await this.store.importItems(text);
     } catch (e) {
@@ -263,12 +246,13 @@ struct ImportAndExport {
         showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_WRITE_FAILED);
       }
       this.logger.error(Constants.DOMAIN, TAG, "import fatal: %{public}s", String(e));
-      return;
+      return false;
     }
     showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_syncDone'));
     // 导入结果要看列表才知道，直接回首页列表而不是退回设置页
     this.homeTabIndex = 0;
     this.pathStack.clear();
+    return true;
   }
 
   // 导出：读内存里的权威数据，用口令加密后落盘；文件名带时间，不暴露内容性质

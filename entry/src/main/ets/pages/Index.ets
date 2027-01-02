@@ -334,13 +334,16 @@ struct Index {
       this.login = false;
       const authTitle: string = getStringSafe(this.context, $r('app.string.UserAuth_title'));
       const pinOnly: boolean = await this.settings.getBool(SettingsKeys.PIN_UNLOCK, true);
-      UserAuth(authTitle, this.context, pinOnly).then((result) => {
-        // AUTH_SUCCESS 为系统认证成功码，其余为失败或取消
+      UserAuth(authTitle, this.context, pinOnly, this.getUIContext()).then((result) => {
+        // AUTH_SUCCESS 为系统认证成功码，其余为失败或取消；无锁屏密码的提示由 UserAuth 统一弹出
         if (result === AUTH_SUCCESS) {
           this.enterApp();
         } else {
           this.login = false;
         }
+      }).catch((e: BusinessError) => {
+        this.login = false;
+        this.logger.error(Constants.DOMAIN, TAG, "start auth fatal: %{public}s", String(e));
       });
     });
   }

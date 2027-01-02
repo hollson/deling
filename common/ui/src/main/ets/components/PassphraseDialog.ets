@@ -42,6 +42,8 @@ export struct PassphraseDialog {
   @State unlockError: boolean = false;
   // 弱口令已告知、等待二次点击：此时按钮文案变为“仍要使用”
   @State weakWarned: boolean = false;
+  // 解开+入库需要一两秒：期间弹窗转入等待态，按钮换成加载指示，防止误以为卡死再次点击
+  @State busy: boolean = false;
 
   // 弹窗实例可能被复用，每次打开都从空白开始
   aboutToAppear(): void {
@@ -49,6 +51,7 @@ export struct PassphraseDialog {
     this.emptyError = false;
     this.weakWarned = false;
     this.unlockError = false;
+    this.busy = false;
   }
 
   /** 强度问题码；unlock 模式与空输入不评价 */
@@ -83,6 +86,7 @@ export struct PassphraseDialog {
   }
 
   private async verifyUnlock(passphrase: string): Promise<void> {
+    this.busy = true;
     const unlocked: boolean = await this.confirm(passphrase);
     if (unlocked) {
       hideKeyboard(this.getUIContext());
@@ -90,6 +94,7 @@ export struct PassphraseDialog {
       return;
     }
     // 不设次数上限、不关窗：口令错多半只是打错一位，重选文件是额外负担
+    this.busy = false;
     this.unlockError = true;
     // 清空输入并留在输入框，用户能直接看出"这是又一次校验"，不必先删旧内容
     this.inputText = "";
@@ -165,32 +170,48 @@ export struct PassphraseDialog {
           .visibility(this.unlockError ? Visibility.Visible : Visibility.Hidden)
       }
 
-      Row({ space: 12 }) {
-        AppButton({
-          label: $r('app.string.Dialog_cancel'),
-          variant: 'subtle',
-          buttonSize: 'M',
-          emphasized: false,
-          onTap: () => {
-            hideKeyboard(this.getUIContext());
-            this.controller.close();
-            this.cancel();
-          }
-        })
-          .layoutWeight(1)
+      if (this.busy) {
+        // 等待态：按钮换成加载指示，导入期间无可取消操作
+        Row({ space: 8 }) {
+          LoadingProgress()
+            .width(24)
+            .height(24)
+            .color($r('app.color.secondaryText'))
+          Text($r('app.string.Passphrase_busy'))
+            .fontSize($r('app.float.fontLabel'))
+            .fontColor($r('app.color.secondaryText'))
+        }
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
+        .margin({ top: 16 })
+      } else {
+        Row({ space: 12 }) {
+          AppButton({
+            label: $r('app.string.Dialog_cancel'),
+            variant: 'subtle',
+            buttonSize: 'M',
+            emphasized: false,
+            onTap: () => {
+              hideKeyboard(this.getUIContext());
+              this.controller.close();
+              this.cancel();
+            }
+          })
+            .layoutWeight(1)
 
-        AppButton({
-          label: this.weakWarned ? $r('app.string.Passphrase_useAnyway') : $r('app.string.Dialog_confirm'),
-          variant: 'subtle',
-          buttonSize: 'M',
-          onTap: () => {
-            this.submit();
-          }
-        })
-          .layoutWeight(1)
+          AppButton({
+            label: this.weakWarned ? $r('app.string.Passphrase_useAnyway') : $r('app.string.Dialog_confirm'),
+            variant: 'subtle',
+            buttonSize: 'M',
+            onTap: () => {
+              this.submit();
+            }
+          })
+            .layoutWeight(1)
+        }
+        .width('100%')
+        .margin({ top: 16 })
       }
-      .width('100%')
-      .margin({ top: 16 })
     }
     .width('88%')
     .padding({ left: 24, right: 24, top: 28, bottom: 24 })

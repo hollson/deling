@@ -175,11 +175,6 @@ export struct TotpCodeView {
     .layoutWeight(1)
   }
 
-  /** 当前主码（滚轮数字区）宽度：槽宽 × 位数 + 中间分隔 11 */
-  private codePixelWidth(): number {
-    return this.item.digit * slotWidth(this.item.digit) + 11;
-  }
-
   build() {
     Column({ space: 10 }) {
       // 主码逐位滚轮，环与列表卡完全同源（44 / 4 / 13）
@@ -221,7 +216,6 @@ export struct TotpCodeView {
             .fontSize(14)
             .fontColor([$r('app.color.secondaryText')])
         }
-        .width(this.codePixelWidth())
         .alignItems(VerticalAlign.Center)
       }
     }

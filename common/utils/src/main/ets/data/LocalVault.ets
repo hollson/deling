@@ -17,6 +17,7 @@
 import { huks } from '@kit.UniversalKeystoreKit';
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { util } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 /** 本机文件格式版本，与导出备份的 version 无关；换机后密钥不在，凭 version 判断是否密文 */
 const VAULT_VERSION: number = 2;
@@ -24,6 +25,11 @@ const VAULT_VERSION: number = 2;
 const CIPHER_ALIAS: string = 'deling_authenticator_db_cbc';
 const MAC_ALIAS: string = 'deling_authenticator_db_mac';
 const IV_BYTES: number = 16;
+/**
+ * HUKS 单次会话数据上限 100KB（官方通用流程），超限会在 IPC 层报 -2 直接失败。
+ * 取 96KB 整块：既是安全的余量，也是 CBC 16 字节块长的整数倍。
+ */
+const CHUNK_BYTES: number = 96 * 1024;
 
 /** 落盘密文头：顶层对象带 version/iv/cipher/mac，缺字段即非本应用数据 */
 export interface VaultFile {
@@ -130,14 +136,10 @@ async function ensureMacKey(): Promise<void> {
 
 async function macOf(data: Uint8Array): Promise<Uint8Array> {
   await ensureMacKey();
-  const properties: Array<huks.HuksParam> = macSpec();
   try {
-    const handle: huks.HuksSessionHandle = await huks.initSession(MAC_ALIAS, { properties: properties });
-    const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
-      { properties: properties, inData: data });
-    return output.outData as Uint8Array;
+    return await sessionRun(MAC_ALIAS, macSpec(), data);
   } catch (e) {
-    throw new Error(`vault mac failed: ${e}`);
+    throw new Error(`vault mac failed: ${errText(e)}`);
   }
 }
 
@@ -145,6 +147,42 @@ function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
   const out: Uint8Array = new Uint8Array(a.length + b.length);
   out.set(a, 0);
   out.set(b, a.length);
+  return out;
+}
+
+/** BusinessError 直接 String 化只会得到 [object Object]，拼出 code/message 才有排查价值 */
+function errText(e: Object): string {
+  const be: BusinessError = e as BusinessError;
+  return be.message ? `${be.code} ${be.message}` : String(e);
+}
+
+/**
+ * 三段式执行一个密钥会话：数据不超限时与单次 finish 等价，超限按块 update 再 finish 收尾。
+ * 小数据与大数据走同一条路径，CBC 的 96KB 整块保证 update 阶段块对齐，PKCS7 补齐只发生在 finish。
+ * 会话出错必须 abort 终止，防止会话泄漏。
+ */
+async function sessionRun(alias: string, properties: Array<huks.HuksParam>,
+  data: Uint8Array): Promise<Uint8Array> {
+  const handle: number = (await huks.initSession(alias, { properties: properties })).handle;
+  let out: Uint8Array = new Uint8Array(0);
+  try {
+    let start: number = 0;
+    while (data.length - start > CHUNK_BYTES) {
+      const part: huks.HuksReturnResult = await huks.updateSession(handle,
+        { properties: properties, inData: data.slice(start, start + CHUNK_BYTES) });
+      out = concat(out, part.outData as Uint8Array);
+      start += CHUNK_BYTES;
+    }
+    const rest: huks.HuksReturnResult = await huks.finishSession(handle,
+      { properties: properties, inData: data.slice(start) });
+    out = concat(out, rest.outData as Uint8Array);
+  } catch (e) {
+    try {
+      await huks.abortSession(handle, { properties: properties });
+    } catch (_) {
+    }
+    throw e as Error;
+  }
   return out;
 }
 
@@ -167,13 +205,10 @@ export async function vaultEncrypt(plain: string): Promise<string> {
   let cipher: Uint8Array = new Uint8Array(0);
   try {
     iv = (await cryptoFramework.createRandom().generateRandom(IV_BYTES)).data;
-    const properties: Array<huks.HuksParam> = cipherSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_ENCRYPT, iv);
-    const handle: huks.HuksSessionHandle = await huks.initSession(CIPHER_ALIAS, { properties: properties });
-    const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
-      { properties: properties, inData: toBytes(plain) });
-    cipher = output.outData as Uint8Array;
+    cipher = await sessionRun(CIPHER_ALIAS,
+      cipherSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_ENCRYPT, iv), toBytes(plain));
   } catch (e) {
-    throw new Error(`vault encrypt failed: ${e}`);
+    throw new Error(`vault encrypt failed: ${errText(e)}`);
   }
   const mac: Uint8Array = await macOf(concat(iv, cipher));
 
@@ -204,12 +239,9 @@ export async function vaultDecrypt(text: string): Promise<string> {
   const properties: Array<huks.HuksParam> = cipherSpec(huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_DECRYPT, iv);
   let plain: Uint8Array = new Uint8Array(0);
   try {
-    const handle: huks.HuksSessionHandle = await huks.initSession(CIPHER_ALIAS, { properties: properties });
-    const output: huks.HuksReturnResult = await huks.finishSession(handle.handle,
-      { properties: properties, inData: cipher });
-    plain = output.outData as Uint8Array;
+    plain = await sessionRun(CIPHER_ALIAS, properties, cipher);
   } catch (e) {
-    throw new Error(`vault decrypt failed: ${e}`);
+    throw new Error(`vault decrypt failed: ${errText(e)}`);
   }
   return toText(plain);
 }

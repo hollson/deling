@@ -28,6 +28,8 @@ const TITLE_MAP: Record<string, Resource> = {
   "reset": $r('app.string.Settings_reset_title'),
   "privacy": $r('app.string.Settings_privacy_title'),
   "agreement": $r('app.string.Settings_agreement_title'),
+  "thirdParty": $r('app.string.Settings_thirdParty_title'),
+  "faq": $r('app.string.Settings_faq_title'),
   "about": $r('app.string.Settings_about_title')
 };
 
@@ -43,6 +45,8 @@ const CONTENT_MAP: Record<string, Resource> = {
   "reset": $r('app.string.Settings_reset_content'),
   "privacy": $r('app.string.Settings_privacy_content'),
   "agreement": $r('app.string.Settings_agreement_content'),
+  "thirdParty": $r('app.string.Settings_thirdParty_content'),
+  "faq": $r('app.string.Settings_faq_content'),
   "about": $r('app.string.Settings_about_content')
 };
 

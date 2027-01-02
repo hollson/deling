@@ -28,10 +28,7 @@ import {
   showErrorToast,
   isManualItem,
   JumpToApp,
-  ErrorCode,
-  isNoCredential,
-  isNoCredentialError,
-  showToastSafe
+  ErrorCode
 } from "utils";
 import { AppButton, BackButton, WarningDialog } from "ui";
 import { AccountFormParam } from "./AccountFormPage";
@@ -185,16 +182,9 @@ export struct AccountDetail {
   private async requireAuth(): Promise<boolean> {
     const title: string = getStringSafe(this.context, $r('app.string.AccountDetail_authTitle'), "");
     try {
-      const result: number = await UserAuth(title, this.context, true);
-      if (isNoCredential(result)) {
-        showToastSafe(this.getUIContext(), $r('app.string.Auth_needScreenLock'));
-      }
+      const result: number = await UserAuth(title, this.context, true, this.getUIContext());
       return result === AUTH_SUCCESS;
     } catch (e) {
-      if (isNoCredentialError(e as Object)) {
-        showToastSafe(this.getUIContext(), $r('app.string.Auth_needScreenLock'));
-        return false;
-      }
       this.logger.error(Constants.DOMAIN, TAG, "auth failed: %{public}s", String(e));
       return false;
     }
