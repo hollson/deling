@@ -20,9 +20,9 @@ Deling Authenticator (Chinese name **得令验证器**) is an open-source 2FA au
 
 <br/>
 
-## 🖼️ Preview
+## 📱 Preview
 
-![Deling Authenticator interface preview](.github/assets/preview-en.png)
+![Deling Authenticator interface preview](.github/assets/preview-en.webp)
 
 <sub>_From left to right: account list, account details, and add account. The interface follows the system language, supporting English and Simplified Chinese._</sub>
 
@@ -30,17 +30,19 @@ Deling Authenticator (Chinese name **得令验证器**) is an open-source 2FA au
 
 ## ✨ Features
 
-- 🔒 **Local storage**: accounts and secrets stay on the device only — no sign-up, no upload, no cloud sync.
+- 🪶 **Clean interface**: clean, uncluttered layout with no redundant information, simple and intuitive to operate.
 
-- 📴 **Offline codes**: codes are computed locally and keep working with no network or in airplane mode.
+- 🔒 **Local storage**: accounts and secrets stay on the device only, with no sign-up, no upload, no cloud sync.
 
-- 🛡️ **Verified on launch**: opening the app requires fingerprint, face, or lock-screen password verification.
+- 📴 **Works offline**: codes are computed locally and remain available with no network or in airplane mode.
 
-- ⌨️ **Multiple ways to add**: scan a QR code, enter a secret manually, or paste a link, with support for common code parameters.
+- 🛡️ **Verified on launch**: fingerprint, face, or lock-screen password is required to enter, adding another layer over your secrets.
 
-- 💾 **Backup and migration**: export an encrypted backup and restore it on a new device; the backup needs its passphrase to decrypt.
+- ⌨️ **Easy to add**: scan a QR code, enter a secret manually, or paste a link, with support for common code parameters.
 
-- 👁️ **Display controls**: hide list codes, preview the next code, block screenshots and screen recording, with only 2 system permissions requested.
+- 💾 **Backup and migrate**: an encrypted backup restores on a new device, and stays unreadable without its passphrase.
+
+- 👁️ **Display controls**: hide list codes, preview the next code, block screenshots and screen recording, with only 2 system permissions.
 
 <br/>
 
