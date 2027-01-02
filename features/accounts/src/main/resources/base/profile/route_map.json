@@ -23,6 +23,14 @@
       "data": {
         "description": "Paste an otpauth link to add an account"
       }
+    },
+    {
+      "name": "ShareQr",
+      "pageSourceFile": "src/main/ets/pages/ShareQrPage.ets",
+      "buildFunction": "ShareQrBuilder",
+      "data": {
+        "description": "Show the otpauth QR code for forwarding an account"
+      }
     }
   ]
 }

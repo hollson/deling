@@ -59,7 +59,7 @@ export { Logger } from './src/main/ets/utils/Logger'
 
 
 export { CatchSecretByScan } from './src/main/ets/domain/CatchSecretByScan'
-export { UserAuth, AUTH_SUCCESS } from './src/main/ets/utils/UserAuth'
+export { UserAuth, AUTH_SUCCESS, AUTH_NO_CREDENTIAL, isNoCredential, isNoCredentialError } from './src/main/ets/utils/UserAuth'
 export { UpdateChecker, UpdateInfo } from './src/main/ets/utils/UpdateChecker'
 export { showToastSafe, showToastOptionsSafe, showErrorToast, getStringSafe, sanitizeText, sanitizeName, sanitizeAccount, hideKeyboard } from './src/main/ets/utils/UiSafe'
 export { ErrorCode } from './src/main/ets/utils/ErrorCode'

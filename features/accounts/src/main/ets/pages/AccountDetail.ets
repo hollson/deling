@@ -28,14 +28,16 @@ import {
   showErrorToast,
   isManualItem,
   JumpToApp,
-  ErrorCode
+  ErrorCode,
+  isNoCredential,
+  isNoCredentialError,
+  showToastSafe
 } from "utils";
 import { AppButton, BackButton, WarningDialog } from "ui";
 import { AccountFormParam } from "./AccountFormPage";
 import { Constants } from "../common/Constants";
 import { BrandAvatar } from "../components/BrandAvatar";
 import { TotpCodeView } from "../components/TotpCodeView";
-import { QrPanel } from "../components/QrPanel";
 import { DetailMenu } from "../components/DetailMenu";
 import { extractIssuer, matchSite } from "../common/BrandLogo";
 import { totpSummary } from "../common/TotpSummary";
@@ -68,7 +70,6 @@ export struct AccountDetail {
   @LocalStorageLink("dataVersion") @Watch("onDataChanged") dataVersion: number = 0;
 
   @State code: string = "";
-  @State showQr: boolean = false;
   @State showNextCode: boolean = true;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -102,7 +103,7 @@ export struct AccountDetail {
 
   // 删除账号：弹框确认后再验一次身份，通过才移除；列表由 dataVersion 广播自动刷新
   private async onDelete(): Promise<void> {
-    if (!await this.requireAuth(true)) {
+    if (!await this.requireAuth()) {
       return;
     }
     try {
@@ -180,20 +181,27 @@ export struct AccountDetail {
     }
   }
 
-  // pinOnly 用于删除这类破坏性操作，只认锁屏密码
-  private async requireAuth(pinOnly: boolean = false): Promise<boolean> {
+  // 删除与转发都会动到种子且不可撤销，恒定只认锁屏密码，不受「仅密码解锁」影响
+  private async requireAuth(): Promise<boolean> {
     const title: string = getStringSafe(this.context, $r('app.string.AccountDetail_authTitle'), "");
     try {
-      const result: number = await UserAuth(title, this.context, pinOnly);
+      const result: number = await UserAuth(title, this.context, true);
+      if (isNoCredential(result)) {
+        showToastSafe(this.getUIContext(), $r('app.string.Auth_needScreenLock'));
+      }
       return result === AUTH_SUCCESS;
     } catch (e) {
+      if (isNoCredentialError(e as Object)) {
+        showToastSafe(this.getUIContext(), $r('app.string.Auth_needScreenLock'));
+        return false;
+      }
       this.logger.error(Constants.DOMAIN, TAG, "auth failed: %{public}s", String(e));
       return false;
     }
   }
 
-  // 设备不支持二维码生成或身份认证未通过时不开面板；生成、防截屏与释放由 QrPanel 自理
-  private async onShowQr(): Promise<void> {
+  // 设备不支持二维码生成或身份认证未通过时不开转发页；进页后展示、防截屏与释放由转发页自理
+  private async onShare(): Promise<void> {
     if (!canIUse('SystemCapability.Multimedia.Scan.GenerateBarcode')) {
       showToastOptionsSafe(this.getUIContext(), {
         message: $r('app.string.AccountDetail_qrcode_unsupported'),
@@ -203,7 +211,7 @@ export struct AccountDetail {
     }
     const passed: boolean = await this.requireAuth();
     if (passed) {
-      this.showQr = true;
+      this.pathStack.pushPath({ name: "ShareQr", param: this.item });
     }
   }
 
@@ -214,7 +222,7 @@ export struct AccountDetail {
         this.openEdit();
       },
       onShare: () => {
-        this.onShowQr();
+        this.onShare();
       },
       onDelete: () => {
         this.deleteDialog.open();
@@ -244,218 +252,209 @@ export struct AccountDetail {
 
   build() {
     NavDestination() {
-      Stack() {
-        Column() {
-          Scroll() {
-            Column({ space: 18 }) {
-              // 上半：卡片高 310 固定（下半不变）；仅验证码区自适应：开启下一组时头部下 20 / 码区下 50，
-              // 关闭时主码在头部与按钮之间垂直居中，避免留下空洞
-              Column() {
-                Row() {
-                  BrandAvatar({ label: this.brandLabel(), avatarSize: AVATAR_SIZE })
-
-                  Column() {
-                    Text(this.brandLabel())
-                      .fontSize($r('app.float.fontTitle'))
-                      .fontWeight(FontWeight.Medium)
-                      .fontColor($r('app.color.primaryText'))
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-
-                    if (this.item.account.length > 0) {
-                      Text(this.item.account)
-                        .fontSize($r('app.float.fontCaption'))
-                        .fontColor($r('app.color.secondaryText'))
-                        .maxLines(1)
-                        .textOverflow({ overflow: TextOverflow.Ellipsis })
-                        .margin({ top: 2 })
-                    }
-                  }
-                  .layoutWeight(1)
-                  .alignItems(HorizontalAlign.Start)
-                  .margin({ left: 12 })
-                }
-                .width("100%")
-                .alignItems(VerticalAlign.Center)
+      Column() {
+        Scroll() {
+          Column({ space: 18 }) {
+            // 上半：卡片高 310 固定（下半不变）；仅验证码区自适应：开启下一组时头部下 20 / 码区下 50，
+            // 关闭时主码在头部与按钮之间垂直居中，避免留下空洞
+            Column() {
+              Row() {
+                BrandAvatar({ label: this.brandLabel(), avatarSize: AVATAR_SIZE })
 
                 Column() {
-                  TotpCodeView({
-                    item: this.item,
-                    code: this.code,
-                    onShowNextChange: (show: boolean) => {
-                      this.showNextCode = show;
-                    }
-                  })
-                }
-                .width("100%")
-                .layoutWeight(1)
-                .justifyContent(this.showNextCode ? FlexAlign.Start : FlexAlign.Center)
-                .padding({ top: this.showNextCode ? 20 : 0 })
-
-                AppButton({
-                  label: $r('app.string.AccountDetail_copy'),
-                  variant: 'primary',
-                  buttonSize: 'XL',
-                  onTap: () => {
-                    this.onCopy();
-                  }
-                })
-                  .width("100%")
-              }
-              .width("100%")
-              .constraintSize({ minHeight: 310 })
-              .padding({ left: 18, right: 18, top: 24, bottom: 24 })
-              .borderRadius($r('app.float.BorderRadius'))
-              .backgroundColor(Color.White)
-              .alignItems(HorizontalAlign.Start)
-
-              // 下半：只放要核对的结构性字段
-              Column() {
-                Row() {
-                  Text($r('app.string.AccountDetail_note'))
-                    .fontSize($r('app.float.fontBody'))
-                    .fontColor($r('app.color.secondaryText'))
-                    .width(76)
-
-                  Text(this.displayName())
-                    .fontSize($r('app.float.fontEmphasis'))
+                  Text(this.brandLabel())
+                    .fontSize($r('app.float.fontTitle'))
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.primaryText'))
-                    .layoutWeight(1)
-                    .maxLines(3)
+                    .maxLines(1)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    .copyOption(CopyOptions.LocalDevice)
-                }
-                .width("100%")
-                .alignItems(VerticalAlign.Top)
-                .padding({ top: 16, bottom: 16 })
 
-                Divider().strokeWidth(0.5).color($r('app.color.divider'))
-
-                if (matchSite(this.brandLabel()).length > 0) {
-                  Row() {
-                    Text($r('app.string.AccountDetail_site'))
-                      .fontSize($r('app.float.fontBody'))
+                  if (this.item.account.length > 0) {
+                    Text(this.item.account)
+                      .fontSize($r('app.float.fontCaption'))
                       .fontColor($r('app.color.secondaryText'))
-                      .width(76)
-
-                    Text(matchSite(this.brandLabel()))
-                      .fontSize($r('app.float.fontEmphasis'))
-                      .fontWeight(FontWeight.Medium)
-                      .fontColor($r('app.color.brandPrimary'))
-                      .layoutWeight(1)
                       .maxLines(1)
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      .margin({ top: 2 })
                   }
-                  .width("100%")
-                  .alignItems(VerticalAlign.Top)
-                  .padding({ top: 16, bottom: 16 })
-                  .onClick(() => {
-                    this.jumpToApp.browser(`https://${matchSite(this.brandLabel())}`);
-                  })
-
-                  Divider().strokeWidth(0.5).color($r('app.color.divider'))
                 }
-
-                Row() {
-                  Text($r('app.string.AccountDetail_account'))
-                    .fontSize($r('app.float.fontBody'))
-                    .fontColor($r('app.color.secondaryText'))
-                    .width(76)
-
-                  Text(this.valueOrEmpty(this.item.account))
-                    .fontSize($r('app.float.fontEmphasis'))
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.primaryText'))
-                    .layoutWeight(1)
-                    .maxLines(3)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    .copyOption(CopyOptions.LocalDevice)
-                }
-                .width("100%")
-                .alignItems(VerticalAlign.Top)
-                .padding({ top: 16, bottom: 16 })
-
-                Divider().strokeWidth(0.5).color($r('app.color.divider'))
-
-                Row() {
-                  Text($r('app.string.AccountDetail_param'))
-                    .fontSize($r('app.float.fontBody'))
-                    .fontColor($r('app.color.secondaryText'))
-                    .width(76)
-
-                  Text(this.formatParams())
-                    .fontSize($r('app.float.fontEmphasis'))
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.primaryText'))
-                    .layoutWeight(1)
-                    .maxLines(3)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                }
-                .width("100%")
-                .alignItems(VerticalAlign.Top)
-                .padding({ top: 16, bottom: 16 })
-
-                Divider().strokeWidth(0.5).color($r('app.color.divider'))
-
-                Row() {
-                  Text($r('app.string.AccountDetail_createdAt'))
-                    .fontSize($r('app.float.fontBody'))
-                    .fontColor($r('app.color.secondaryText'))
-                    .width(76)
-
-                  Text(formatTime(this.item.createdAt, this.emptyText()))
-                    .fontSize($r('app.float.fontEmphasis'))
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.primaryText'))
-                    .layoutWeight(1)
-                    .maxLines(2)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                }
-                .width("100%")
-                .alignItems(VerticalAlign.Top)
-                .padding({ top: 16, bottom: 16 })
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Start)
+                .margin({ left: 12 })
               }
               .width("100%")
-              .padding({ left: 18, right: 18, top: 2, bottom: 2 })
-              .borderRadius($r('app.float.BorderRadius'))
-              .backgroundColor(Color.White)
+              .alignItems(VerticalAlign.Center)
 
-              // 备注：唯一可能很长的字段，独立成卡，不挤进信息行
-              Column({ space: 10 }) {
-                Text($r('app.string.AccountDetail_remark'))
+              Column() {
+                TotpCodeView({
+                  item: this.item,
+                  code: this.code,
+                  onShowNextChange: (show: boolean) => {
+                    this.showNextCode = show;
+                  }
+                })
+              }
+              .width("100%")
+              .layoutWeight(1)
+              .justifyContent(this.showNextCode ? FlexAlign.Start : FlexAlign.Center)
+              .padding({ top: this.showNextCode ? 20 : 0 })
+
+              AppButton({
+                label: $r('app.string.AccountDetail_copy'),
+                variant: 'primary',
+                buttonSize: 'XL',
+                onTap: () => {
+                  this.onCopy();
+                }
+              })
+                .width("100%")
+            }
+            .width("100%")
+            .constraintSize({ minHeight: 310 })
+            .padding({ left: 18, right: 18, top: 24, bottom: 24 })
+            .borderRadius($r('app.float.BorderRadius'))
+            .backgroundColor(Color.White)
+            .alignItems(HorizontalAlign.Start)
+
+            // 下半：只放要核对的结构性字段
+            Column() {
+              Row() {
+                Text($r('app.string.AccountDetail_note'))
                   .fontSize($r('app.float.fontBody'))
                   .fontColor($r('app.color.secondaryText'))
+                  .width(76)
 
-                Text(this.valueOrEmpty(this.item.remark))
+                Text(this.displayName())
                   .fontSize($r('app.float.fontEmphasis'))
+                  .fontWeight(FontWeight.Medium)
                   .fontColor($r('app.color.primaryText'))
-                  .lineHeight(26)
-                  .width("100%")
+                  .layoutWeight(1)
+                  .maxLines(3)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .copyOption(CopyOptions.LocalDevice)
               }
               .width("100%")
-              .padding(18)
-              .borderRadius($r('app.float.BorderRadius'))
-              .backgroundColor(Color.White)
-              .alignItems(HorizontalAlign.Start)
+              .alignItems(VerticalAlign.Top)
+              .padding({ top: 16, bottom: 16 })
 
+              Divider().strokeWidth(0.5).color($r('app.color.divider'))
+
+              if (matchSite(this.brandLabel()).length > 0) {
+                Row() {
+                  Text($r('app.string.AccountDetail_site'))
+                    .fontSize($r('app.float.fontBody'))
+                    .fontColor($r('app.color.secondaryText'))
+                    .width(76)
+
+                  Text(matchSite(this.brandLabel()))
+                    .fontSize($r('app.float.fontEmphasis'))
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.brandPrimary'))
+                    .layoutWeight(1)
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                }
+                .width("100%")
+                .alignItems(VerticalAlign.Top)
+                .padding({ top: 16, bottom: 16 })
+                .onClick(() => {
+                  this.jumpToApp.browser(`https://${matchSite(this.brandLabel())}`);
+                })
+
+                Divider().strokeWidth(0.5).color($r('app.color.divider'))
+              }
+
+              Row() {
+                Text($r('app.string.AccountDetail_account'))
+                  .fontSize($r('app.float.fontBody'))
+                  .fontColor($r('app.color.secondaryText'))
+                  .width(76)
+
+                Text(this.valueOrEmpty(this.item.account))
+                  .fontSize($r('app.float.fontEmphasis'))
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.primaryText'))
+                  .layoutWeight(1)
+                  .maxLines(3)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .copyOption(CopyOptions.LocalDevice)
+              }
+              .width("100%")
+              .alignItems(VerticalAlign.Top)
+              .padding({ top: 16, bottom: 16 })
+
+              Divider().strokeWidth(0.5).color($r('app.color.divider'))
+
+              Row() {
+                Text($r('app.string.AccountDetail_param'))
+                  .fontSize($r('app.float.fontBody'))
+                  .fontColor($r('app.color.secondaryText'))
+                  .width(76)
+
+                Text(this.formatParams())
+                  .fontSize($r('app.float.fontEmphasis'))
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.primaryText'))
+                  .layoutWeight(1)
+                  .maxLines(3)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .width("100%")
+              .alignItems(VerticalAlign.Top)
+              .padding({ top: 16, bottom: 16 })
+
+              Divider().strokeWidth(0.5).color($r('app.color.divider'))
+
+              Row() {
+                Text($r('app.string.AccountDetail_createdAt'))
+                  .fontSize($r('app.float.fontBody'))
+                  .fontColor($r('app.color.secondaryText'))
+                  .width(76)
+
+                Text(formatTime(this.item.createdAt, this.emptyText()))
+                  .fontSize($r('app.float.fontEmphasis'))
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.primaryText'))
+                  .layoutWeight(1)
+                  .maxLines(2)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .width("100%")
+              .alignItems(VerticalAlign.Top)
+              .padding({ top: 16, bottom: 16 })
             }
             .width("100%")
-            .padding({ left: 16, right: 16, top: 16, bottom: 24 })
+            .padding({ left: 18, right: 18, top: 2, bottom: 2 })
+            .borderRadius($r('app.float.BorderRadius'))
+            .backgroundColor(Color.White)
+
+            // 备注：唯一可能很长的字段，独立成卡，不挤进信息行
+            Column({ space: 10 }) {
+              Text($r('app.string.AccountDetail_remark'))
+                .fontSize($r('app.float.fontBody'))
+                .fontColor($r('app.color.secondaryText'))
+
+              Text(this.valueOrEmpty(this.item.remark))
+                .fontSize($r('app.float.fontEmphasis'))
+                .fontColor($r('app.color.primaryText'))
+                .lineHeight(26)
+                .width("100%")
+                .copyOption(CopyOptions.LocalDevice)
+            }
+            .width("100%")
+            .padding(18)
+            .borderRadius($r('app.float.BorderRadius'))
+            .backgroundColor(Color.White)
+            .alignItems(HorizontalAlign.Start)
+
           }
           .width("100%")
-          .layoutWeight(1)
-          .scrollBar(BarState.Off)
-          .align(Alignment.Top)
+          .padding({ left: 16, right: 16, top: 16, bottom: 24 })
         }
         .width("100%")
-        .height("100%")
-
-        // 二维码展示层：生成、防截屏、复制链接与释放由 QrPanel 内聚
-        if (this.showQr) {
-          QrPanel({ item: this.item, visible: this.showQr })
-        }
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+        .align(Alignment.Top)
       }
       .width("100%")
       .height("100%")
@@ -468,10 +467,6 @@ export struct AccountDetail {
     .hideBackButton(true)
     .backgroundColor($r('app.color.pageBackground'))
     .onBackPressed(() => {
-      if (this.showQr) {
-        this.showQr = false;
-        return true;
-      }
       this.pathStack.pop();
       return true;
     })

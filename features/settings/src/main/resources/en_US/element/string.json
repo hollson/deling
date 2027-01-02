@@ -289,6 +289,10 @@
       "value": "Open-source, free 2FA authenticator"
     },
     {
+      "name": "ImportAndExport_authTitle",
+      "value": "Verify your identity"
+    },
+    {
       "name": "ImportAndExport_noExport",
       "value": "No accounts to export"
     },

@@ -97,7 +97,7 @@ export struct PassphraseDialog {
   }
 
   build() {
-    Column({ space: 12 }) {
+    Column({ space: 18 }) {
       Text(this.mode === "set"
         ? (this.scene === "share" ? $r('app.string.Passphrase_shareTitle') : $r('app.string.Passphrase_setTitle'))
         : $r('app.string.Passphrase_unlockTitle'))
@@ -131,7 +131,7 @@ export struct PassphraseDialog {
       })
         .id(PassphraseDialog.INPUT_ID)
         .type(InputType.Password)
-        .height(44)
+        .height(48)
         .fontSize($r('app.float.fontEmphasis'))
         .backgroundColor($r('app.color.fieldBackground'))
         .border({ width: 1, color: this.unlockError ? $r('app.color.warning') : Color.Transparent })
@@ -190,10 +190,10 @@ export struct PassphraseDialog {
           .layoutWeight(1)
       }
       .width('100%')
-      .margin({ top: 4 })
+      .margin({ top: 16 })
     }
     .width('88%')
-    .padding(24)
+    .padding({ left: 24, right: 24, top: 28, bottom: 24 })
     .borderRadius($r('app.float.BorderRadius'))
     .backgroundColor(Color.White)
     .alignItems(HorizontalAlign.Start)

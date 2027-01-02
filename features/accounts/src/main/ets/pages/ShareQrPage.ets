@@ -24,24 +24,32 @@ import {
   Logger,
   SettingsKeys,
   SettingsStore,
+  buildDisplayName,
   showErrorToast,
   showToastOptionsSafe,
   ErrorCode
 } from "utils";
-import { AppButton, CautionNote } from "ui";
+import { AppButton, BackButton, CautionNote } from "ui";
 import { Constants } from "../common/Constants";
 
-const TAG: string = "QrPanel";
+const TAG: string = "ShareQr";
+// 按 400px 生成、240vp 显示，缩放后边缘仍清晰
 const QR_SIZE: number = 400;
+const QR_DISPLAY_SIZE: number = 240;
 
 /**
- * 二维码转发面板：生成、临时防截屏、复制链接与像素释放全部内聚，由 visible 控制显隐。
- * 身份认证由调用方在打开前完成，本组件只负责展示与收尾。
+ * 转发页：二维码与风险告知都属于信息展示，独立成页而不是浮层。
+ * 身份认证由详情页在进入前完成，本页只负责展示、复制与收尾。
  */
+@Builder
+export function ShareQrBuilder(name: string, param: Object) {
+  ShareQrPage({ item: param as ISecretItem });
+}
+
 @Component
-export struct QrPanel {
+export struct ShareQrPage {
+  @Consume("pathStack") pathStack: NavPathStack;
   @Prop item: ISecretItem;
-  @Link visible: boolean;
   @State qrPixelMap: image.PixelMap | undefined = undefined;
 
   private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -66,7 +74,7 @@ export struct QrPanel {
     return `otpauth://totp/${label}?${params}`;
   }
 
-  // 未开启全局禁截屏时，二维码展示期间临时开启，关闭后恢复
+  // 未开启全局禁截屏时，本页停留期间临时开启，离开后恢复
   private async enableTempPrivacy(): Promise<void> {
     try {
       const blocked: boolean = await this.settings.getBool(SettingsKeys.BLOCK_SCREENSHOT, true);
@@ -115,8 +123,7 @@ export struct QrPanel {
     } catch (e) {
       this.logger.error(Constants.DOMAIN, TAG, "createBarcode failed: %{public}s", String(e));
       showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.QRCODE_GENERATE_FAILED);
-      await this.restorePrivacy();
-      this.visible = false;
+      this.pathStack.pop();
     }
   }
 
@@ -131,7 +138,7 @@ export struct QrPanel {
     this.restorePrivacy();
   }
 
-  /** 复制 otpauth 链接：与二维码同源（buildOtpAuthUri），成功后收起面板 */
+  /** 复制 otpauth 链接：与二维码同源（buildOtpAuthUri），复制后留在本页便于再操作 */
   private async onCopyLink(): Promise<void> {
     try {
       await pasteboard.getSystemPasteboard()
@@ -140,7 +147,6 @@ export struct QrPanel {
         message: $r('app.string.AccountDetail_linkCopied'),
         duration: 2000
       });
-      this.visible = false;
     } catch (error) {
       const e = error as BusinessError;
       this.logger.error(Constants.DOMAIN, TAG, "copy link failed: %{public}s", e.message);
@@ -148,62 +154,106 @@ export struct QrPanel {
     }
   }
 
+  @Builder
+  NavTitle() {
+    Row() {
+      BackButton({ onBack: () => this.pathStack.pop() })
+
+      Text($r('app.string.AccountDetail_qrcode'))
+        .fontSize($r('app.float.fontTitle'))
+        .fontWeight(FontWeight.Medium)
+        .fontColor(Color.White)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .layoutWeight(1)
+        .margin({ left: 4 })
+    }
+    .height("100%")
+    .layoutWeight(1)
+    .margin({ left: 8 })
+    .justifyContent(FlexAlign.Start)
+  }
+
   build() {
-    Column() {
-      Column({ space: 14 }) {
-        Text($r('app.string.AccountDetail_qrcode'))
-          .fontSize($r('app.float.fontTitle'))
-          .fontWeight(FontWeight.Medium)
+    NavDestination() {
+      Column() {
+        // 内容区在标题栏与吸底按钮之间上下居中：这一页只有一个视觉主体（二维码）
+        // 不加白卡，二维码自带白底静区，在页面底色上已足够突出
+        Column({ space: 16 }) {
+          // 转发前最后核对一次转的是哪个账号
+          Column({ space: 4 }) {
+            Text(buildDisplayName(this.item))
+              .fontSize($r('app.float.fontTitle'))
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.primaryText'))
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .textAlign(TextAlign.Center)
 
-        if (this.qrPixelMap) {
-          Image(this.qrPixelMap)
-            .width(240)
-            .height(240)
-            .borderRadius(8)
-        }
-
-        Text($r('app.string.AccountDetail_qrcode_tip'))
-          .fontSize($r('app.float.fontCaption'))
-          .fontColor($r('app.color.secondaryText'))
-          .textAlign(TextAlign.Center)
-
-        // 二维码等同密钥，展示期间明确风险与处理方式
-        CautionNote({ text: $r('app.string.AccountDetail_qrcode_warning'), centered: true })
-
-        // 复制链接是主操作（Medium），关闭是同组次要位（Regular），总宽与二维码对齐
-        Row({ space: 12 }) {
-          AppButton({
-            label: $r('app.string.AccountDetail_close'),
-            variant: 'secondary',
-            buttonSize: 'M',
-            emphasized: false,
-            onTap: () => {
-              this.visible = false;
+            if (this.item.account.length > 0) {
+              Text(this.item.account)
+                .fontSize($r('app.float.fontCaption'))
+                .fontColor($r('app.color.secondaryText'))
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
-          })
-            .layoutWeight(1)
+          }
+          .width("100%")
+          .alignItems(HorizontalAlign.Center)
 
-          AppButton({
-            label: $r('app.string.DialogAction_copyLink'),
-            variant: 'secondary',
-            buttonSize: 'M',
-            onTap: () => {
-              this.onCopyLink();
-            }
-          })
-            .layoutWeight(1)
+          // 占位等尺寸，生成中高度不跳动
+          if (this.qrPixelMap) {
+            Image(this.qrPixelMap)
+              .width(QR_DISPLAY_SIZE)
+              .height(QR_DISPLAY_SIZE)
+              .borderRadius(8)
+          } else {
+            Row()
+              .width(QR_DISPLAY_SIZE)
+              .height(QR_DISPLAY_SIZE)
+          }
+
+          Text($r('app.string.AccountDetail_qrcode_tip'))
+            .fontSize($r('app.float.fontCaption'))
+            .fontColor($r('app.color.secondaryText'))
+            .textAlign(TextAlign.Center)
+
+          // 二维码等同密钥，风险告知跟随内容展示
+          CautionNote({ text: $r('app.string.AccountDetail_qrcode_warning'), centered: true })
         }
-        .width(240)
+        .width("100%")
+        .constraintSize({ maxWidth: Constants.CONTENT_MAX_WIDTH })
+        .alignSelf(ItemAlign.Center)
+        .padding({ left: 16, right: 16 })
+        .layoutWeight(1)
+        .justifyContent(FlexAlign.Center)
+
+        // 本页唯一出口动作，固定在底部便于单手触达
+        AppButton({
+          label: $r('app.string.DialogAction_copyLink'),
+          variant: 'primary',
+          buttonSize: 'XL',
+          cta: true,
+          onTap: () => {
+            this.onCopyLink();
+          }
+        })
+          .constraintSize({ maxWidth: Constants.CONTENT_MAX_WIDTH })
+          .margin({ top: 12, bottom: 24 })
       }
-      .width("84%")
-      .padding(20)
-      .borderRadius($r('app.float.BorderRadius'))
-      .backgroundColor(Color.White)
+      .width("100%")
+      .height("100%")
       .alignItems(HorizontalAlign.Center)
     }
-    .width("100%")
-    .height("100%")
-    .justifyContent(FlexAlign.Center)
-    .backgroundColor($r('app.color.dialogMask'))
+    .title(this.NavTitle(), {
+        'backgroundColor': $r('app.color.brandPrimary'),
+        'backgroundBlurStyle': BlurStyle.NONE
+      })
+    .hideBackButton(true)
+    .backgroundColor($r('app.color.pageBackground'))
+    .onBackPressed(() => {
+      this.pathStack.pop();
+      return true;
+    })
   }
 }

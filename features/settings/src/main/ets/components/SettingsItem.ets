@@ -14,7 +14,10 @@
  * limitations under the License.
  */
 
-import { AUTH_SUCCESS, ErrorCode, SettingsKeys, SettingsStore, UserAuth, getStringSafe, showErrorToast, showToastSafe } from "utils";
+import {
+  AUTH_SUCCESS, ErrorCode, SettingsKeys, SettingsStore, UserAuth,
+  getStringSafe, isNoCredential, isNoCredentialError, showErrorToast, showToastSafe
+} from "utils";
 import { WarningDialog } from "ui";
 import { BusinessError } from "@kit.BasicServicesKit";
 import { common } from "@kit.AbilityKit";
@@ -79,11 +82,11 @@ export struct SettingsItem {
         this.isOn = false;
       } else {
         this.isOn = true;
-        this.showAuthToast($r('app.string.Settings_auth_verifyFail'));
+        this.showAuthToast(isNoCredential(result) ? $r('app.string.Auth_needScreenLock') : $r('app.string.Settings_auth_verifyFail'));
       }
     }).catch((e: BusinessError) => {
       this.isOn = true;
-      this.showAuthToast($r('app.string.Settings_auth_verifyFail'));
+      this.showAuthToast(isNoCredentialError(e) ? $r('app.string.Auth_needScreenLock') : $r('app.string.Settings_auth_verifyFail'));
       hilog.error(Constants.DOMAIN, TAG, "disable auth verify fatal: %{public}s", String(e));
     });
   }

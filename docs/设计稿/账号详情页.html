@@ -93,18 +93,16 @@
 .menu .mi{height:48px;display:flex;align-items:center;padding:0 16px;font-size:15px;font-weight:500;color:var(--ink)}
 .menu .mi.danger{color:var(--danger)}
 .menu .md{height:.5px;background:var(--line);margin:0 12px}
-.overlay{position:absolute;inset:0;background:rgba(14,19,25,.52);display:grid;place-items:center;padding:24px}
-.qrcard{width:84%;background:#fff;border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.qrcard h4{font-size:17px;font-weight:500;letter-spacing:.02em}
 .qrbox{width:260px;height:260px;padding:8px;border-radius:8px;background:#fff;display:grid;place-items:center}
 .qrbox svg{display:block;width:100%;height:100%}
 .qrimg{background:#fff}
 .qrtip{font-size:12px;color:var(--sub);text-align:center;line-height:1.6}
 .qrwarn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--warn);text-align:center;line-height:1.4;width:100%}
 .qrwarn svg{flex:0 0 16px}
-.qractions{width:260px;display:flex;gap:12px}
-.qrbtn{flex:1;height:40px;border-radius:20px;background:#fff;border:1px solid #D9D9D9;color:var(--sub);font-size:15px;display:grid;place-items:center}
-.qrbtn.hot{color:var(--brand);font-weight:500}
+.sharepage{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.sharename{font-size:17px;font-weight:500;color:var(--text)}
+.shareacct{font-size:12px;color:var(--sub)}
+.sharebtn{height:48px;margin:0 16px 24px;border-radius:24px;background:var(--brand);color:#fff;font-size:15px;font-weight:500;display:grid;place-items:center}
 .demo{
     margin-top:28px;background:#fff;border:1px solid #E7EDF4;border-radius:18px;
     padding:26px 28px;box-shadow:0 1px 3px rgba(16,30,50,.05);
@@ -371,7 +369,7 @@
       </div>
     </div>
 
-    <!-- ========== 屏 4：转发（二维码弹层） ========== -->
+    <!-- ========== 屏 4：转发（独立页） ========== -->
     <div class="unit">
       <div class="phone">
         <div class="inner">
@@ -385,44 +383,37 @@
             </div>
             <div class="navbar">
               <div class="back">‹</div>
-              <div class="navtitle">工作邮箱</div>
-              <div class="more">⋯</div>
+              <div class="navtitle">转发账号</div>
             </div>
           </div>
 
-          <div class="screen" style="padding:0">
-            <div class="hero no-next" style="margin:16px">
-              <div class="hero-top"><div class="avatar-l"></div><div class="brand-text"><div class="hero-name">Google</div></div></div>
-              <div class="code-row"><div class="code-plain">558 031</div><div class="ring"><i>17</i></div></div>
-              <div class="copy">复制验证码</div>
-            </div>
-          </div>
-
-          <div class="overlay">
-            <div class="qrcard">
-              <h4>转发账号</h4>
-              <div class="qrbox"><svg class="qrimg" viewBox="0 0 53 53" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path d="M4 4h7v1h-7zM12 4h5v1h-5zM18 4h1v1h-1zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM34 4h3v1h-3zM40 4h1v1h-1zM42 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM16 5h3v1h-3zM22 5h3v1h-3zM27 5h3v1h-3zM35 5h2v1h-2zM39 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h2v1h-2zM19 6h2v1h-2zM26 6h2v1h-2zM29 6h2v1h-2zM34 6h4v1h-4zM39 6h1v1h-1zM42 6h1v1h-1zM44 6h3v1h-3zM48 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM19 7h3v1h-3zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h3v1h-3zM39 7h2v1h-2zM42 7h1v1h-1zM44 7h3v1h-3zM48 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM15 8h2v1h-2zM18 8h2v1h-2zM24 8h5v1h-5zM31 8h1v1h-1zM33 8h8v1h-8zM42 8h1v1h-1zM44 8h3v1h-3zM48 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM20 9h1v1h-1zM22 9h3v1h-3zM28 9h3v1h-3zM32 9h1v1h-1zM34 9h1v1h-1zM36 9h1v1h-1zM42 9h1v1h-1zM48 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM40 10h1v1h-1zM42 10h7v1h-7zM12 11h6v1h-6zM19 11h2v1h-2zM24 11h1v1h-1zM28 11h4v1h-4zM36 11h1v1h-1zM39 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM15 12h1v1h-1zM17 12h2v1h-2zM22 12h10v1h-10zM35 12h4v1h-4zM41 12h5v1h-5zM48 12h1v1h-1zM8 13h2v1h-2zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h8v1h-8zM28 13h1v1h-1zM30 13h5v1h-5zM36 13h1v1h-1zM39 13h2v1h-2zM42 13h2v1h-2zM4 14h10v1h-10zM15 14h1v1h-1zM19 14h2v1h-2zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM32 14h4v1h-4zM37 14h1v1h-1zM40 14h3v1h-3zM44 14h1v1h-1zM47 14h1v1h-1zM4 15h2v1h-2zM8 15h2v1h-2zM11 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h2v1h-2zM22 15h3v1h-3zM26 15h3v1h-3zM32 15h1v1h-1zM34 15h3v1h-3zM38 15h1v1h-1zM41 15h2v1h-2zM47 15h2v1h-2zM6 16h2v1h-2zM9 16h2v1h-2zM14 16h10v1h-10zM25 16h1v1h-1zM27 16h1v1h-1zM33 16h5v1h-5zM4 17h3v1h-3zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM27 17h1v1h-1zM30 17h2v1h-2zM34 17h4v1h-4zM39 17h2v1h-2zM42 17h3v1h-3zM47 17h1v1h-1zM6 18h1v1h-1zM9 18h3v1h-3zM14 18h3v1h-3zM19 18h1v1h-1zM21 18h4v1h-4zM26 18h2v1h-2zM31 18h2v1h-2zM34 18h2v1h-2zM37 18h1v1h-1zM40 18h1v1h-1zM42 18h3v1h-3zM47 18h1v1h-1zM6 19h2v1h-2zM9 19h1v1h-1zM11 19h2v1h-2zM14 19h2v1h-2zM17 19h1v1h-1zM19 19h3v1h-3zM25 19h2v1h-2zM30 19h1v1h-1zM34 19h3v1h-3zM39 19h1v1h-1zM41 19h1v1h-1zM43 19h1v1h-1zM47 19h1v1h-1zM6 20h1v1h-1zM9 20h7v1h-7zM17 20h3v1h-3zM21 20h2v1h-2zM24 20h2v1h-2zM27 20h1v1h-1zM30 20h2v1h-2zM33 20h1v1h-1zM36 20h3v1h-3zM42 20h2v1h-2zM45 20h1v1h-1zM47 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM12 21h5v1h-5zM19 21h1v1h-1zM21 21h4v1h-4zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h8v1h-8zM40 21h1v1h-1zM42 21h2v1h-2zM45 21h3v1h-3zM5 22h1v1h-1zM7 22h2v1h-2zM10 22h3v1h-3zM17 22h2v1h-2zM20 22h1v1h-1zM23 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM33 22h1v1h-1zM35 22h1v1h-1zM37 22h1v1h-1zM39 22h4v1h-4zM44 22h1v1h-1zM46 22h2v1h-2zM5 23h2v1h-2zM8 23h2v1h-2zM11 23h1v1h-1zM13 23h3v1h-3zM17 23h1v1h-1zM21 23h3v1h-3zM26 23h1v1h-1zM32 23h3v1h-3zM36 23h1v1h-1zM38 23h6v1h-6zM48 23h1v1h-1zM4 24h9v1h-9zM14 24h2v1h-2zM20 24h3v1h-3zM24 24h5v1h-5zM30 24h2v1h-2zM36 24h2v1h-2zM39 24h6v1h-6zM48 24h1v1h-1zM5 25h2v1h-2zM8 25h1v1h-1zM12 25h2v1h-2zM15 25h2v1h-2zM18 25h1v1h-1zM24 25h1v1h-1zM28 25h7v1h-7zM37 25h1v1h-1zM39 25h2v1h-2zM44 25h4v1h-4zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h3v1h-3zM17 26h3v1h-3zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h2v1h-2zM32 26h2v1h-2zM35 26h2v1h-2zM40 26h1v1h-1zM42 26h1v1h-1zM44 26h2v1h-2zM47 26h1v1h-1zM5 27h2v1h-2zM8 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM19 27h4v1h-4zM24 27h1v1h-1zM28 27h2v1h-2zM31 27h1v1h-1zM33 27h1v1h-1zM36 27h1v1h-1zM39 27h2v1h-2zM44 27h1v1h-1zM47 27h1v1h-1zM4 28h2v1h-2zM7 28h8v1h-8zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h6v1h-6zM30 28h2v1h-2zM33 28h2v1h-2zM36 28h3v1h-3zM40 28h6v1h-6zM47 28h2v1h-2zM6 29h1v1h-1zM9 29h1v1h-1zM11 29h3v1h-3zM15 29h1v1h-1zM18 29h1v1h-1zM22 29h2v1h-2zM26 29h12v1h-12zM39 29h1v1h-1zM42 29h2v1h-2zM45 29h1v1h-1zM47 29h1v1h-1zM4 30h3v1h-3zM8 30h4v1h-4zM13 30h2v1h-2zM17 30h2v1h-2zM21 30h2v1h-2zM24 30h7v1h-7zM33 30h4v1h-4zM39 30h1v1h-1zM45 30h1v1h-1zM47 30h1v1h-1zM4 31h2v1h-2zM8 31h1v1h-1zM11 31h2v1h-2zM15 31h3v1h-3zM19 31h3v1h-3zM24 31h3v1h-3zM29 31h1v1h-1zM31 31h3v1h-3zM35 31h11v1h-11zM47 31h1v1h-1zM4 32h2v1h-2zM7 32h2v1h-2zM10 32h3v1h-3zM14 32h2v1h-2zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM27 32h7v1h-7zM36 32h3v1h-3zM42 32h3v1h-3zM5 33h1v1h-1zM9 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM17 33h3v1h-3zM23 33h2v1h-2zM28 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM34 33h1v1h-1zM36 33h2v1h-2zM41 33h3v1h-3zM46 33h2v1h-2zM9 34h4v1h-4zM15 34h1v1h-1zM18 34h2v1h-2zM21 34h2v1h-2zM24 34h3v1h-3zM29 34h1v1h-1zM34 34h2v1h-2zM40 34h2v1h-2zM44 34h1v1h-1zM46 34h2v1h-2zM5 35h3v1h-3zM13 35h1v1h-1zM15 35h1v1h-1zM17 35h1v1h-1zM19 35h4v1h-4zM27 35h1v1h-1zM29 35h1v1h-1zM31 35h1v1h-1zM35 35h2v1h-2zM40 35h1v1h-1zM42 35h3v1h-3zM4 36h1v1h-1zM6 36h1v1h-1zM10 36h1v1h-1zM13 36h5v1h-5zM19 36h1v1h-1zM22 36h4v1h-4zM27 36h5v1h-5zM33 36h1v1h-1zM36 36h3v1h-3zM43 36h3v1h-3zM48 36h1v1h-1zM4 37h3v1h-3zM8 37h1v1h-1zM11 37h1v1h-1zM13 37h3v1h-3zM17 37h3v1h-3zM23 37h1v1h-1zM28 37h1v1h-1zM30 37h5v1h-5zM37 37h1v1h-1zM39 37h1v1h-1zM42 37h2v1h-2zM47 37h1v1h-1zM8 38h1v1h-1zM10 38h3v1h-3zM15 38h2v1h-2zM20 38h1v1h-1zM22 38h1v1h-1zM27 38h2v1h-2zM30 38h1v1h-1zM32 38h6v1h-6zM40 38h1v1h-1zM43 38h2v1h-2zM5 39h4v1h-4zM12 39h2v1h-2zM16 39h1v1h-1zM18 39h3v1h-3zM25 39h1v1h-1zM29 39h2v1h-2zM32 39h2v1h-2zM36 39h3v1h-3zM41 39h2v1h-2zM44 39h1v1h-1zM4 40h1v1h-1zM7 40h2v1h-2zM10 40h1v1h-1zM14 40h2v1h-2zM18 40h5v1h-5zM24 40h6v1h-6zM31 40h1v1h-1zM36 40h1v1h-1zM38 40h1v1h-1zM40 40h6v1h-6zM47 40h2v1h-2zM12 41h1v1h-1zM17 41h4v1h-4zM22 41h1v1h-1zM24 41h1v1h-1zM28 41h1v1h-1zM31 41h4v1h-4zM36 41h2v1h-2zM40 41h1v1h-1zM44 41h1v1h-1zM46 41h2v1h-2zM4 42h7v1h-7zM12 42h2v1h-2zM16 42h3v1h-3zM21 42h4v1h-4zM26 42h1v1h-1zM28 42h1v1h-1zM31 42h2v1h-2zM36 42h2v1h-2zM39 42h2v1h-2zM42 42h1v1h-1zM44 42h2v1h-2zM47 42h1v1h-1zM4 43h1v1h-1zM10 43h1v1h-1zM13 43h1v1h-1zM16 43h2v1h-2zM22 43h1v1h-1zM24 43h1v1h-1zM28 43h1v1h-1zM30 43h2v1h-2zM34 43h1v1h-1zM36 43h1v1h-1zM38 43h3v1h-3zM44 43h1v1h-1zM47 43h1v1h-1zM4 44h1v1h-1zM6 44h3v1h-3zM10 44h1v1h-1zM12 44h1v1h-1zM17 44h1v1h-1zM23 44h7v1h-7zM31 44h1v1h-1zM34 44h1v1h-1zM36 44h1v1h-1zM39 44h6v1h-6zM4 45h1v1h-1zM6 45h3v1h-3zM10 45h1v1h-1zM14 45h1v1h-1zM16 45h1v1h-1zM18 45h3v1h-3zM25 45h2v1h-2zM28 45h1v1h-1zM30 45h5v1h-5zM37 45h1v1h-1zM41 45h5v1h-5zM47 45h1v1h-1zM4 46h1v1h-1zM6 46h3v1h-3zM10 46h1v1h-1zM13 46h2v1h-2zM18 46h2v1h-2zM21 46h2v1h-2zM24 46h5v1h-5zM30 46h1v1h-1zM33 46h3v1h-3zM37 46h1v1h-1zM39 46h1v1h-1zM42 46h1v1h-1zM44 46h4v1h-4zM4 47h1v1h-1zM10 47h1v1h-1zM15 47h1v1h-1zM17 47h3v1h-3zM22 47h1v1h-1zM24 47h4v1h-4zM31 47h3v1h-3zM36 47h5v1h-5zM4 48h7v1h-7zM12 48h3v1h-3zM17 48h1v1h-1zM19 48h1v1h-1zM21 48h1v1h-1zM24 48h7v1h-7zM34 48h1v1h-1zM36 48h1v1h-1zM38 48h3v1h-3zM48 48h1v1h-1z" fill="#12212E"/></svg></div>
-              <div class="qrtip">新设备扫描此二维码即可添加该账号</div>
-              <div class="qrwarn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3 2.6 19.5h18.8L12 3Z" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4.5M12 16.6v.4" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
-                <span>为防止账号泄露，请勿分享或转发给其他人</span>
-              </div>
-              <div class="qractions">
-                <div class="qrbtn">关闭</div>
-                <div class="qrbtn hot">复制链接</div>
+          <div class="screen" style="padding:0;display:flex;flex-direction:column">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px">
+              <div class="sharepage">
+                <div class="sharename">Google</div>
+                <div class="shareacct">hollyson@gmail.com</div>
+                <div class="qrbox"><svg class="qrimg" viewBox="0 0 53 53" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path d="M4 4h7v1h-7zM12 4h5v1h-5zM18 4h1v1h-1zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM34 4h3v1h-3zM40 4h1v1h-1zM42 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM16 5h3v1h-3zM22 5h3v1h-3zM27 5h3v1h-3zM35 5h2v1h-2zM39 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h2v1h-2zM19 6h2v1h-2zM26 6h2v1h-2zM29 6h2v1h-2zM34 6h4v1h-4zM39 6h1v1h-1zM42 6h1v1h-1zM44 6h3v1h-3zM48 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM19 7h3v1h-3zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h3v1h-3zM39 7h2v1h-2zM42 7h1v1h-1zM44 7h3v1h-3zM48 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM15 8h2v1h-2zM18 8h2v1h-2zM24 8h5v1h-5zM31 8h1v1h-1zM33 8h8v1h-8zM42 8h1v1h-1zM44 8h3v1h-3zM48 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM20 9h1v1h-1zM22 9h3v1h-3zM28 9h3v1h-3zM32 9h1v1h-1zM34 9h1v1h-1zM36 9h1v1h-1zM42 9h1v1h-1zM48 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM40 10h1v1h-1zM42 10h7v1h-7zM12 11h6v1h-6zM19 11h2v1h-2zM24 11h1v1h-1zM28 11h4v1h-4zM36 11h1v1h-1zM39 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM15 12h1v1h-1zM17 12h2v1h-2zM22 12h10v1h-10zM35 12h4v1h-4zM41 12h5v1h-5zM48 12h1v1h-1zM8 13h2v1h-2zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h8v1h-8zM28 13h1v1h-1zM30 13h5v1h-5zM36 13h1v1h-1zM39 13h2v1h-2zM42 13h2v1h-2zM4 14h10v1h-10zM15 14h1v1h-1zM19 14h2v1h-2zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM32 14h4v1h-4zM37 14h1v1h-1zM40 14h3v1h-3zM44 14h1v1h-1zM47 14h1v1h-1zM4 15h2v1h-2zM8 15h2v1h-2zM11 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h2v1h-2zM22 15h3v1h-3zM26 15h3v1h-3zM32 15h1v1h-1zM34 15h3v1h-3zM38 15h1v1h-1zM41 15h2v1h-2zM47 15h2v1h-2zM6 16h2v1h-2zM9 16h2v1h-2zM14 16h10v1h-10zM25 16h1v1h-1zM27 16h1v1h-1zM33 16h5v1h-5zM4 17h3v1h-3zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM27 17h1v1h-1zM30 17h2v1h-2zM34 17h4v1h-4zM39 17h2v1h-2zM42 17h3v1h-3zM47 17h1v1h-1zM6 18h1v1h-1zM9 18h3v1h-3zM14 18h3v1h-3zM19 18h1v1h-1zM21 18h4v1h-4zM26 18h2v1h-2zM31 18h2v1h-2zM34 18h2v1h-2zM37 18h1v1h-1zM40 18h1v1h-1zM42 18h3v1h-3zM47 18h1v1h-1zM6 19h2v1h-2zM9 19h1v1h-1zM11 19h2v1h-2zM14 19h2v1h-2zM17 19h1v1h-1zM19 19h3v1h-3zM25 19h2v1h-2zM30 19h1v1h-1zM34 19h3v1h-3zM39 19h1v1h-1zM41 19h1v1h-1zM43 19h1v1h-1zM47 19h1v1h-1zM6 20h1v1h-1zM9 20h7v1h-7zM17 20h3v1h-3zM21 20h2v1h-2zM24 20h2v1h-2zM27 20h1v1h-1zM30 20h2v1h-2zM33 20h1v1h-1zM36 20h3v1h-3zM42 20h2v1h-2zM45 20h1v1h-1zM47 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM12 21h5v1h-5zM19 21h1v1h-1zM21 21h4v1h-4zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h8v1h-8zM40 21h1v1h-1zM42 21h2v1h-2zM45 21h3v1h-3zM5 22h1v1h-1zM7 22h2v1h-2zM10 22h3v1h-3zM17 22h2v1h-2zM20 22h1v1h-1zM23 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM33 22h1v1h-1zM35 22h1v1h-1zM37 22h1v1h-1zM39 22h4v1h-4zM44 22h1v1h-1zM46 22h2v1h-2zM5 23h2v1h-2zM8 23h2v1h-2zM11 23h1v1h-1zM13 23h3v1h-3zM17 23h1v1h-1zM21 23h3v1h-3zM26 23h1v1h-1zM32 23h3v1h-3zM36 23h1v1h-1zM38 23h6v1h-6zM48 23h1v1h-1zM4 24h9v1h-9zM14 24h2v1h-2zM20 24h3v1h-3zM24 24h5v1h-5zM30 24h2v1h-2zM36 24h2v1h-2zM39 24h6v1h-6zM48 24h1v1h-1zM5 25h2v1h-2zM8 25h1v1h-1zM12 25h2v1h-2zM15 25h2v1h-2zM18 25h1v1h-1zM24 25h1v1h-1zM28 25h7v1h-7zM37 25h1v1h-1zM39 25h2v1h-2zM44 25h4v1h-4zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h3v1h-3zM17 26h3v1h-3zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h2v1h-2zM32 26h2v1h-2zM35 26h2v1h-2zM40 26h1v1h-1zM42 26h1v1h-1zM44 26h2v1h-2zM47 26h1v1h-1zM5 27h2v1h-2zM8 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM19 27h4v1h-4zM24 27h1v1h-1zM28 27h2v1h-2zM31 27h1v1h-1zM33 27h1v1h-1zM36 27h1v1h-1zM39 27h2v1h-2zM44 27h1v1h-1zM47 27h1v1h-1zM4 28h2v1h-2zM7 28h8v1h-8zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h6v1h-6zM30 28h2v1h-2zM33 28h2v1h-2zM36 28h3v1h-3zM40 28h6v1h-6zM47 28h2v1h-2zM6 29h1v1h-1zM9 29h1v1h-1zM11 29h3v1h-3zM15 29h1v1h-1zM18 29h1v1h-1zM22 29h2v1h-2zM26 29h12v1h-12zM39 29h1v1h-1zM42 29h2v1h-2zM45 29h1v1h-1zM47 29h1v1h-1zM4 30h3v1h-3zM8 30h4v1h-4zM13 30h2v1h-2zM17 30h2v1h-2zM21 30h2v1h-2zM24 30h7v1h-7zM33 30h4v1h-4zM39 30h1v1h-1zM45 30h1v1h-1zM47 30h1v1h-1zM4 31h2v1h-2zM8 31h1v1h-1zM11 31h2v1h-2zM15 31h3v1h-3zM19 31h3v1h-3zM24 31h3v1h-3zM29 31h1v1h-1zM31 31h3v1h-3zM35 31h11v1h-11zM47 31h1v1h-1zM4 32h2v1h-2zM7 32h2v1h-2zM10 32h3v1h-3zM14 32h2v1h-2zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM27 32h7v1h-7zM36 32h3v1h-3zM42 32h3v1h-3zM5 33h1v1h-1zM9 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM17 33h3v1h-3zM23 33h2v1h-2zM28 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM34 33h1v1h-1zM36 33h2v1h-2zM41 33h3v1h-3zM46 33h2v1h-2zM9 34h4v1h-4zM15 34h1v1h-1zM18 34h2v1h-2zM21 34h2v1h-2zM24 34h3v1h-3zM29 34h1v1h-1zM34 34h2v1h-2zM40 34h2v1h-2zM44 34h1v1h-1zM46 34h2v1h-2zM5 35h3v1h-3zM13 35h1v1h-1zM15 35h1v1h-1zM17 35h1v1h-1zM19 35h4v1h-4zM27 35h1v1h-1zM29 35h1v1h-1zM31 35h1v1h-1zM35 35h2v1h-2zM40 35h1v1h-1zM42 35h3v1h-3zM4 36h1v1h-1zM6 36h1v1h-1zM10 36h1v1h-1zM13 36h5v1h-5zM19 36h1v1h-1zM22 36h4v1h-4zM27 36h5v1h-5zM33 36h1v1h-1zM36 36h3v1h-3zM43 36h3v1h-3zM48 36h1v1h-1zM4 37h3v1h-3zM8 37h1v1h-1zM11 37h1v1h-1zM13 37h3v1h-3zM17 37h3v1h-3zM23 37h1v1h-1zM28 37h1v1h-1zM30 37h5v1h-5zM37 37h1v1h-1zM39 37h1v1h-1zM42 37h2v1h-2zM47 37h1v1h-1zM8 38h1v1h-1zM10 38h3v1h-3zM15 38h2v1h-2zM20 38h1v1h-1zM22 38h1v1h-1zM27 38h2v1h-2zM30 38h1v1h-1zM32 38h6v1h-6zM40 38h1v1h-1zM43 38h2v1h-2zM5 39h4v1h-4zM12 39h2v1h-2zM16 39h1v1h-1zM18 39h3v1h-3zM25 39h1v1h-1zM29 39h2v1h-2zM32 39h2v1h-2zM36 39h3v1h-3zM41 39h2v1h-2zM44 39h1v1h-1zM4 40h1v1h-1zM7 40h2v1h-2zM10 40h1v1h-1zM14 40h2v1h-2zM18 40h5v1h-5zM24 40h6v1h-6zM31 40h1v1h-1zM36 40h1v1h-1zM38 40h1v1h-1zM40 40h6v1h-6zM47 40h2v1h-2zM12 41h1v1h-1zM17 41h4v1h-4zM22 41h1v1h-1zM24 41h1v1h-1zM28 41h1v1h-1zM31 41h4v1h-4zM36 41h2v1h-2zM40 41h1v1h-1zM44 41h1v1h-1zM46 41h2v1h-2zM4 42h7v1h-7zM12 42h2v1h-2zM16 42h3v1h-3zM21 42h4v1h-4zM26 42h1v1h-1zM28 42h1v1h-1zM31 42h2v1h-2zM36 42h2v1h-2zM39 42h2v1h-2zM42 42h1v1h-1zM44 42h2v1h-2zM47 42h1v1h-1zM4 43h1v1h-1zM10 43h1v1h-1zM13 43h1v1h-1zM16 43h2v1h-2zM22 43h1v1h-1zM24 43h1v1h-1zM28 43h1v1h-1zM30 43h2v1h-2zM34 43h1v1h-1zM36 43h1v1h-1zM38 43h3v1h-3zM44 43h1v1h-1zM47 43h1v1h-1zM4 44h1v1h-1zM6 44h3v1h-3zM10 44h1v1h-1zM12 44h1v1h-1zM17 44h1v1h-1zM23 44h7v1h-7zM31 44h1v1h-1zM34 44h1v1h-1zM36 44h1v1h-1zM39 44h6v1h-6zM4 45h1v1h-1zM6 45h3v1h-3zM10 45h1v1h-1zM14 45h1v1h-1zM16 45h1v1h-1zM18 45h3v1h-3zM25 45h2v1h-2zM28 45h1v1h-1zM30 45h5v1h-5zM37 45h1v1h-1zM41 45h5v1h-5zM47 45h1v1h-1zM4 46h1v1h-1zM6 46h3v1h-3zM10 46h1v1h-1zM13 46h2v1h-2zM18 46h2v1h-2zM21 46h2v1h-2zM24 46h5v1h-5zM30 46h1v1h-1zM33 46h3v1h-3zM37 46h1v1h-1zM39 46h1v1h-1zM42 46h1v1h-1zM44 46h4v1h-4zM4 47h1v1h-1zM10 47h1v1h-1zM15 47h1v1h-1zM17 47h3v1h-3zM22 47h1v1h-1zM24 47h4v1h-4zM31 47h3v1h-3zM36 47h5v1h-5zM4 48h7v1h-7zM12 48h3v1h-3zM17 48h1v1h-1zM19 48h1v1h-1zM21 48h1v1h-1zM24 48h7v1h-7zM34 48h1v1h-1zM36 48h1v1h-1zM38 48h3v1h-3zM48 48h1v1h-1z" fill="#12212E"/></svg></div>
+                <div class="qrtip">新设备扫描此二维码即可添加该账号</div>
+                <div class="qrwarn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#B45309" stroke-width="1.8"/><path d="M12 7.6v6M12 16.4v.4" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span>为防止账号泄露，请勿分享或转发给其他人</span>
+                </div>
               </div>
             </div>
+            <div class="sharebtn">复制链接</div>
           </div>
         </div>
       </div>
 
       <div class="cap">
-        <h3><span class="badge">4</span>转发 · 二维码弹层</h3>
+        <h3><span class="badge">4</span>转发 · 独立页</h3>
         <ul>
-          <li>弹层宽 <em>84%</em>；琥珀色警示<em>水平居中</em>，与其它风险说明保持同一语气。</li>
-          <li>底部<em>关闭（灰字）+ 复制链接（蓝字）</em>两枚中号按钮并排，整行与二维码同宽 260，各占一半。</li>
-          <li>需身份认证后才生成，展示期间临时禁止截屏，关闭即释放内存中的二维码。</li>
-          <li>「复制链接」成功后<em>自动收起弹层</em>，给出一条「链接已复制」提示；链接与二维码内容一致，均由 otpauth 链接生成。</li>
+          <li>二维码、账号信息与风险告知同屏展示，整页只做一件事：把 otpauth 链接交出去。</li>
+          <li>内容区在标题栏与吸底按钮之间<em>上下居中</em>，二维码落在视线正中，上下留白对称。</li>
+          <li>顶部<em>返回 + 标题「转发账号」</em>；服务名、账号与二维码直接排在页面底色上，不再套白卡，二维码自带白底静区已足够突出。</li>
+          <li>琥珀色警示<em>水平居中</em>，与其它风险说明同一语气；图标用<em>圆圈叹号</em>，不用三角。</li>
+          <li>「复制链接」是唯一主操作，<em>吸底、48 高、蓝底白字</em>，单手可触达；复制成功后留在本页，不再自动退出。</li>
+          <li>需身份认证后才进入本页，停留期间临时禁止截屏，离开即释放内存中的二维码。</li>
         </ul>
       </div>
     </div>
@@ -658,7 +649,7 @@
           <tr><td class="k">信息行</td><td>标签 14 次级 / 值 15 主色 Medium</td><td>行上下内边距 16、卡内左右 18、卡间距 18，行间 .5px</td></tr>
           <tr><td class="k">备注卡</td><td>标签 14 / 正文 15 · 行高 26 · 内边距 18</td><td>独立成卡，完整展示（上限 200 字），空时显示「暂无」</td></tr>
           <tr><td class="k">更多菜单</td><td>宽 112 · 圆角 12 · 行高 48 · 15 Medium</td><td>编辑 / 转发 / 分割线 / 删除账号（红字）</td></tr>
-          <tr><td class="k">二维码弹层</td><td>宽 84% · 二维码 260 · 底部两枚 M 按钮</td><td>关闭 / 复制链接 并排各占一半，整行与二维码同宽</td></tr>
+          <tr><td class="k">转发页</td><td>无卡片 · 左右边距 16 · 二维码 260 · 吸底按钮高 48</td><td>整页只留一个蓝底主按钮「复制链接」，与其它页面的主按钮同一规格</td></tr>
         </tbody>
       </table>
     </div>
@@ -726,7 +717,7 @@
         <span class="n">06</span>
         <div>
           <h4>风险提示统一使用琥珀色</h4>
-          <p>二维码弹层的「为防止账号泄露……」、口令设置后果提示、导入覆盖提示统一采用 <b>警告图标 + 琥珀色警示文字</b>；二维码弹层内水平居中，关闭按钮与二维码同宽 260，与确认类弹窗的红色危险色区分。</p>
+          <p>转发页的「为防止账号泄露……」、口令页的后果提示、导入覆盖提示统一采用 <b>圆圈叹号图标 + 琥珀色警示文字</b>；转发页内水平居中，与确认类弹窗的红色危险色区分。</p>
         </div>
       </div>
     </div>

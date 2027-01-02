@@ -20,7 +20,7 @@ import { Preference } from '../utils/Preference';
 export class SettingsKeys {
   /** 进入应用需身份认证 */
   static readonly AUTH: string = "auth";
-  /** 仅密码解锁：进入应用只允许锁屏密码，关闭则面容/指纹也可；不影响删除等破坏性操作 */
+  /** 仅密码解锁：进入应用只允许锁屏密码，关闭则面容/指纹也可；不影响导出、删除等敏感操作 */
   static readonly PIN_UNLOCK: string = "pinUnlock";
   /** 列表隐藏验证码，开启时列表不显示数字 */
   static readonly HIDE_CODE: string = "hideCode";

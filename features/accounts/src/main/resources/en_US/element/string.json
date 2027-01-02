@@ -49,10 +49,6 @@
       "value": "Parameters"
     },
     {
-      "name": "AccountDetail_close",
-      "value": "Close"
-    },
-    {
       "name": "AccountDetail_linkCopied",
       "value": "Link copied"
     },

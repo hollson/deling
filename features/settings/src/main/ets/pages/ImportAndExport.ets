@@ -31,7 +31,11 @@ import {
   showToastSafe,
   showErrorToast,
   ErrorCode,
-  sortItems
+  sortItems,
+  UserAuth,
+  AUTH_SUCCESS,
+  isNoCredential,
+  isNoCredentialError
 } from "utils";
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
@@ -69,11 +73,42 @@ struct ImportAndExport {
     this.lastExportAt = await this.settings.getNumber(SettingsKeys.LAST_EXPORT_AT, 0);
   }
 
+  /**
+   * 导出/分享等同把种子搬出去，先确认是本人在操作：恒定只认锁屏密码，不受「仅密码解锁」影响。
+   * 取消或失败静默退回；设备没有锁屏密码时提示先去设置。
+   */
+  private async requireAuth(): Promise<boolean> {
+    const title: string = getStringSafe(this.context, $r('app.string.ImportAndExport_authTitle'), "");
+    try {
+      const result: number = await UserAuth(title, this.context, true);
+      if (isNoCredential(result)) {
+        this.showNeedScreenLock();
+      }
+      return result === AUTH_SUCCESS;
+    } catch (e) {
+      if (isNoCredentialError(e as Object)) {
+        this.showNeedScreenLock();
+        return false;
+      }
+      this.logger.error(Constants.DOMAIN, TAG, "auth failed: %{public}s", String(e));
+      return false;
+    }
+  }
+
+  private showNeedScreenLock(): void {
+    showToastSafe(this.getUIContext(), $r('app.string.Auth_needScreenLock'));
+  }
+
   /** 零账号导出的是一份空备份，会让人误以为已备份，故在设口令前拦下 */
   private async startExport(share: boolean): Promise<void> {
     const items: ISecretItem[] = await this.store.list();
     if (items.length === 0) {
       showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_noExport'));
+      return;
+    }
+    // 认证在口令之前：先确认是谁在导出，再决定备份口令
+    const passed: boolean = await this.requireAuth();
+    if (!passed) {
       return;
     }
     if (share) {

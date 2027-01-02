@@ -92,13 +92,12 @@
   background:#fff;border-radius:24px;padding:26px 22px 20px;z-index:21;text-align:center;
 }
 .dialog h4{font-size:17px;font-weight:600;color:var(--ink)}
-.qrbox{width:240px;height:240px;margin:22px auto 0;padding:8px;border-radius:8px;background:#fff;border:1px solid #EDF0F4;display:grid;place-items:center}
-.qrbox svg{display:block;width:100%;height:100%}
-.qrtip{margin-top:16px;font-size:12.5px;line-height:1.6;color:var(--sub)}
+.dtext{margin-top:14px;font-size:13.5px;line-height:1.7;color:var(--sub);text-align:center}
 .dacts{display:flex;gap:12px;margin-top:22px}
 .dbtn{flex:1;height:44px;border-radius:22px;display:grid;place-items:center;font-size:15px;font-weight:600}
 .dbtn.ghost{background:#F2F4F7;color:#6B7280}
-.dbtn.solid{background:var(--brand);color:#fff}
+.dbtn.danger{background:#FDEEEE;color:var(--danger)}
+.dialog h4,.dialog .dtext,.dialog .dbtn{position:relative}
 
 /* ===== 屏内：引导页 ===== */
 .poster{position:relative;height:464px;background:radial-gradient(120% 100% at 50% 0%,#1E5C97 0%,#0B2A47 52%,#071A2C 100%);overflow:hidden}
@@ -402,7 +401,7 @@
   <!-- 03 弹层 -->
   <section class="block">
     <div class="block-head"><h2>弹层</h2><span class="num-tag">03</span><span class="note">编号 19–24</span></div>
-    <p class="lead">由详情页发起“转发到新设备”，二维码置于居中弹层。居中形式称<b>弹窗</b>，自底部升起的形式称<b>面板</b>，两者不混用。</p>
+    <p class="lead">弹层只承载确认与提醒：删除这类不可恢复的操作，二次确认留在居中弹窗；需要阅读信息的转发、口令，一律改用独立页面。居中形式称<b>弹窗</b>，自底部升起的形式称<b>面板</b>，两者不混用。</p>
 
     <div class="stage">
       <div class="unit">
@@ -450,32 +449,27 @@
 
             <div class="mask"></div>
             <div class="dialog">
-              <h4>转发到新设备</h4>
-              <div class="qrbox"><svg viewBox="0 0 53 53" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path d="M4 4h7v1h-7zM12 4h5v1h-5zM18 4h1v1h-1zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM34 4h3v1h-3zM40 4h1v1h-1zM42 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM16 5h3v1h-3zM22 5h3v1h-3zM27 5h3v1h-3zM35 5h2v1h-2zM39 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h2v1h-2zM19 6h2v1h-2zM26 6h2v1h-2zM29 6h2v1h-2zM34 6h4v1h-4zM39 6h1v1h-1zM42 6h1v1h-1zM44 6h3v1h-3zM48 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM19 7h3v1h-3zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h3v1h-3zM39 7h2v1h-2zM42 7h1v1h-1zM44 7h3v1h-3zM48 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM15 8h2v1h-2zM18 8h2v1h-2zM24 8h5v1h-5zM31 8h1v1h-1zM33 8h8v1h-8zM42 8h1v1h-1zM44 8h3v1h-3zM48 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM20 9h1v1h-1zM22 9h3v1h-3zM28 9h3v1h-3zM32 9h1v1h-1zM34 9h1v1h-1zM36 9h1v1h-1zM42 9h1v1h-1zM48 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM40 10h1v1h-1zM42 10h7v1h-7zM12 11h6v1h-6zM19 11h2v1h-2zM24 11h1v1h-1zM28 11h4v1h-4zM36 11h1v1h-1zM39 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM15 12h1v1h-1zM17 12h2v1h-2zM22 12h10v1h-10zM35 12h4v1h-4zM41 12h5v1h-5zM48 12h1v1h-1zM8 13h2v1h-2zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h8v1h-8zM28 13h1v1h-1zM30 13h5v1h-5zM36 13h1v1h-1zM39 13h2v1h-2zM42 13h2v1h-2zM4 14h10v1h-10zM15 14h1v1h-1zM19 14h2v1h-2zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM32 14h4v1h-4zM37 14h1v1h-1zM40 14h3v1h-3zM44 14h1v1h-1zM47 14h1v1h-1zM4 15h2v1h-2zM8 15h2v1h-2zM11 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h2v1h-2zM22 15h3v1h-3zM26 15h3v1h-3zM32 15h1v1h-1zM34 15h3v1h-3zM38 15h1v1h-1zM41 15h2v1h-2zM47 15h2v1h-2zM6 16h2v1h-2zM9 16h2v1h-2zM14 16h10v1h-10zM25 16h1v1h-1zM27 16h1v1h-1zM33 16h5v1h-5zM4 17h3v1h-3zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM27 17h1v1h-1zM30 17h2v1h-2zM34 17h4v1h-4zM39 17h2v1h-2zM42 17h3v1h-3zM47 17h1v1h-1zM6 18h1v1h-1zM9 18h3v1h-3zM14 18h3v1h-3zM19 18h1v1h-1zM21 18h4v1h-4zM26 18h2v1h-2zM31 18h2v1h-2zM34 18h2v1h-2zM37 18h1v1h-1zM40 18h1v1h-1zM42 18h3v1h-3zM47 18h1v1h-1zM6 19h2v1h-2zM9 19h1v1h-1zM11 19h2v1h-2zM14 19h2v1h-2zM17 19h1v1h-1zM19 19h3v1h-3zM25 19h2v1h-2zM30 19h1v1h-1zM34 19h3v1h-3zM39 19h1v1h-1zM41 19h1v1h-1zM43 19h1v1h-1zM47 19h1v1h-1zM6 20h1v1h-1zM9 20h7v1h-7zM17 20h3v1h-3zM21 20h2v1h-2zM24 20h2v1h-2zM27 20h1v1h-1zM30 20h2v1h-2zM33 20h1v1h-1zM36 20h3v1h-3zM42 20h2v1h-2zM45 20h1v1h-1zM47 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM12 21h5v1h-5zM19 21h1v1h-1zM21 21h4v1h-4zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h8v1h-8zM40 21h1v1h-1zM42 21h2v1h-2zM45 21h3v1h-3zM5 22h1v1h-1zM7 22h2v1h-2zM10 22h3v1h-3zM17 22h2v1h-2zM20 22h1v1h-1zM23 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM33 22h1v1h-1zM35 22h1v1h-1zM37 22h1v1h-1zM39 22h4v1h-4zM44 22h1v1h-1zM46 22h2v1h-2zM5 23h2v1h-2zM8 23h2v1h-2zM11 23h1v1h-1zM13 23h3v1h-3zM17 23h1v1h-1zM21 23h3v1h-3zM26 23h1v1h-1zM32 23h3v1h-3zM36 23h1v1h-1zM38 23h6v1h-6zM48 23h1v1h-1zM4 24h9v1h-9zM14 24h2v1h-2zM20 24h3v1h-3zM24 24h5v1h-5zM30 24h2v1h-2zM36 24h2v1h-2zM39 24h6v1h-6zM48 24h1v1h-1zM5 25h2v1h-2zM8 25h1v1h-1zM12 25h2v1h-2zM15 25h2v1h-2zM18 25h1v1h-1zM24 25h1v1h-1zM28 25h7v1h-7zM37 25h1v1h-1zM39 25h2v1h-2zM44 25h4v1h-4zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h3v1h-3zM17 26h3v1h-3zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h2v1h-2zM32 26h2v1h-2zM35 26h2v1h-2zM40 26h1v1h-1zM42 26h1v1h-1zM44 26h2v1h-2zM47 26h1v1h-1zM5 27h2v1h-2zM8 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM19 27h4v1h-4zM24 27h1v1h-1zM28 27h2v1h-2zM31 27h1v1h-1zM33 27h1v1h-1zM36 27h1v1h-1zM39 27h2v1h-2zM44 27h1v1h-1zM47 27h1v1h-1zM4 28h2v1h-2zM7 28h8v1h-8zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h6v1h-6zM30 28h2v1h-2zM33 28h2v1h-2zM36 28h3v1h-3zM40 28h6v1h-6zM47 28h2v1h-2zM6 29h1v1h-1zM9 29h1v1h-1zM11 29h3v1h-3zM15 29h1v1h-1zM18 29h1v1h-1zM22 29h2v1h-2zM26 29h12v1h-12zM39 29h1v1h-1zM42 29h2v1h-2zM45 29h1v1h-1zM47 29h1v1h-1zM4 30h3v1h-3zM8 30h4v1h-4zM13 30h2v1h-2zM17 30h2v1h-2zM21 30h2v1h-2zM24 30h7v1h-7zM33 30h4v1h-4zM39 30h1v1h-1zM45 30h1v1h-1zM47 30h1v1h-1zM4 31h2v1h-2zM8 31h1v1h-1zM11 31h2v1h-2zM15 31h3v1h-3zM19 31h3v1h-3zM24 31h3v1h-3zM29 31h1v1h-1zM31 31h3v1h-3zM35 31h11v1h-11zM47 31h1v1h-1zM4 32h2v1h-2zM7 32h2v1h-2zM10 32h3v1h-3zM14 32h2v1h-2zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM27 32h7v1h-7zM36 32h3v1h-3zM42 32h3v1h-3zM5 33h1v1h-1zM9 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM17 33h3v1h-3zM23 33h2v1h-2zM28 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM34 33h1v1h-1zM36 33h2v1h-2zM41 33h3v1h-3zM46 33h2v1h-2zM9 34h4v1h-4zM15 34h1v1h-1zM18 34h2v1h-2zM21 34h2v1h-2zM24 34h3v1h-3zM29 34h1v1h-1zM34 34h2v1h-2zM40 34h2v1h-2zM44 34h1v1h-1zM46 34h2v1h-2zM5 35h3v1h-3zM13 35h1v1h-1zM15 35h1v1h-1zM17 35h1v1h-1zM19 35h4v1h-4zM27 35h1v1h-1zM29 35h1v1h-1zM31 35h1v1h-1zM35 35h2v1h-2zM40 35h1v1h-1zM42 35h3v1h-3zM4 36h1v1h-1zM6 36h1v1h-1zM10 36h1v1h-1zM13 36h5v1h-5zM19 36h1v1h-1zM22 36h4v1h-4zM27 36h5v1h-5zM33 36h1v1h-1zM36 36h3v1h-3zM43 36h3v1h-3zM48 36h1v1h-1zM4 37h3v1h-3zM8 37h1v1h-1zM11 37h1v1h-1zM13 37h3v1h-3zM17 37h3v1h-3zM23 37h1v1h-1zM28 37h1v1h-1zM30 37h5v1h-5zM37 37h1v1h-1zM39 37h1v1h-1zM42 37h2v1h-2zM47 37h1v1h-1zM8 38h1v1h-1zM10 38h3v1h-3zM15 38h2v1h-2zM20 38h1v1h-1zM22 38h1v1h-1zM27 38h2v1h-2zM30 38h1v1h-1zM32 38h6v1h-6zM40 38h1v1h-1zM43 38h2v1h-2zM5 39h4v1h-4zM12 39h2v1h-2zM16 39h1v1h-1zM18 39h3v1h-3zM25 39h1v1h-1zM29 39h2v1h-2zM32 39h2v1h-2zM36 39h3v1h-3zM41 39h2v1h-2zM44 39h1v1h-1zM4 40h1v1h-1zM7 40h2v1h-2zM10 40h1v1h-1zM14 40h2v1h-2zM18 40h5v1h-5zM24 40h6v1h-6zM31 40h1v1h-1zM36 40h1v1h-1zM38 40h1v1h-1zM40 40h6v1h-6zM47 40h2v1h-2zM12 41h1v1h-1zM17 41h4v1h-4zM22 41h1v1h-1zM24 41h1v1h-1zM28 41h1v1h-1zM31 41h4v1h-4zM36 41h2v1h-2zM40 41h1v1h-1zM44 41h1v1h-1zM46 41h2v1h-2zM4 42h7v1h-7zM12 42h2v1h-2zM16 42h3v1h-3zM21 42h4v1h-4zM26 42h1v1h-1zM28 42h1v1h-1zM31 42h2v1h-2zM36 42h2v1h-2zM39 42h2v1h-2zM42 42h1v1h-1zM44 42h2v1h-2zM47 42h1v1h-1zM4 43h1v1h-1zM10 43h1v1h-1zM13 43h1v1h-1zM16 43h2v1h-2zM22 43h1v1h-1zM24 43h1v1h-1zM28 43h1v1h-1zM30 43h2v1h-2zM34 43h1v1h-1zM36 43h1v1h-1zM38 43h3v1h-3zM44 43h1v1h-1zM47 43h1v1h-1zM4 44h1v1h-1zM6 44h3v1h-3zM10 44h1v1h-1zM12 44h1v1h-1zM17 44h1v1h-1zM23 44h7v1h-7zM31 44h1v1h-1zM34 44h1v1h-1zM36 44h1v1h-1zM39 44h6v1h-6zM4 45h1v1h-1zM6 45h3v1h-3zM10 45h1v1h-1zM14 45h1v1h-1zM16 45h1v1h-1zM18 45h3v1h-3zM25 45h2v1h-2zM28 45h1v1h-1zM30 45h5v1h-5zM37 45h1v1h-1zM41 45h5v1h-5zM47 45h1v1h-1zM4 46h1v1h-1zM6 46h3v1h-3zM10 46h1v1h-1zM13 46h2v1h-2zM18 46h2v1h-2zM21 46h2v1h-2zM24 46h5v1h-5zM30 46h1v1h-1zM33 46h3v1h-3zM37 46h1v1h-1zM39 46h1v1h-1zM42 46h1v1h-1zM44 46h4v1h-4zM4 47h1v1h-1zM10 47h1v1h-1zM15 47h1v1h-1zM17 47h3v1h-3zM22 47h1v1h-1zM24 47h4v1h-4zM31 47h3v1h-3zM36 47h5v1h-5zM4 48h7v1h-7zM12 48h3v1h-3zM17 48h1v1h-1zM19 48h1v1h-1zM21 48h1v1h-1zM24 48h7v1h-7zM34 48h1v1h-1zM36 48h1v1h-1zM38 48h3v1h-3zM48 48h1v1h-1z" fill="#12212E"/></svg></div>
-              <div class="qrtip">新设备扫描此二维码即可添加该账号</div>
+              <span class="pin" style="left:-10px;top:-10px" data-a=".dialog" data-n="20">20</span>
+              <h4>删除账号<span class="pin" style="left:-30px;top:50%;transform:translateY(-50%)" data-a=".dialog h4" data-n="21">21</span></h4>
+              <p class="dtext">删除后本机记录立即移除，且无法恢复。<span class="pin" style="left:-30px;top:50%;transform:translateY(-50%)" data-a=".dtext" data-n="22">22</span></p>
               <div class="dacts">
-                <div class="dbtn ghost">关闭</div>
-                <div class="dbtn solid">复制链接</div>
+                <div class="dbtn ghost">取消<span class="pin" style="left:-30px;top:50%;transform:translateY(-50%)" data-a=".dbtn.ghost" data-n="23">23</span></div>
+                <div class="dbtn danger">删除<span class="pin" style="left:-30px;top:50%;transform:translateY(-50%)" data-a=".dbtn.danger" data-n="24">24</span></div>
               </div>
             </div>
           </div>
 
           <span class="pin" style="left:12px;top:60px" data-c=".phone" data-ci="2" data-a=".mask" data-i="0" data-pos="in" data-n="19">19</span>
-          <span class="pin" style="left:46px;top:348px" data-c=".phone" data-ci="2" data-a=".dialog" data-i="0" data-pos="left" data-n="20">20</span>
-          <span class="pin" style="left:383px;top:379px" data-c=".phone" data-ci="2" data-a=".qrbox" data-i="0" data-pos="in" data-n="21">21</span>
-          <span class="pin" style="left:44px;top:621px" data-c=".phone" data-ci="2" data-a=".qrtip" data-i="0" data-pos="left" data-n="22">22</span>
-          <span class="pin" style="left:71px;top:666px" data-c=".phone" data-ci="2" data-a=".dbtn.ghost" data-i="0" data-pos="in" data-n="23">23</span>
-          <span class="pin" style="left:251px;top:666px" data-c=".phone" data-ci="2" data-a=".dbtn.solid" data-i="0" data-pos="in" data-n="24">24</span>
         </div>
       </div>
 
       <div class="gloss">
-        <div class="grow"><span class="gnum">19</span><div class="gmain"><div class="gname">遮罩<em>Scrim</em></div><div class="gdesc">40% 黑，压暗下层页面；点击遮罩不关闭，仅通过“关闭”退出，避免误触。</div></div></div>
+        <div class="grow"><span class="gnum">19</span><div class="gmain"><div class="gname">遮罩<em>Scrim</em></div><div class="gdesc">40% 黑，压暗下层页面；点击遮罩不关闭，必须显式点按钮退出，避免误触。</div></div></div>
         <div class="grow"><span class="gnum">20</span><div class="gmain"><div class="gname">弹窗<em>Dialog</em></div><div class="gdesc">居中弹层，宽 84%、圆角 24；标题使用动作名，不再写“提示”。</div></div></div>
-        <div class="grow"><span class="gnum">21</span><div class="gmain"><div class="gname">二维码<em>QR code</em></div><div class="gdesc">240 × 240，白底含静区；由当前账号的 otpauth 链接生成，关闭即释放。</div></div></div>
-        <div class="grow"><span class="gnum">22</span><div class="gmain"><div class="gname">说明行<em>Hint</em></div><div class="gdesc">二维码下方的一句操作说明，12.5 号次级色；不使用警示色。</div></div></div>
-        <div class="grow"><span class="gnum">23</span><div class="gmain"><div class="gname">次要按钮<em>Ghost button</em></div><div class="gdesc">灰底灰字，用于“关闭”“取消”；固定位于左侧。</div></div></div>
-        <div class="grow"><span class="gnum">24</span><div class="gmain"><div class="gname">主要按钮<em>Primary button</em></div><div class="gdesc">蓝底白字，承载当前步骤的主操作；固定位于右侧，与左侧按钮等宽。</div></div></div>
+        <div class="grow"><span class="gnum">21</span><div class="gmain"><div class="gname">标题行<em>Dialog title</em></div><div class="gdesc">一句动作名，如“删除账号”；不写“提示”“警告”这类空泛标题。</div></div></div>
+        <div class="grow"><span class="gnum">22</span><div class="gmain"><div class="gname">正文行<em>Body</em></div><div class="gdesc">一句话说清后果，不列条目、不堆段落；居中、13.5 号次级色。</div></div></div>
+        <div class="grow"><span class="gnum">23</span><div class="gmain"><div class="gname">次要按钮<em>Ghost button</em></div><div class="gdesc">灰底灰字，用于“取消”“关闭”；固定位于左侧。</div></div></div>
+        <div class="grow"><span class="gnum">24</span><div class="gmain"><div class="gname">危险按钮<em>Danger button</em></div><div class="gdesc">红字红底，承载不可恢复的操作；固定位于右侧，与左侧按钮等宽。</div></div></div>
       </div>
     </div>
   </section>

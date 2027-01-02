@@ -75,6 +75,10 @@
     {
       "name": "Toast_programError",
       "value": "Unexpected error"
+    },
+    {
+      "name": "Auth_needScreenLock",
+      "value": "Set a screen lock password first"
     }
   ]
 }

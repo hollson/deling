@@ -15,6 +15,7 @@
  */
 
 import { userAuth } from '@kit.UserAuthenticationKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { util } from '@kit.ArkTS';
 import { Constants } from "../common/Constants";
@@ -23,6 +24,19 @@ const TAG: string = "UserAuth";
 
 /** 系统身份认证成功码（userAuth 固定值），判断认证结果一律用它，不写魔法数字 */
 export const AUTH_SUCCESS: number = 12500000;
+
+/** 未录入凭据的错误码：设备没有锁屏密码时密码类认证无从进行，需引导用户先设置 */
+export const AUTH_NO_CREDENTIAL: number = 12500010;
+
+/** 认证结果码是否表示“没有锁屏密码”（结果与异常两种形态共用同一个码） */
+export function isNoCredential(code: number): boolean {
+  return code === AUTH_NO_CREDENTIAL;
+}
+
+/** 认证异常是否表示“没有锁屏密码” */
+export function isNoCredentialError(e: Object | undefined): boolean {
+  return e !== undefined && (e as BusinessError).code === AUTH_NO_CREDENTIAL;
+}
 
 function generateChallenge(): Uint8Array {
   const hex: string = util.generateRandomUUID(false).replace(/-/g, '');
@@ -37,7 +51,7 @@ function generateChallenge(): Uint8Array {
  * 拉起系统身份认证（PIN / 人脸 / 指纹，ATL2）。
  * @param title 认证弹窗标题（由调用方传入已解析的字符串，避免工具模块引用业务资源）
  * @param uiContext 宿主 UI 上下文，传入后认证弹窗以应用模态展示
- * @param pinOnly 破坏性操作置 true，只接受锁屏密码：面容在手机已解锁时可被动通过，挡不住误删
+ * @param pinOnly 敏感或破坏性操作置 true，只接受锁屏密码：面容在手机已解锁时可被动通过
  * @returns AUTH_SUCCESS 表示认证成功，其余为失败/取消码
  */
 export function UserAuth(title: string, uiContext?: Context, pinOnly: boolean = false): Promise<number> {

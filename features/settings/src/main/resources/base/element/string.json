@@ -289,6 +289,10 @@
       "value": "开源 · 免费 · 安全的身份验证器"
     },
     {
+      "name": "ImportAndExport_authTitle",
+      "value": "身份认证"
+    },
+    {
       "name": "ImportAndExport_noExport",
       "value": "暂无可导出的账号"
     },
