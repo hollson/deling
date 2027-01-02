@@ -7,7 +7,7 @@
   <a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/hvigor"><img src="https://img.shields.io/badge/hvigor-6.26.22-3178C6?style=flat-square" alt="hvigor"></a>
   <a href="#-技术栈"><img src="https://img.shields.io/badge/Device-Phone-brightgreen?style=flat-square" alt="Device"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgreen?style=flat-square" alt="License"></a>
-  <p><b>开源 · 免费 · 安全的鸿蒙原生 2FA 认证器</b></p>
+  <p><b>开源 · 免费 · 安全的身份验证器</b></p>
  <a href="README.md">中文</a> | <a href="README.en.md">English</a>
 <br/>
 </div>
@@ -16,7 +16,7 @@
 
 ## 📖 概述
 
-Deling Authenticator（中文名**得令验证器**）是一款鸿蒙原生的开源 2FA 认证器。它用来看管网站与 App 的两步验证口令：扫码或粘贴密钥添加账号，打开即可取码。密钥只存在手机本地，无需注册与联网，代码以 Apache-2.0 全部开放。
+Deling Authenticator（中文名**得令验证器**）是一款开源的 2FA 认证器，当前版本基于鸿蒙原生 ArkTS 开发。它用来看管网站与 App 的两步验证口令：扫码或粘贴密钥添加账号，打开即可取码。密钥只存在手机本地，无需注册与联网，代码以 Apache-2.0 全部开放。当前提供 HarmonyOS 版本，核心算法层与平台无关。
 
 <br/>
 
@@ -96,6 +96,7 @@ $ make genqr
 
 | 项目        | 说明                                                                                                     |
 | ----------- | -------------------------------------------------------------------------------------------------------- |
+| 平台        | HarmonyOS（当前版本）                                                                                    |
 | 语言 / 框架 | ArkTS・Stage 模型                                                                                        |
 | 最低系统    | HarmonyOS 6.0.0（API 20）                                                                                |
 | 构建        | hvigor + Makefile                                                                                        |

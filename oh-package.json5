@@ -1,6 +1,6 @@
 {
   "modelVersion": "26.0.0",
-  "description": "Deling Authenticator - a native HarmonyOS TOTP authenticator.",
+  "description": "Deling Authenticator - an open-source TOTP authenticator.",
   "author": "Hollson",
   "license": "Apache-2.0",
   "repository": "https://github.com/hollson/deling",

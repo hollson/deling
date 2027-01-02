@@ -7,7 +7,7 @@
   <a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/hvigor"><img src="https://img.shields.io/badge/hvigor-6.26.22-3178C6?style=flat-square" alt="hvigor"></a>
   <a href="#-tech-stack"><img src="https://img.shields.io/badge/Device-Phone-brightgreen?style=flat-square" alt="Device"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgreen?style=flat-square" alt="License"></a>
-  <p><b>Open source · Free · Secure native 2FA for HarmonyOS</b></p>
+  <p><b>Open source · Free · Secure 2FA authenticator</b></p>
  <a href="README.md">中文</a> | <a href="README.en.md">English</a>
 <br/>
 </div>
@@ -16,7 +16,7 @@
 
 ## 📖 Overview
 
-Deling Authenticator (Chinese name **得令验证器**) is a native HarmonyOS open-source 2FA authenticator. It manages two-step verification codes for websites and apps: add an account by scanning a QR code or pasting a secret, then open the app to read its code. Secrets stay on the device only, with no sign-up and no network access, and the code is released in full under Apache-2.0.
+Deling Authenticator (Chinese name **得令验证器**) is an open-source 2FA authenticator, currently built natively for HarmonyOS in ArkTS. It manages two-step verification codes for websites and apps: add an account by scanning a QR code or pasting a secret, then open the app to read its code. Secrets stay on the device only, with no sign-up and no network access, and the code is released in full under Apache-2.0. Only the HarmonyOS version is available today; the core algorithm layer is platform-independent.
 
 <br/>
 
@@ -96,6 +96,7 @@ To print character QR codes in the terminal as well, run `make genqr ARGS=--term
 
 | Item                 | Details                                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------------------------ |
+| Platform             | HarmonyOS (current)                                                                                    |
 | Language / framework | ArkTS · Stage model                                                                                    |
 | Minimum OS           | HarmonyOS 6.0.0 (API 20)                                                                               |
 | Build                | hvigor + Makefile                                                                                      |

@@ -6,7 +6,7 @@
     "buildTool": "hvigor",
     "directoryLevel": "project"
   },
-  "description": "Deling Authenticator - a native HarmonyOS TOTP authenticator.",
+  "description": "Deling Authenticator - an open-source TOTP authenticator.",
   "author": "Hollson",
   "repository": {
     "type": "git",
