@@ -42,7 +42,11 @@
     },
     {
       "name": "AccountList_total",
-      "value": "--- %d accounts ---"
+      "value": "%d accounts"
+    },
+    {
+      "name": "AccountForm_limitReached",
+      "value": "Limit reached: up to 1000 accounts"
     },
     {
       "name": "AccountDetail_copy",

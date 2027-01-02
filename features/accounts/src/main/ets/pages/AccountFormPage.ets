@@ -136,6 +136,10 @@ export struct AccountFormPage {
   /** 新建：先查唯一性——命中同一账号弹覆盖确认，证据不足或密钥被其他账号占用则拒绝；返回是否已落库 */
   private async saveNew(next: ISecretItem): Promise<boolean> {
     const all: ISecretItem[] = await this.store.list();
+    if (all.length >= SecretStore.MaxItems) {
+      this.toast($r('app.string.AccountForm_limitReached'));
+      return false;
+    }
     const dup: DuplicateMatch = findSameAccount(all, next);
     if (dup.ambiguous) {
       this.toast($r('app.string.AccountForm_ambiguous'));

@@ -42,7 +42,11 @@
     },
     {
       "name": "AccountList_total",
-      "value": "--- 共 %d 个账号 ---"
+      "value": "共 %d 个账号"
+    },
+    {
+      "name": "AccountForm_limitReached",
+      "value": "已达上限：最多可添加 1000 个账号"
     },
     {
       "name": "AccountDetail_copy",

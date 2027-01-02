@@ -43,6 +43,8 @@ function nextSort(items: ISecretItem[]): number {
  */
 export class SecretStore {
   private static shared: SecretStore | null = null;
+  /** 账号数量上限：挡住滥用场景，保护列表流畅度与落盘体积；超出即拒绝新增 */
+  static readonly MaxItems: number = 1000;
 
   private readonly filePath: string;
   private readonly bakPath: string;
@@ -281,12 +283,15 @@ export class SecretStore {
     return found ? cloneItem(found) : undefined;
   }
 
-  /** 同一密钥视为同一账号，已存在则拒绝 */
+  /** 同一密钥视为同一账号，已存在则拒绝；达到上限也拒绝 */
   async add(item: ISecretItem): Promise<void> {
     const target: string = normalizeSecret(item.secret);
     await this.mutate((draft: ISecretItem[]) => {
       if (draft.some((it: ISecretItem) => normalizeSecret(it.secret) === target)) {
         throw new Error("duplicate secret");
+      }
+      if (draft.length >= SecretStore.MaxItems) {
+        throw new Error("limit reached");
       }
       const added: ISecretItem = cloneItem(item);
       // 内存与磁盘必须一致：缺省时补齐，否则重启后详情页才有添加时间
@@ -384,12 +389,24 @@ export class SecretStore {
     return this.items.some((it: ISecretItem) => normalizeSecret(it.secret) === target);
   }
 
-  /** 合并导入：格式非法整份拒绝；同密钥用导入参数更新原位条目，保留本地创建时间与列表位置 */
+  /** 合并导入：格式非法或超出上限整份拒绝；同密钥用导入参数更新原位条目，保留本地创建时间与列表位置 */
   async importItems(rawJson: string): Promise<ImportResult> {
     // 校验与规范化是纯函数（SecretModel），落库编排与单次落盘留在仓库保证原子性
     const rows: Record<string, Object>[] = parseImportRows(rawJson);
     const result: ImportResult = { added: 0, updated: 0 };
     await this.mutate((draft: ISecretItem[]) => {
+      // 上限按净新增计数：已有条目的更新不占额度，超出即整份拒绝，不会写进一半
+      const existing: Set<string> = new Set(draft.map((it: ISecretItem) => normalizeSecret(it.secret)));
+      const newKeys: Set<string> = new Set<string>();
+      rows.forEach((row: Record<string, Object>) => {
+        const key: string = normalizeSecret(normalizeItem(row).secret);
+        if (!existing.has(key)) {
+          newKeys.add(key);
+        }
+      });
+      if (draft.length + newKeys.size > SecretStore.MaxItems) {
+        throw new Error("limit reached");
+      }
       rows.forEach((row: Record<string, Object>) => {
         const item: ISecretItem = normalizeItem(row);
         const target: string = normalizeSecret(item.secret);

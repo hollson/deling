@@ -239,8 +239,10 @@ struct ImportAndExport {
     try {
       await this.store.importItems(text);
     } catch (e) {
-      // 格式问题与落盘失败是两回事，报同一个码会让人误导排查方向
-      if (String(e).includes("invalid import")) {
+      // 格式问题、超上限与落盘失败是三回事，报同一个码会让人误导排查方向
+      if (String(e).includes("limit reached")) {
+        showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_limitReached'));
+      } else if (String(e).includes("invalid import")) {
         showToastSafe(this.getUIContext(), $r('app.string.ImportAndExport_invalidFile'));
       } else {
         showErrorToast(this.getUIContext(), $r('app.string.Toast_programError'), ErrorCode.DATA_WRITE_FAILED);

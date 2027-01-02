@@ -329,6 +329,10 @@
       "value": "不是有效的备份文件"
     },
     {
+      "name": "ImportAndExport_limitReached",
+      "value": "已达上限（1000）"
+    },
+    {
       "name": "ThirdParty_title",
       "value": "第三方声明"
     },

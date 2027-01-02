@@ -126,14 +126,24 @@ export struct TOTPView {
           }
         })
 
-        // 尾部数量给滑到底的用户一个确定感；搜索时显示的是命中数
+        // 尾部数量给滑到底的用户一个确定感；两侧分割线延伸到边缘，搜索时显示的是命中数
         if (this.getFilteredList().length > 0) {
           ListItem() {
-            Text($r('app.string.AccountList_total', this.getFilteredList().length))
-              .fontSize($r('app.float.fontCaption'))
-              .fontColor($r('app.color.secondaryText'))
-              .width('100%')
-              .textAlign(TextAlign.Center)
+            Row() {
+              Divider()
+                .strokeWidth(1)
+                .color($r('app.color.divider'))
+                .layoutWeight(1)
+              Text($r('app.string.AccountList_total', this.getFilteredList().length))
+                .fontSize($r('app.float.fontCaption'))
+                .fontColor($r('app.color.secondaryText'))
+                .margin({ left: 12, right: 12 })
+              Divider()
+                .strokeWidth(1)
+                .color($r('app.color.divider'))
+                .layoutWeight(1)
+            }
+            .width('100%')
           }
         }
       }
