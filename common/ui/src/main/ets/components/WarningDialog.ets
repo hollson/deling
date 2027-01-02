@@ -66,7 +66,7 @@ export struct WarningDialog {
       // 正文即后果：警告图标放在提示行首，与 CautionNote 一致；颜色由 tone 决定，关键词只加重字重
       Row({ space: 8 }) {
         if (this.hasWarningIcon()) {
-          SymbolGlyph($r('sys.symbol.exclamationmark_triangle_fill'))
+          SymbolGlyph($r('sys.symbol.exclamationmark_circle_fill'))
             .fontSize(16)
             .fontColor([this.iconColor()])
             .margin({ top: 2 })

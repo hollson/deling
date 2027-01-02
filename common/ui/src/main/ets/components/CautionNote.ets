@@ -26,7 +26,7 @@ export struct CautionNote {
 
   build() {
     Row({ space: 8 }) {
-      SymbolGlyph($r('sys.symbol.exclamationmark_triangle_fill'))
+      SymbolGlyph($r('sys.symbol.exclamationmark_circle_fill'))
         .fontSize(16)
         .fontColor([$r('app.color.warningHint')])
       Text(this.text)
