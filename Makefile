@@ -100,7 +100,10 @@ install: check_env
 	@echo "🔏 命令行签名（材料见 .sign/）..."
 	@bash scripts/sign.sh sign
 	@echo "📲 安装 $(SIGNED_HAP) ..."
-	@$(ENV) $(HDC) $(DEVICE_OPT) install -r $(SIGNED_HAP)
+	@log=$$(mktemp); $(ENV) $(HDC) $(DEVICE_OPT) install -r $(SIGNED_HAP) 2>&1 | tee $$log; \
+	if grep -q 9568332 $$log; then \
+		echo "⚠️  设备上已有签名不一致的同包名应用，先执行 make uninstall 再重装"; \
+	fi; rm -f $$log
 
 #HELP uninstall@卸载应用
 .PHONY: uninstall
